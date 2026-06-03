@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Clase 5: Revisión y Colaboración en Word</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e2d45;
+  --word-blue: #2b7cd3;
+  --word-dark: #1e5fa8;
+  --yellow: #f5c518;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --orange: #f59e0b;
+  --teal: #14b8a6;
+  --pink: #ec4899;
+  --text: #e2e8f0;
+  --muted: #7a8ba0;
+  --border: rgba(43,124,211,0.25);
+  --card: rgba(30,45,69,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--word-blue);border-radius:3px}
+
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--word-blue),var(--yellow));width:0%;z-index:200;transition:width .1s}
+
+header{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(11,17,32,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.logo-header{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem;color:var(--word-blue)}
+.logo-header svg{width:28px;height:28px}
+nav{display:flex;gap:.25rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.73rem;font-weight:600;padding:.35rem .65rem;border-radius:6px;transition:.2s;text-transform:uppercase;letter-spacing:.5px}
+nav a:hover{color:var(--text);background:var(--surface2)}
+
+section{min-height:100vh;padding:100px 2rem 60px;display:flex;align-items:center;justify-content:center}
+.container{max-width:1100px;width:100%;margin:0 auto}
+
+#hero{background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(43,124,211,.18) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.4);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;font-weight:600;color:var(--word-blue);margin-bottom:1rem}
+.hero-title{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.hero-title span{color:var(--word-blue)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:540px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--word-blue);color:#fff;padding:.75rem 1.8rem;border-radius:8px;font-weight:700;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--word-dark);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--word-blue);color:var(--word-blue)}
+.btn-outline:hover{background:var(--word-blue);color:#fff}
+
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--word-blue);margin-bottom:.75rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--word-blue)}
+h2{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:.5rem}
+h2 span{color:var(--word-blue)}
+.lead{font-size:1rem;color:var(--muted);max-width:700px;margin-bottom:2rem}
+
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.agenda-item{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.3rem;transition:.2s}
+.agenda-item:hover{border-color:var(--word-blue);transform:translateX(4px)}
+.agenda-num{width:36px;height:36px;background:var(--word-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:.2s}
+.card:hover{border-color:rgba(43,124,211,.5);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:10px;background:rgba(43,124,211,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.5rem}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start}
+
+.highlight{background:rgba(43,124,211,.1);border-left:4px solid var(--word-blue);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1rem 0}
+.highlight p{color:var(--text);font-size:.93rem}
+.highlight strong{color:var(--word-blue)}
+.highlight.green{background:rgba(16,185,129,.08);border-color:var(--green)}
+.highlight.green strong{color:var(--green)}
+.highlight.yellow{background:rgba(245,197,24,.08);border-color:var(--yellow)}
+.highlight.yellow strong{color:var(--yellow)}
+.highlight.red{background:rgba(239,68,68,.08);border-color:var(--red)}
+.highlight.red strong{color:var(--red)}
+.highlight.purple{background:rgba(139,92,246,.08);border-color:var(--purple)}
+.highlight.purple strong{color:var(--purple)}
+.highlight.teal{background:rgba(20,184,166,.08);border-color:var(--teal)}
+.highlight.teal strong{color:var(--teal)}
+
+.steps{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.step{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+.step-num{width:32px;height:32px;background:var(--word-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;color:#fff}
+.step-content h4{font-size:.95rem;font-weight:700;margin-bottom:.25rem}
+.step-content p{font-size:.85rem;color:var(--muted)}
+.step-content code{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:.1rem .4rem;font-size:.78rem;color:var(--yellow);font-family:monospace}
+
+.key{background:#1e2d45;border:1px solid #3a4d65;border-bottom:3px solid #3a4d65;border-radius:5px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:var(--yellow);font-family:monospace;white-space:nowrap}
+.keys{display:flex;align-items:center;gap:.2rem;display:inline-flex}
+
+/* ── WORD MOCKUP ── */
+.word-mockup{background:#f3f3f3;border-radius:10px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mockup-titlebar{background:#2e74b5;padding:.45rem .8rem;display:flex;align-items:center;justify-content:space-between}
+.mockup-titlebar span{color:#fff;font-size:.75rem;font-weight:600}
+.mockup-controls{display:flex;gap:.4rem}
+.mockup-controls i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.c-min{background:#ffd600}.c-max{background:#00c851}.c-cls{background:#ff4444}
+.mockup-menu{background:#2e74b5;display:flex}
+.mockup-menu-item{padding:.3rem .7rem;font-size:.65rem;color:rgba(255,255,255,.85);font-weight:500}
+.mockup-menu-item.active{background:#1a4a8a;color:#fff}
+.mockup-ribbon{background:#ddeeff;border-bottom:1px solid #b8d4f0;padding:.5rem .8rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-right:1px solid #c0d4e8;padding-right:1rem}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group-name{font-size:.55rem;color:#2e74b5;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ribbon-btns{display:flex;gap:.25rem}
+.rbtn{background:rgba(43,100,180,.08);border:1px solid rgba(43,100,180,.2);border-radius:4px;padding:.25rem .45rem;font-size:.6rem;color:#1e3a5f;font-weight:600;white-space:nowrap}
+.rbtn.active{background:rgba(43,100,180,.25);border-color:#2e74b5}
+.mockup-doc{background:#fff;padding:1rem 1.5rem;min-height:160px;position:relative}
+.mockup-statusbar{background:#2e74b5;padding:.2rem .8rem;display:flex;gap:1rem}
+.mockup-statusbar span{font-size:.6rem;color:rgba(255,255,255,.8)}
+
+/* ── CONTROL DE CAMBIOS DEMO ── */
+.tracked-text{font-size:.68rem;color:#333;line-height:2;font-family:serif}
+.ins{color:#0070c0;text-decoration:underline;background:#e8f4ff}
+.del{color:#c00;text-decoration:line-through;background:#ffe8e8}
+.comment-mark{background:#fff3cd;border-bottom:2px solid #f59e0b;cursor:pointer}
+
+/* ── COMMENT BUBBLE ── */
+.comment-bubble{background:#fff;border:1px solid #ddd;border-radius:8px;padding:.6rem .8rem;font-size:.6rem;color:#333;box-shadow:2px 2px 8px rgba(0,0,0,.15);max-width:160px;position:relative}
+.comment-bubble::before{content:'▶';position:absolute;left:-12px;top:10px;color:#ddd;font-size:.7rem}
+.cb-author{font-weight:700;color:#2e74b5;margin-bottom:.2rem}
+.cb-date{color:#999;font-size:.55rem}
+
+/* ── TABLA ── */
+.table-wrap{overflow-x:auto;margin-top:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{background:var(--word-blue);color:#fff;padding:.8rem 1rem;text-align:left;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(43,124,211,.07)}
+tbody td{padding:.85rem 1rem;color:var(--text);line-height:1.5}
+tbody td:first-child{font-weight:600;color:var(--word-blue)}
+
+/* ── SHORTCUTS ── */
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:1.5rem}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.shortcut-row:hover{border-color:var(--word-blue)}
+.shortcut-desc{font-size:.88rem;color:var(--text)}
+
+/* ── PROTECCIÓN MOCKUP ── */
+.lock-panel{background:#fff;border-radius:8px;border:1px solid #ccc;padding:.8rem 1rem;font-size:.62rem;color:#333}
+.lock-panel h5{font-size:.68rem;font-weight:700;color:#2e74b5;margin-bottom:.5rem;border-bottom:1px solid #e0e0e0;padding-bottom:.3rem}
+.lock-opt{display:flex;align-items:center;gap:.4rem;margin:.3rem 0;font-size:.6rem}
+.lock-opt input[type=radio]{accent-color:#2e74b5}
+.lock-check{display:flex;align-items:center;gap:.4rem;margin:.3rem 0;font-size:.6rem}
+.lock-check input[type=checkbox]{accent-color:#2e74b5}
+.lock-btn{display:block;width:100%;margin-top:.6rem;background:#2e74b5;color:#fff;border:none;border-radius:4px;padding:.3rem;font-size:.6rem;font-weight:700;cursor:pointer}
+
+/* ── TIPS ── */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.tip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.tip-icon{font-size:1.3rem}
+.tip p{font-size:.84rem;color:var(--muted)}
+.tip strong{color:var(--text);display:block;margin-bottom:.1rem}
+
+/* ── EXERCISE BOX ── */
+.exercise-section{background:linear-gradient(160deg,rgba(16,185,129,.06) 0%,transparent 60%)}
+.exercise-box{background:var(--card);border:2px solid rgba(16,185,129,.3);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.exercise-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.exercise-header .ex-icon{width:44px;height:44px;background:rgba(16,185,129,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.exercise-header h3{font-size:1.1rem;font-weight:700;color:var(--green)}
+.exercise-header p{font-size:.85rem;color:var(--muted)}
+.ex-steps{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+.ex-step{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.ex-step-num{width:26px;height:26px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;color:#fff}
+.ex-step p{font-size:.88rem;color:var(--text);line-height:1.5}
+.ex-step p strong{color:var(--green)}
+.ex-step p code{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font-size:.78rem;color:var(--yellow);font-family:monospace}
+
+/* ── SIMULADOR COMENTARIOS ── */
+#sim-doc{background:#fff;border-radius:10px;padding:1.5rem 2rem;border:2px solid #ddd;min-height:200px;font-family:serif;font-size:.72rem;color:#333;line-height:2;outline:none;position:relative}
+.sim-comment-list{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
+.sim-comment{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-size:.85rem;display:flex;gap:.8rem;align-items:flex-start}
+.sim-comment-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;color:#fff}
+.sim-comment-body{flex:1}
+.sim-comment-author{font-weight:700;font-size:.8rem}
+.sim-comment-text{font-size:.82rem;color:var(--muted)}
+.sim-comment-time{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.sim-resolved{opacity:.5;text-decoration:line-through}
+
+/* ── QUIZ ── */
+.quiz-container{margin-top:2rem}
+.quiz-progress-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--word-blue),var(--yellow));border-radius:3px;transition:.3s}
+.quiz-counter{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quiz-question{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem}
+.quiz-option{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:.2s;font-size:.92rem}
+.quiz-option:hover:not(.disabled){border-color:var(--word-blue);background:rgba(43,124,211,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.12)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-option.disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:6px;background:rgba(43,124,211,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;color:var(--word-blue)}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{margin-top:1rem;padding:.85rem 1rem;background:rgba(43,124,211,.1);border-left:3px solid var(--word-blue);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text);display:none}
+.quiz-explain.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+#quiz-result{text-align:center;padding:2.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;display:none}
+.result-emoji{font-size:4rem;margin-bottom:1rem}
+.result-score{font-size:3rem;font-weight:800;color:var(--word-blue);margin:.5rem 0}
+.result-msg{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem}
+
+#cierre{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(43,124,211,.2) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:1rem}
+.quote{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;letter-spacing:-0.5px;line-height:1.25}
+.quote em{color:var(--yellow);font-style:normal}
+
+@media(max-width:768px){
+  .two-col,.agenda-grid{grid-template-columns:1fr}
+  nav{display:none}
+  h2{font-size:1.8rem}
+  .shortcuts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<header>
+  <div class="logo-header">
+    <svg viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5" stroke-dasharray="70 43"/>
+      <path d="M14 20 L20 13 L26 20" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 25 L20 18 L26 25" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+    </svg>
+    AVANZA · Módulo 2
+  </div>
+  <nav>
+    <a href="#hero">Inicio</a>
+    <a href="#comentarios">Comentarios</a>
+    <a href="#cambios">Control de cambios</a>
+    <a href="#comparar">Comparar</a>
+    <a href="#proteger">Proteger</a>
+    <a href="#ejercicio1">Ejercicio 1</a>
+    <a href="#ejercicio2">Ejercicio 2</a>
+    <a href="#quiz-section">Quiz</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container" style="text-align:center">
+    <div style="margin:0 auto 1.5rem">
+      <svg width="80" height="80" viewBox="0 0 90 90" fill="none">
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" opacity=".3"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+    </div>
+    <div class="hero-badge">📘 Formación Continua · Módulo 2 · Clase 5</div>
+    <h1 class="hero-title">Revisión y <span>Colaboración</span><br>en Word</h1>
+    <p class="hero-sub" style="margin:1rem auto 2rem">Aprende a revisar documentos en equipo: comenta, rastrea cambios, compara versiones y protege tu trabajo contra ediciones no autorizadas.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#agenda" class="btn">Ver agenda →</a>
+      <a href="#quiz-section" class="btn btn-outline">Ir al quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda">
+  <div class="container">
+    <div class="section-tag">Agenda</div>
+    <h2>¿Qué aprenderemos <span>hoy</span>?</h2>
+    <p class="lead">Cuando varios revisores trabajan sobre el mismo documento necesitamos herramientas que registren quién hizo qué, cuándo y por qué. Eso es exactamente lo que veremos hoy.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item"><div class="agenda-num">1</div><div><strong>Comentarios en Word</strong><br><span style="font-size:.82rem;color:var(--muted)">Insertar, responder, resolver y eliminar</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">2</div><div><strong>Control de cambios</strong><br><span style="font-size:.82rem;color:var(--muted)">Rastrear inserciones, eliminaciones y formato</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">3</div><div><strong>Aceptar y rechazar cambios</strong><br><span style="font-size:.82rem;color:var(--muted)">Revisar uno a uno o todos de una vez</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">4</div><div><strong>Comparar documentos</strong><br><span style="font-size:.82rem;color:var(--muted)">Encontrar diferencias entre dos versiones</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">5</div><div><strong>Proteger documentos</strong><br><span style="font-size:.82rem;color:var(--muted)">Contraseña, restricciones de edición y firma</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">6</div><div><strong>Simulador de revisión</strong><br><span style="font-size:.82rem;color:var(--muted)">Flujo de revisión colaborativa en vivo</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">7</div><div><strong>Ejercicios prácticos</strong><br><span style="font-size:.82rem;color:var(--muted)">Revisión de informe + comparar versiones</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">8</div><div><strong>Quiz de repaso</strong><br><span style="font-size:.82rem;color:var(--muted)">8 preguntas para consolidar lo aprendido</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 1 — COMENTARIOS -->
+<section id="comentarios">
+  <div class="container">
+    <div class="section-tag">Herramienta 1 de 4</div>
+    <h2>Comentarios <span>en Word</span></h2>
+    <p class="lead">Los comentarios son notas adhesivas digitales que se anclan a un texto específico. No modifican el documento — solo añaden observaciones para que otro revisor las lea y responda.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="highlight">
+          <p><strong>Analogía:</strong> Piensa en los comentarios como los post-it que un maestro pega sobre un examen corregido. El texto del alumno no cambia — solo hay notas explicativas al margen.</p>
+        </div>
+
+        <p style="font-weight:700;margin:1.2rem 0 .75rem">¿Cómo insertar un comentario?</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Selecciona el texto que quieres comentar</h4>
+              <p>Puedes seleccionar una palabra, una frase o solo hacer clic en una posición</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Ve a Revisar → Nuevo comentario</h4>
+              <p>O usa el atajo <span class="key">Ctrl</span>+<span class="key">Alt</span>+<span class="key">M</span>. Aparece una burbuja en el margen derecho.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Escribe tu observación en la burbuja</h4>
+              <p>El texto queda resaltado en el documento y conectado con el comentario por una línea</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Haz clic fuera para cerrar</h4>
+              <p>El comentario queda visible en el margen. Otros revisores pueden ver tu nombre y la fecha automáticamente</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight yellow" style="margin-top:1rem">
+          <p><strong>Responder comentarios:</strong> Haz clic dentro de un comentario existente → botón <strong>Responder</strong>. Se crea un hilo de conversación anidado. Útil para que el autor responda a la observación del revisor.</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Vista real de un documento con comentarios</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Informe_Trimestral.docx — Microsoft Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item">Inicio</div>
+            <div class="mockup-menu-item">Insertar</div>
+            <div class="mockup-menu-item active">Revisar ★</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn active">💬 Nuevo comentario</div></div>
+              <div class="ribbon-btns"><div class="rbtn">Eliminar ▾</div></div>
+              <div class="ribbon-btns"><div class="rbtn">◀ Anterior</div><div class="rbtn">Siguiente ▶</div></div>
+              <div class="ribbon-group-name">Comentarios</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">Mostrar comentarios ▾</div></div>
+              <div class="ribbon-group-name">Seguimiento</div>
+            </div>
+          </div>
+          <div class="mockup-doc" style="display:grid;grid-template-columns:1fr 160px;gap:.5rem;min-height:180px">
+            <div class="tracked-text">
+              <p><strong style="font-size:.8rem">Informe Trimestral — Q1 2026</strong></p>
+              <br>
+              <p>Las ventas del primer trimestre <span class="comment-mark">alcanzaron un total de $2.3 millones</span>, representando un incremento del 18% respecto al periodo anterior.</p>
+              <br>
+              <p>El área de <span class="comment-mark">marketing digital</span> fue la de mayor crecimiento, con un aumento del 34% en conversiones.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.4rem;padding-top:.3rem">
+              <div class="comment-bubble">
+                <div class="cb-author">María R.</div>
+                <div class="cb-date">Hoy, 9:14</div>
+                <div style="margin-top:.3rem;font-size:.58rem">¿Está validada esta cifra con contabilidad?</div>
+                <div style="margin-top:.3rem;border-top:1px solid #eee;padding-top:.3rem">
+                  <div style="font-weight:700;font-size:.55rem;color:#0070c0">Juan P. respondió:</div>
+                  <div style="font-size:.56rem">Sí, confirmado. Te paso el reporte.</div>
+                </div>
+              </div>
+              <div class="comment-bubble" style="margin-top:.3rem">
+                <div class="cb-author">Carlos M.</div>
+                <div class="cb-date">Hoy, 10:02</div>
+                <div style="margin-top:.3rem;font-size:.58rem">Agregar datos de SEO también.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mockup-statusbar"><span>Página 1</span><span>2 comentarios</span></div>
+        </div>
+
+        <div style="margin-top:1rem">
+          <p style="font-weight:700;margin-bottom:.5rem;font-size:.9rem">Gestionar comentarios</p>
+          <div class="table-wrap" style="margin-top:0">
+            <table>
+              <thead><tr><th>Acción</th><th>Cómo hacerlo</th></tr></thead>
+              <tbody>
+                <tr><td>Eliminar un comentario</td><td>Clic derecho → Eliminar comentario / Revisar → Eliminar</td></tr>
+                <tr><td>Eliminar todos</td><td>Revisar → Eliminar → Eliminar todos los comentarios</td></tr>
+                <tr><td>Marcar como resuelto</td><td>Clic en el comentario → Resolver conversación</td></tr>
+                <tr><td>Navegar entre comentarios</td><td>Revisar → Anterior / Siguiente</td></tr>
+                <tr><td>Mostrar u ocultar</td><td>Revisar → Mostrar marcas → Comentarios</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 2 — CONTROL DE CAMBIOS -->
+<section id="cambios" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Herramienta 2 de 4</div>
+    <h2>Control de <span>cambios</span></h2>
+    <p class="lead">El control de cambios registra cada modificación que se hace al documento: qué se agregó, qué se eliminó y qué formato cambió — junto con el nombre del autor y la fecha y hora exacta.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="highlight teal">
+          <p><strong>Analogía:</strong> Es como un historial de ediciones visible dentro del propio documento. Cada revisor deja su "firma" en cada cambio. El autor original puede decidir si acepta o rechaza cada modificación.</p>
+        </div>
+
+        <p style="font-weight:700;margin:1.2rem 0 .75rem">Activar el control de cambios</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Ve a la pestaña Revisar</h4>
+              <p>En la cinta de opciones, haz clic en <span class="key">Revisar</span></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Haz clic en "Control de cambios"</h4>
+              <p>El botón queda resaltado. Desde ese momento, <strong>todas</strong> las modificaciones quedan registradas con color y autor.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Edita el documento normalmente</h4>
+              <p>El texto nuevo aparece <span style="color:#0070c0;text-decoration:underline">subrayado y en azul</span>. El texto eliminado aparece <span style="color:#c00;text-decoration:line-through">tachado y en rojo</span>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Para desactivar: haz clic de nuevo en "Control de cambios"</h4>
+              <p>Los cambios anteriores siguen visibles pero las nuevas ediciones ya no se rastrean</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight" style="margin-top:1rem">
+          <p><strong>Atajo rápido:</strong> <span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">E</span> activa y desactiva el control de cambios sin ir a la cinta.</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Así se ve un documento con cambios rastreados</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Propuesta_Proyecto.docx</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item active">Revisar ★</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn active" style="background:#d4edda;border-color:#28a745;color:#155724">✔ Control de cambios: ON</div></div>
+              <div class="ribbon-group-name">Seguimiento activo</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">Mostrar marcas ▾</div></div>
+              <div class="ribbon-btns"><div class="rbtn">Panel de revisiones ▾</div></div>
+              <div class="ribbon-group-name">Seguimiento</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">✓ Aceptar ▾</div><div class="rbtn">✗ Rechazar ▾</div></div>
+              <div class="ribbon-btns"><div class="rbtn">◀ Anterior</div><div class="rbtn">Siguiente ▶</div></div>
+              <div class="ribbon-group-name">Cambios</div>
+            </div>
+          </div>
+          <div class="mockup-doc">
+            <div class="tracked-text">
+              <p><strong style="font-size:.75rem">Propuesta de Proyecto — Actualización</strong></p>
+              <br>
+              <p>El presupuesto inicial <span class="del">era de $50,000</span> <span class="ins">se ajustó a $45,000</span> para el segundo semestre.</p>
+              <br>
+              <p>El equipo <span class="ins">de desarrollo</span> estará integrado por <span class="del">cinco</span> <span class="ins">cuatro</span> personas especializadas en el área.</p>
+              <br>
+              <p><span class="ins">Se incluirá una fase de pruebas de 2 semanas antes del lanzamiento.</span></p>
+            </div>
+          </div>
+          <div class="mockup-statusbar"><span>3 cambios pendientes</span><span>Revisor: Luis Pérez</span></div>
+        </div>
+
+        <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+          <div style="background:rgba(0,112,192,.1);border:1px solid rgba(0,112,192,.3);border-radius:8px;padding:.8rem">
+            <p style="font-size:.72rem;font-weight:700;color:#0070c0;margin-bottom:.4rem">Texto insertado</p>
+            <p style="font-size:.68rem;color:var(--muted)">Aparece <span style="color:#0070c0;text-decoration:underline">subrayado en azul</span> (o el color asignado al revisor)</p>
+          </div>
+          <div style="background:rgba(192,0,0,.08);border:1px solid rgba(192,0,0,.3);border-radius:8px;padding:.8rem">
+            <p style="font-size:.72rem;font-weight:700;color:#c00;margin-bottom:.4rem">Texto eliminado</p>
+            <p style="font-size:.68rem;color:var(--muted)">Aparece <span style="color:#c00;text-decoration:line-through">tachado en rojo</span>. No desaparece hasta que alguien lo acepta o rechaza</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3 — ACEPTAR Y RECHAZAR -->
+<section id="aceptar" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Herramienta 2 de 4 — continuación</div>
+    <h2>Aceptar y <span>rechazar</span> cambios</h2>
+    <p class="lead">Cuando recibes un documento revisado con cambios rastreados, tú como autor decides qué se queda y qué se descarta — cambio por cambio o todos de una vez.</p>
+
+    <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="card" style="border-color:rgba(16,185,129,.3)">
+        <div class="card-icon" style="background:rgba(16,185,129,.15);font-size:1.2rem">✓</div>
+        <h3>Aceptar un cambio</h3>
+        <p>El texto insertado queda sin marca. El texto eliminado desaparece definitivamente. El documento se limpia de esa modificación.</p>
+        <p style="margin-top:.6rem;font-size:.8rem"><strong style="color:var(--green)">Ruta:</strong> Revisar → Aceptar → Aceptar este cambio</p>
+      </div>
+      <div class="card" style="border-color:rgba(239,68,68,.3)">
+        <div class="card-icon" style="background:rgba(239,68,68,.15);font-size:1.2rem">✗</div>
+        <h3>Rechazar un cambio</h3>
+        <p>El documento vuelve al estado anterior a esa modificación. El texto insertado se elimina. El texto tachado se restaura.</p>
+        <p style="margin-top:.6rem;font-size:.8rem"><strong style="color:var(--red)">Ruta:</strong> Revisar → Rechazar → Rechazar este cambio</p>
+      </div>
+      <div class="card" style="border-color:rgba(43,124,211,.4)">
+        <div class="card-icon" style="font-size:1.2rem">⚡</div>
+        <h3>Aceptar o rechazar todos</h3>
+        <p>Acepta o rechaza todos los cambios del documento en un solo clic. Útil cuando ya revisaste visualmente y estás de acuerdo con todo.</p>
+        <p style="margin-top:.6rem;font-size:.8rem"><strong style="color:var(--word-blue)">Ruta:</strong> Revisar → Aceptar → Aceptar todos los cambios</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="font-size:1.2rem">🔍</div>
+        <h3>Panel de revisiones</h3>
+        <p>Revisar → Panel de revisiones. Lista todos los cambios del documento en orden, con autor, fecha y tipo de cambio. Útil para documentos largos.</p>
+        <p style="margin-top:.6rem;font-size:.8rem"><strong style="color:var(--muted)">Atajo:</strong> Puedes mostrarlo vertical u horizontal</p>
+      </div>
+    </div>
+
+    <div class="highlight yellow" style="margin-top:1.5rem">
+      <p><strong>Importante antes de entregar un documento final:</strong> Siempre acepta o rechaza TODOS los cambios y elimina TODOS los comentarios antes de enviar el documento al cliente o jefe. Los cambios pendientes son visibles para quien lo abra. Usa Revisar → Aceptar todos → Eliminar todos los comentarios.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 4 — COMPARAR DOCUMENTOS -->
+<section id="comparar" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Herramienta 3 de 4</div>
+    <h2>Comparar <span>documentos</span></h2>
+    <p class="lead">¿Tienes dos versiones del mismo documento y quieres saber exactamente qué cambió entre ellas? Word las compara automáticamente y muestra las diferencias como si fueran cambios rastreados.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="highlight purple">
+          <p><strong>¿Cuándo usarlo?</strong> Cuando alguien te devuelve un documento sin haber activado el control de cambios. Word detecta las diferencias comparando palabra por palabra y carácter por carácter.</p>
+        </div>
+
+        <p style="font-weight:700;margin:1.2rem 0 .75rem">Pasos para comparar dos documentos</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Ve a Revisar → Comparar → Comparar…</h4>
+              <p>Se abre el cuadro de diálogo "Comparar documentos"</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Selecciona el documento original</h4>
+              <p>Es el archivo base (la versión anterior, sin los cambios del revisor)</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Selecciona el documento revisado</h4>
+              <p>Es el archivo modificado (la versión que te regresaron)</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Haz clic en Aceptar</h4>
+              <p>Word abre un tercer documento mostrando las diferencias marcadas como cambios rastreados. Los originales no se modifican.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight green" style="margin-top:.8rem">
+          <p><strong>Combinar en lugar de comparar:</strong> Revisar → Comparar → <strong>Combinar…</strong> Une los cambios de múltiples revisores en un solo documento. Ideal cuando 3 personas editan el mismo archivo por separado.</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Vista de comparación en Word (3 paneles)</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Comparación — Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-doc" style="padding:.5rem;display:grid;grid-template-columns:120px 1fr 120px;gap:.4rem;min-height:200px;background:#e8e8e8">
+            <div style="background:#fff;border-radius:4px;padding:.5rem;border:1px solid #ddd">
+              <p style="font-size:.55rem;font-weight:700;color:#2e74b5;margin-bottom:.3rem">ORIGINAL</p>
+              <div style="font-size:.55rem;color:#333;line-height:1.8">
+                <p>El proyecto inicia el <strong>15 de mayo</strong>.</p>
+                <p>El equipo es de <strong>cinco</strong> personas.</p>
+                <p>Presupuesto: <strong>$50,000</strong>.</p>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:4px;padding:.5rem;border:2px solid #2e74b5">
+              <p style="font-size:.55rem;font-weight:700;color:#2e74b5;margin-bottom:.3rem">RESULTADO (con cambios)</p>
+              <div class="tracked-text" style="font-size:.55rem">
+                <p>El proyecto inicia el <span class="del">15 de mayo</span><span class="ins">1 de junio</span>.</p>
+                <p>El equipo es de <span class="del">cinco</span><span class="ins">cuatro</span> personas.</p>
+                <p>Presupuesto: <span class="del">$50,000</span><span class="ins">$45,000</span>.</p>
+                <p><span class="ins">Fase de pruebas: 2 semanas.</span></p>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:4px;padding:.5rem;border:1px solid #ddd">
+              <p style="font-size:.55rem;font-weight:700;color:#28a745;margin-bottom:.3rem">REVISADO</p>
+              <div style="font-size:.55rem;color:#333;line-height:1.8">
+                <p>El proyecto inicia el <strong>1 de junio</strong>.</p>
+                <p>El equipo es de <strong>cuatro</strong> personas.</p>
+                <p>Presupuesto: <strong>$45,000</strong>.</p>
+                <p>Fase de pruebas: 2 semanas.</p>
+              </div>
+            </div>
+          </div>
+          <div class="mockup-statusbar"><span>4 diferencias encontradas</span><span>Comparación completada</span></div>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.4rem">↑ Word muestra el original, el revisado y el resultado con los cambios marcados — todo en la misma pantalla dividida</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 5 — PROTEGER DOCUMENTOS -->
+<section id="proteger">
+  <div class="container">
+    <div class="section-tag">Herramienta 4 de 4</div>
+    <h2>Proteger <span>documentos</span></h2>
+    <p class="lead">Word ofrece varios niveles de protección: desde una simple contraseña para abrir el archivo hasta restricciones que permiten leer pero no editar, o solo completar campos de formulario.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="cards-grid" style="grid-template-columns:1fr">
+          <div class="card" style="padding:1.1rem">
+            <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
+              <div style="font-size:1.3rem">🔒</div>
+              <h3 style="margin-bottom:0">Contraseña para abrir</h3>
+            </div>
+            <p>Nadie puede abrir el archivo sin la contraseña. Ruta: <strong>Archivo → Información → Proteger documento → Cifrar con contraseña</strong>. Ideal para información confidencial.</p>
+          </div>
+          <div class="card" style="padding:1.1rem">
+            <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
+              <div style="font-size:1.3rem">✏️</div>
+              <h3 style="margin-bottom:0">Restricciones de edición</h3>
+            </div>
+            <p>El lector puede leer pero no modificar el documento. O puedes permitir solo comentarios, solo rellenar formularios, o solo realizar cambios rastreados. Ruta: <strong>Revisar → Restringir edición</strong>.</p>
+          </div>
+          <div class="card" style="padding:1.1rem">
+            <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem">
+              <div style="font-size:1.3rem">📋</div>
+              <h3 style="margin-bottom:0">Marcar como final</h3>
+            </div>
+            <p>Avisa a los lectores que el documento es la versión definitiva y desactiva la edición. No es una protección real (puede desactivarse), pero señaliza claramente que no debe modificarse. Ruta: <strong>Archivo → Información → Proteger documento → Marcar como final</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Panel "Restringir edición" en Word</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Contrato_Servicio.docx</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-doc" style="display:grid;grid-template-columns:1fr 140px;gap:.5rem;min-height:200px;padding:.7rem">
+            <div style="font-size:.6rem;color:#333;line-height:1.8;font-family:serif">
+              <p><strong>Contrato de Prestación de Servicios</strong></p><br>
+              <p>Por este medio se establece el acuerdo entre las partes para la prestación de servicios de consultoría durante el período comprendido del 1 de enero al 31 de diciembre de 2026…</p>
+            </div>
+            <div class="lock-panel">
+              <h5>🔒 Restringir edición</h5>
+              <p style="font-size:.58rem;margin-bottom:.4rem"><strong>1. Restricciones de formato</strong></p>
+              <div class="lock-check"><input type="checkbox" checked> Limitar el formato</div>
+              <p style="font-size:.58rem;margin:.4rem 0"><strong>2. Restricciones de edición</strong></p>
+              <div class="lock-opt"><input type="radio" name="rest" checked> Solo lectura</div>
+              <div class="lock-opt"><input type="radio" name="rest"> Comentarios</div>
+              <div class="lock-opt"><input type="radio" name="rest"> Control de cambios</div>
+              <div class="lock-opt"><input type="radio" name="rest"> Formulario</div>
+              <p style="font-size:.58rem;margin:.4rem 0"><strong>3. Aplicar protección</strong></p>
+              <button class="lock-btn">Sí, aplicar la protección</button>
+            </div>
+          </div>
+          <div class="mockup-statusbar"><span>Documento protegido — Solo lectura</span></div>
+        </div>
+
+        <div class="highlight red" style="margin-top:1rem">
+          <p><strong>Advertencia sobre contraseñas:</strong> Si olvidas la contraseña de un archivo cifrado, Word no tiene forma de recuperarla. Guarda las contraseñas en un lugar seguro (gestor de contraseñas). Una contraseña perdida = documento irrecuperable.</p>
+        </div>
+
+        <div class="highlight green" style="margin-top:.6rem">
+          <p><strong>Buena práctica:</strong> Antes de enviar un documento final a un cliente, usa <strong>Archivo → Información → Inspeccionar documento</strong>. Word detecta y elimina comentarios ocultos, metadatos del autor, datos personales y revisiones pendientes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULADOR INTERACTIVO -->
+<section id="demo-section" style="background:var(--surface);min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Simulador de revisión colaborativa</div>
+    <h2>Flujo de revisión <span>en equipo</span></h2>
+    <p class="lead">Simula el flujo real de un documento que pasa por tres revisores. Agrega comentarios, observa cómo se acumulan y márcalos como resueltos.</p>
+
+    <div style="background:var(--card);border:2px solid var(--border);border-radius:16px;padding:2rem;margin-top:1rem">
+      <div class="two-col" style="gap:1.5rem">
+        <div>
+          <p style="font-weight:700;font-size:.9rem;margin-bottom:.8rem;color:var(--word-blue)">📄 Fragmento del documento</p>
+          <div id="sim-doc">
+            <p style="font-size:.75rem;font-weight:700;margin-bottom:.5rem;font-family:serif">Informe de Resultados — Primer Trimestre</p>
+            <p style="font-size:.68rem;font-family:serif;color:#333;line-height:1.9">Las ventas totales del primer trimestre <span id="sim-highlight" style="background:#fff3cd;border-radius:2px;padding:0 2px">alcanzaron $2.3 millones</span>, representando un aumento del 18% respecto al trimestre anterior. El área de marketing digital lideró el crecimiento con un incremento del 34% en conversiones orgánicas.</p>
+          </div>
+
+          <div style="margin-top:1rem">
+            <p style="font-weight:700;font-size:.85rem;margin-bottom:.6rem">Agregar un comentario como revisor</p>
+            <div style="display:flex;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap">
+              <select id="sim-reviewer" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.4rem .8rem;color:var(--text);font-size:.82rem;font-family:'Inter',sans-serif">
+                <option>María R. (Directora)</option>
+                <option>Carlos M. (Contador)</option>
+                <option>Ana G. (Marketing)</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:.6rem">
+              <input id="sim-comment-input" type="text" placeholder="Escribe tu observación…" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;color:var(--text);font-size:.85rem;font-family:'Inter',sans-serif;outline:none">
+              <button class="btn" style="padding:.6rem 1.2rem;font-size:.82rem" onclick="addSimComment()">Agregar</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-weight:700;font-size:.9rem;margin-bottom:.8rem;color:var(--green)">💬 Panel de comentarios</p>
+          <div id="sim-comment-list" class="sim-comment-list" style="max-height:320px;overflow-y:auto"></div>
+          <p id="sim-empty" style="font-size:.82rem;color:var(--muted);text-align:center;padding:2rem 0">Aún no hay comentarios. Agrega el primero.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATAJOS -->
+<section id="atajos" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Referencia rápida</div>
+    <h2>Atajos de teclado <span>esenciales</span></h2>
+    <div class="shortcuts-grid">
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Insertar nuevo comentario</span>
+        <div class="keys"><span class="key">Ctrl</span>+<span class="key">Alt</span>+<span class="key">M</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Activar / desactivar control de cambios</span>
+        <div class="keys"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">E</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Ir al siguiente comentario o cambio</span>
+        <div class="keys">Revisar → Siguiente</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Aceptar el cambio actual</span>
+        <div class="keys">Revisar → Aceptar este cambio</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Rechazar el cambio actual</span>
+        <div class="keys">Revisar → Rechazar este cambio</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Mostrar / ocultar todos los cambios</span>
+        <div class="keys">Revisar → Mostrar marcas</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Comparar dos versiones de un documento</span>
+        <div class="keys">Revisar → Comparar → Comparar…</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Abrir panel Restringir edición</span>
+        <div class="keys">Revisar → Restringir edición</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Cifrar documento con contraseña</span>
+        <div class="keys">Archivo → Información → Proteger → Cifrar</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Inspeccionar y limpiar el documento</span>
+        <div class="keys">Archivo → Información → Inspeccionar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EJERCICIO 1 -->
+<section id="ejercicio1" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio 1: <span>Revisar un informe en equipo</span></h2>
+    <p class="lead">Simularás el rol de revisor y el de autor en el mismo documento, practicando el ciclo completo de control de cambios y comentarios.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">✍️</div>
+        <div>
+          <h3>Ciclo completo de revisión colaborativa</h3>
+          <p>Objetivo: dominar el flujo comentar → rastrear cambios → aceptar/rechazar → limpiar</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre un documento nuevo. Escribe un texto de al menos <strong>3 párrafos</strong> sobre cualquier tema (puedes inventar un informe de ventas, una propuesta de proyecto o un reglamento escolar). Aplica estilo <strong>Título 1</strong> al encabezado.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p><strong>Rol: Revisor.</strong> Ve a <strong>Revisar → Control de cambios</strong> para activarlo. Realiza al menos <strong>5 modificaciones</strong>: cambia algunas palabras, elimina una oración, agrega una nueva. Observa cómo cada cambio queda marcado en color con tu nombre.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Sin desactivar el control de cambios, selecciona dos partes del texto y agrega <strong>comentarios</strong> con <span class="key">Ctrl</span>+<span class="key">Alt</span>+<span class="key">M</span>. Escribe observaciones como "Verificar datos" o "¿Agregar fuente aquí?".</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Desactiva el control de cambios (<span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">E</span>). Guarda el archivo como <code>Informe_Revisado.docx</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p><strong>Rol: Autor.</strong> Navega por los cambios con <strong>Revisar → Siguiente</strong>. Acepta al menos 3 cambios y rechaza al menos 2. Observa cómo el documento cambia en cada decisión.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Haz clic en uno de los comentarios. Escribe una <strong>respuesta</strong> al comentario (botón Responder dentro de la burbuja). Luego, marca ese comentario como <strong>Resuelto</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>Acepta todos los cambios restantes: <strong>Revisar → Aceptar → Aceptar todos los cambios</strong>. Elimina todos los comentarios: <strong>Revisar → Eliminar → Eliminar todos los comentarios del documento</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Ve a <strong>Archivo → Información → Inspeccionar documento</strong>. Ejecuta la inspección y elimina cualquier información personal o metadato encontrado. Guarda la versión limpia como <code>Informe_Final.docx</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EJERCICIO 2 -->
+<section id="ejercicio2" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica avanzada</div>
+    <h2>Ejercicio 2: <span>Comparar versiones y proteger</span></h2>
+    <p class="lead">Compararás dos versiones de un documento y aplicarás restricciones de edición para proteger el resultado final.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">🔐</div>
+        <div>
+          <h3>Comparar versiones + Protección del documento final</h3>
+          <p>Objetivo: usar Comparar documentos y Restringir edición de forma profesional</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre el archivo <code>Informe_Final.docx</code> del ejercicio anterior. Guarda una copia con <strong>Archivo → Guardar una copia</strong> con el nombre <code>Informe_Version2.docx</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>En <code>Informe_Version2.docx</code> (con el control de cambios <strong>desactivado</strong>), realiza 4 cambios directamente: modifica cifras, cambia palabras, agrega un párrafo. Guarda y cierra.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Abre cualquiera de los dos archivos. Ve a <strong>Revisar → Comparar → Comparar…</strong>. En "Documento original" selecciona <code>Informe_Final.docx</code>. En "Documento revisado" selecciona <code>Informe_Version2.docx</code>. Haz clic en Aceptar.</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Observa el documento de comparación resultante. Identifica cada diferencia marcada. Navega con el botón <strong>Siguiente</strong> y decide qué cambios aceptas.</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Acepta todos los cambios que desees conservar. Guarda el resultado como <code>Informe_Comparado_Final.docx</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p><strong>Protección:</strong> Con el documento final abierto, ve a <strong>Revisar → Restringir edición</strong>. En la sección 2 (Restricciones de edición) marca "Admitir solo este tipo de edición: Solo lectura". Haz clic en <strong>"Sí, aplicar la protección"</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>En el cuadro de contraseña, escribe <code>avanza2026</code> (o la que elijas) y confírmala. Haz clic en Aceptar. Intenta editar el documento — verás que Word lo impide.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Para quitar la protección: <strong>Revisar → Restringir edición → Suspender la protección</strong> → ingresa la contraseña. Comparte con el compañero de al lado para que intente editar tu documento protegido.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Evaluación</div>
+    <h2>Quiz de <span>repaso</span></h2>
+    <p class="lead">8 preguntas para verificar que dominas las herramientas de revisión y colaboración en Word.</p>
+
+    <div class="quiz-container">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpfill" style="width:0%"></div></div>
+        <div class="quiz-counter" id="qcounter">Pregunta 1 de 8</div>
+      </div>
+      <div id="quiz-box">
+        <div class="quiz-card" id="qcard"></div>
+        <div class="quiz-nav">
+          <span id="quiz-score-label" style="font-size:.85rem;color:var(--muted)">Correctas: 0</span>
+          <button class="btn" id="quiz-next" onclick="nextQ()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+      <div id="quiz-result">
+        <div class="result-emoji" id="res-emoji"></div>
+        <div class="result-score" id="res-score"></div>
+        <div class="result-msg" id="res-msg"></div>
+        <button class="btn" onclick="restartQuiz()">Reintentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <div class="container">
+    <div class="hero-badge" style="margin-bottom:1.5rem">✅ Clase 5 completada · Módulo 2 finalizado</div>
+    <div class="quote">Un documento <em>revisado</em><br>en equipo es siempre mejor<br>que uno escrito <em>solo</em>.</div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:520px;margin:1.5rem auto">
+      Has completado el <strong>Módulo 2 — Microsoft Word</strong>. Ahora puedes crear, estructurar, enriquecer, automatizar, colaborar y proteger cualquier tipo de documento profesional.
+    </p>
+    <div style="margin-top:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 2rem;max-width:600px;margin-left:auto;margin-right:auto;text-align:left">
+      <p style="font-weight:700;margin-bottom:1rem;text-align:center;color:var(--word-blue)">Lo que aprendiste en este módulo</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Interfaz y atajos</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Estilos y secciones</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Tablas e imágenes</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Correspondencia</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Comentarios</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Control de cambios</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Comparar versiones</div>
+        <div style="display:flex;align-items:center;gap:.5rem;font-size:.83rem"><span style="color:var(--green)">✓</span> Protección</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem">
+      <a href="#hero" class="btn btn-outline">Volver al inicio ↑</a>
+    </div>
+    <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:center;gap:2rem;flex-wrap:wrap">
+      <span style="font-size:.8rem;color:var(--muted)">Módulo 2 · Clase 5</span>
+      <span style="font-size:.8rem;color:var(--muted)">Revisión y Colaboración en Word</span>
+      <span style="font-size:.8rem;color:var(--muted)">Formación Continua AVANZA</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* PROGRESS BAR */
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+});
+
+/* SIMULADOR DE COMENTARIOS */
+const avatarColors = {'María R. (Directora)':'#2b7cd3','Carlos M. (Contador)':'#10b981','Ana G. (Marketing)':'#8b5cf6'};
+const avatarLetters = {'María R. (Directora)':'MR','Carlos M. (Contador)':'CM','Ana G. (Marketing)':'AG'};
+let simComments = [];
+
+function addSimComment(){
+  const reviewer = document.getElementById('sim-reviewer').value;
+  const text = document.getElementById('sim-comment-input').value.trim();
+  if(!text) return;
+  simComments.push({reviewer, text, time: new Date(), resolved: false, id: Date.now()});
+  document.getElementById('sim-comment-input').value = '';
+  renderSimComments();
+}
+
+function resolveComment(id){
+  const c = simComments.find(x=>x.id===id);
+  if(c) c.resolved = !c.resolved;
+  renderSimComments();
+}
+
+function deleteComment(id){
+  simComments = simComments.filter(x=>x.id!==id);
+  renderSimComments();
+}
+
+function renderSimComments(){
+  const list = document.getElementById('sim-comment-list');
+  const empty = document.getElementById('sim-empty');
+  if(simComments.length===0){
+    list.innerHTML='';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+  list.innerHTML = simComments.map(c=>`
+    <div class="sim-comment ${c.resolved?'sim-resolved':''}">
+      <div class="sim-comment-avatar" style="background:${avatarColors[c.reviewer]}">${avatarLetters[c.reviewer]}</div>
+      <div class="sim-comment-body">
+        <div class="sim-comment-author">${c.reviewer} ${c.resolved?'<span style="color:var(--green);font-size:.7rem;font-weight:400">· Resuelto</span>':''}</div>
+        <div class="sim-comment-text">${c.text}</div>
+        <div class="sim-comment-time" style="display:flex;gap:.6rem;margin-top:.3rem">
+          <span>Ahora</span>
+          <button onclick="resolveComment(${c.id})" style="background:none;border:none;color:var(--green);font-size:.72rem;cursor:pointer;font-family:'Inter',sans-serif">${c.resolved?'↩ Reabrir':'✓ Resolver'}</button>
+          <button onclick="deleteComment(${c.id})" style="background:none;border:none;color:var(--red);font-size:.72rem;cursor:pointer;font-family:'Inter',sans-serif">✗ Eliminar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* QUIZ */
+const questions=[
+  {
+    q:"¿Cuál es la diferencia principal entre un comentario y un cambio rastreado en Word?",
+    opts:[
+      "Los comentarios son de color rojo y los cambios son de color azul",
+      "Un comentario es una nota al margen que no modifica el texto; un cambio rastreado registra una modificación real en el contenido del documento",
+      "Los comentarios solo los puede ver el autor, los cambios los ven todos",
+      "No hay diferencia, son la misma herramienta con distinto nombre"
+    ],
+    correct:1,
+    explain:"Los comentarios son anotaciones adheridas al texto que no lo modifican — son observaciones para el autor. Los cambios rastreados sí modifican el documento (insertan o eliminan texto) pero quedan marcados para que el autor los acepte o rechace."
+  },
+  {
+    q:"¿Cuál es el atajo de teclado para activar o desactivar el Control de cambios?",
+    opts:["Ctrl + Alt + C","Ctrl + Shift + E","Alt + F9","Ctrl + Alt + M"],
+    correct:1,
+    explain:"Ctrl + Shift + E activa y desactiva el control de cambios rápidamente sin ir a la cinta. Ctrl + Alt + M es el atajo para insertar un nuevo comentario."
+  },
+  {
+    q:"Recibes un documento donde alguien hizo cambios directamente, sin activar el control de cambios. ¿Qué herramienta de Word usas para ver qué cambió?",
+    opts:[
+      "Revisar → Panel de revisiones",
+      "Revisar → Comparar → Comparar… (seleccionando original y versión modificada)",
+      "Vista → Mostrar marcas",
+      "Insertar → Objeto → Comparar documentos"
+    ],
+    correct:1,
+    explain:"'Comparar documentos' (Revisar → Comparar → Comparar…) analiza dos archivos e identifica todas las diferencias entre ellos, presentándolas como cambios rastreados en un tercer documento. Es la herramienta exacta para este caso."
+  },
+  {
+    q:"En un documento con cambios rastreados, ¿qué ocurre cuando el autor 'Rechaza' un cambio?",
+    opts:[
+      "El cambio se acepta pero queda resaltado en amarillo",
+      "El texto vuelve al estado anterior a esa modificación (el texto insertado se elimina o el texto tachado se restaura)",
+      "El cambio queda en espera hasta que el revisor lo apruebe",
+      "El documento se divide en dos versiones automáticamente"
+    ],
+    correct:1,
+    explain:"Rechazar un cambio revierte la modificación: si alguien insertó texto nuevo, ese texto desaparece; si alguien eliminó texto (aparece tachado), ese texto se restaura. El documento queda como estaba antes de que el revisor lo tocara."
+  },
+  {
+    q:"¿Qué significa 'Marcar como final' en la protección de documentos?",
+    opts:[
+      "El documento queda cifrado con contraseña y nadie puede abrirlo",
+      "Se envía automáticamente al destinatario por correo electrónico",
+      "Es una señal visual de que el documento está terminado; desactiva la edición pero no es una protección real (puede desactivarse fácilmente)",
+      "Convierte el documento a PDF de forma permanente"
+    ],
+    correct:2,
+    explain:"'Marcar como final' avisa a los lectores que es la versión definitiva y desactiva la barra de herramientas de edición. Sin embargo, cualquier usuario puede hacer clic en 'Editar de todos modos' para quitar esta restricción. No es seguridad real — para eso usa contraseña o restricciones de edición."
+  },
+  {
+    q:"¿Para qué sirve 'Inspeccionar documento' en Word?",
+    opts:[
+      "Para revisar la ortografía y gramática de todo el documento",
+      "Para detectar y eliminar metadatos, comentarios ocultos, datos del autor y revisiones pendientes antes de compartir el archivo",
+      "Para comparar el documento actual con la versión guardada anteriormente",
+      "Para verificar que las imágenes del documento no estén protegidas por derechos de autor"
+    ],
+    correct:1,
+    explain:"Archivo → Información → Inspeccionar documento analiza el archivo en busca de información que podría compartirse sin querer: comentarios, revisiones, datos personales del autor, texto oculto, metadatos, etc. Es una buena práctica antes de enviar documentos a clientes."
+  },
+  {
+    q:"¿Qué opción de 'Restringir edición' debes elegir si quieres que los revisores solo puedan agregar comentarios pero no modificar el texto?",
+    opts:[
+      "Solo lectura",
+      "Control de cambios",
+      "Comentarios",
+      "Rellenar formularios"
+    ],
+    correct:2,
+    explain:"Con la restricción 'Comentarios', los usuarios pueden leer el documento y agregar comentarios, pero no pueden modificar el texto directamente. Es ideal para enviar un documento a revisores sin arriesgar que cambien el contenido."
+  },
+  {
+    q:"Tienes cambios rastreados de 3 revisores diferentes en el mismo documento. ¿Cómo puedes ver solo los cambios de una persona específica?",
+    opts:[
+      "No es posible, Word muestra todos los cambios juntos",
+      "Revisar → Mostrar marcas → Revisores específicos → selecciona solo el nombre deseado",
+      "Debes eliminar los cambios de los otros dos revisores primero",
+      "Revisar → Filtrar → Por autor"
+    ],
+    correct:1,
+    explain:"En Revisar → Mostrar marcas → Revisores específicos, puedes marcar o desmarcar individualmente el nombre de cada revisor para mostrar u ocultar sus cambios. Muy útil cuando varios autores editaron el mismo documento."
+  }
+];
+
+let current=0,score=0,answered=false;
+
+function renderQ(){
+  answered=false;
+  const q=questions[current];
+  document.getElementById('qpfill').style.width=((current/questions.length)*100)+'%';
+  document.getElementById('qcounter').textContent=`Pregunta ${current+1} de ${questions.length}`;
+  document.getElementById('quiz-next').style.display='none';
+  document.getElementById('qcard').innerHTML=`
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`
+        <div class="quiz-option" onclick="selectOpt(this,${i})">
+          <div class="opt-letter">${['A','B','C','D'][i]}</div>
+          <span>${o}</span>
+        </div>`).join('')}
+    </div>
+    <div class="quiz-explain" id="qexplain">${q.explain}</div>`;
+}
+
+function selectOpt(el,i){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  if(i===q.correct){el.classList.add('correct');score++;document.getElementById('quiz-score-label').textContent=`Correctas: ${score}`;}
+  else{el.classList.add('wrong');document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');}
+  document.getElementById('qexplain').classList.add('show');
+  const nb=document.getElementById('quiz-next');
+  nb.style.display='inline-flex';
+  nb.textContent=current<questions.length-1?'Siguiente →':'Ver resultado';
+}
+
+function nextQ(){
+  current++;
+  if(current<questions.length)renderQ();
+  else showResult();
+}
+
+function showResult(){
+  document.getElementById('quiz-box').style.display='none';
+  const r=document.getElementById('quiz-result');
+  r.style.display='block';
+  const pct=score/questions.length;
+  document.getElementById('res-score').textContent=`${score} / ${questions.length}`;
+  if(pct>=0.875){document.getElementById('res-emoji').textContent='🏆';document.getElementById('res-msg').textContent='¡Excelente! Dominas las herramientas de revisión y colaboración.';}
+  else if(pct>=0.625){document.getElementById('res-emoji').textContent='👍';document.getElementById('res-msg').textContent='¡Muy bien! Repasa los temas donde tuviste dudas.';}
+  else{document.getElementById('res-emoji').textContent='📖';document.getElementById('res-msg').textContent='Repasa la clase y vuelve a intentarlo. ¡Tú puedes!';}
+}
+
+function restartQuiz(){
+  current=0;score=0;answered=false;
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-box').style.display='block';
+  document.getElementById('quiz-score-label').textContent='Correctas: 0';
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>

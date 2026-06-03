@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMD Explorer — Aprende el Símbolo del Sistema</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00e5ff;
+    --accent2: #f59e0b;
+    --accent3: #10b981;
+    --accent4: #a78bfa;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --terminal-bg: #0d1117;
+    --terminal-green: #39d353;
+    --terminal-prompt: #58a6ff;
+    --border: rgba(0,229,255,0.15);
+    --card-hover: rgba(0,229,255,0.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* HEADER */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-dot { width: 8px; height: 8px; background: var(--accent2); border-radius: 50%; animation: blink 1.2s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  nav { display: flex; gap: 1.5rem; }
+
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--accent); }
+
+  /* PROGRESS BAR */
+  .progress-bar-fixed {
+    position: fixed;
+    top: 64px; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent4));
+    width: 0%;
+    transition: width 0.3s;
+    z-index: 99;
+  }
+
+  /* MAIN */
+  main { padding-top: 64px; }
+
+  /* SECTION STYLES */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  h2 span { color: var(--accent); }
+
+  .section-desc {
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 600px;
+    margin-bottom: 3rem;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    padding: 0 2rem;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title .accent { color: var(--accent); }
+  .hero-title .accent2 { color: var(--accent2); }
+
+  .hero-desc {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* TERMINAL HERO */
+  .hero-terminal {
+    background: var(--terminal-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,255,0.1);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .terminal-header {
+    background: rgba(255,255,255,0.05);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .t-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .t-dot.red { background: #ff5f56; }
+  .t-dot.yellow { background: #ffbd2e; }
+  .t-dot.green { background: #27c93f; }
+  .t-title { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); margin-left: auto; }
+
+  .terminal-body {
+    padding: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    min-height: 280px;
+  }
+
+  .t-line { margin-bottom: 0.4rem; display: flex; flex-wrap: wrap; }
+  .t-prompt { color: var(--terminal-prompt); }
+  .t-path { color: var(--accent2); }
+  .t-cmd { color: var(--text); }
+  .t-output { color: var(--text-muted); padding-left: 0; }
+  .t-success { color: var(--terminal-green); }
+  .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--accent); animation: blink 1s infinite; vertical-align: middle; margin-left: 2px; }
+
+  /* INTRO CARDS */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .info-card.c1::before { background: var(--accent); }
+  .info-card.c2::before { background: var(--accent2); }
+  .info-card.c3::before { background: var(--accent3); }
+
+  .info-card:hover { border-color: rgba(0,229,255,0.3); background: var(--surface2); transform: translateY(-4px); }
+  .info-card:hover::before { opacity: 1; }
+
+  .info-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .info-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .info-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+
+  /* OPEN CMD STEPS */
+  .open-cmd {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 2rem;
+  }
+
+  .open-cmd h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--accent2); display: flex; align-items: center; gap: 0.5rem; }
+
+  .steps {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1.25rem;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .step-text { font-size: 0.85rem; }
+  .step-text strong { display: block; color: var(--text); }
+  .step-text span { color: var(--text-muted); font-size: 0.8rem; }
+
+  .kbd {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-bottom: 3px solid rgba(255,255,255,0.2);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  /* COMMANDS SECTION */
+  .commands-filter {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.4rem 1.2rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .commands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .cmd-card:hover {
+    border-color: rgba(0,229,255,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .cmd-card-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cmd-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .cmd-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .cmd-category {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cmd-card-body { padding: 1.25rem 1.5rem; }
+
+  .cmd-desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem; line-height: 1.6; }
+
+  .cmd-example {
+    background: var(--terminal-bg);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--terminal-green);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .cmd-example .ex-prompt { color: var(--terminal-prompt); }
+  .cmd-example .ex-cmd { color: var(--accent2); }
+
+  .cmd-card-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .try-btn {
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .try-btn:hover { background: var(--accent); color: var(--bg); }
+
+  /* SIMULATOR */
+  #simulator {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 5rem 2rem;
+  }
+
+  #simulator > div { max-width: 1100px; margin: 0 auto; }
+
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 2.5rem;
+  }
+
+  .sim-terminal {
+    background: var(--terminal-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  }
+
+  .sim-output {
+    padding: 1.25rem;
+    min-height: 280px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    overflow-y: auto;
+    max-height: 350px;
+  }
+
+  .sim-input-row {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    gap: 0.5rem;
+  }
+
+  .sim-prompt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--terminal-prompt);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .sim-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+    caret-color: var(--accent);
+  }
+
+  .sim-run-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+
+  .sim-run-btn:hover { opacity: 0.8; }
+
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .quick-cmds h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .quick-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+  .quick-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .quick-btn:hover { background: var(--surface2); border-color: var(--accent); }
+
+  .quick-btn .qb-cmd { color: var(--accent); font-size: 0.82rem; font-weight: 700; display: block; }
+  .quick-btn .qb-desc { color: var(--text-muted); font-size: 0.7rem; }
+
+  .sim-tips {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .sim-tips h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem; color: var(--accent2); }
+
+  .tip { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.82rem; color: var(--text-muted); }
+  .tip::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  /* EXERCISES */
+  .exercises-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .ex-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+
+  .ex-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .ex-tab:hover { color: var(--text); }
+
+  .exercise-panel { display: none; }
+  .exercise-panel.active { display: block; }
+
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .exercise-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ex-num {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .exercise-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.6; }
+
+  .ex-steps { list-style: none; counter-reset: ex-counter; }
+  .ex-steps li {
+    counter-increment: ex-counter;
+    position: relative;
+    padding: 0.6rem 0 0.6rem 2.5rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .ex-steps li:last-child { border-bottom: none; }
+  .ex-steps li::before {
+    content: counter(ex-counter);
+    position: absolute;
+    left: 0;
+    width: 22px; height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    top: 0.7rem;
+  }
+  .ex-steps li code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* QUIZ */
+  .quiz-container { max-width: 700px; }
+
+  .quiz-question {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .quiz-question.active { display: block; }
+
+  .q-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .q-options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .q-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .q-option:hover { border-color: var(--accent); background: rgba(0,229,255,0.05); }
+  .q-option.correct { background: rgba(16,185,129,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .q-option.wrong { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; }
+
+  .q-letter {
+    width: 28px; height: 28px;
+    background: var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .quiz-nav { display: flex; gap: 1rem; margin-top: 1.5rem; align-items: center; }
+
+  .quiz-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 1.5rem;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .quiz-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .quiz-btn.primary:hover { opacity: 0.85; }
+
+  .quiz-score {
+    display: none;
+    text-align: center;
+    padding: 3rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .score-big {
+    font-size: 5rem;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .score-label { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; }
+
+  .score-emoji { font-size: 2rem; margin-bottom: 1rem; }
+
+  .progress-indicator {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .p-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+
+  .p-dot.done { background: var(--accent3); }
+  .p-dot.current { background: var(--accent); }
+  .p-dot.wrong-dot { background: #ef4444; }
+
+  /* PROGRESS TRACKER */
+  .progress-tracker {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .pt-text { flex: 1; }
+  .pt-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; }
+  .pt-bar { height: 6px; background: var(--surface); border-radius: 100px; overflow: hidden; }
+  .pt-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent4)); border-radius: 100px; transition: width 0.5s ease; }
+  .pt-percent { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* DIVIDER */
+  .section-divider {
+    max-width: 1100px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    font-size: 0.88rem;
+    z-index: 200;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    max-width: 300px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .t-title2 { font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; }
+  .toast .t-msg { color: var(--text-muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero-content { grid-template-columns: 1fr; }
+    .hero-terminal { display: none; }
+    .intro-grid { grid-template-columns: 1fr; }
+    .sim-layout { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+
+  /* ANIMATIONS */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* TYPING ANIMATION */
+  @keyframes typeOut {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .type-anim { animation: typeOut 0.15s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    CMD Explorer
+  </div>
+  <nav>
+    <a href="#intro">Intro</a>
+    <a href="#commands">Comandos</a>
+    <a href="#simulator">Simulador</a>
+    <a href="#exercises">Ejercicios</a>
+    <a href="#quiz">Evaluación</a>
+  </nav>
+</header>
+
+<div class="progress-bar-fixed" id="readProgress"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="t-title2" id="toast-title">¡Bien!</div>
+  <div class="t-msg" id="toast-msg">Comando copiado al simulador.</div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">📚 Módulo 1 — Entorno Windows</div>
+      <h1 class="hero-title">
+        Aprende el<br>
+        <span class="accent">Símbolo</span> del<br>
+        <span class="accent2">Sistema</span>
+      </h1>
+      <p class="hero-desc">Domina la terminal de Windows paso a paso. Comandos explicados de forma simple, con ejemplos visuales y práctica interactiva.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">10</span>
+          <span class="stat-label">Comandos</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">5</span>
+          <span class="stat-label">Ejercicios</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">6</span>
+          <span class="stat-label">Preguntas</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-terminal">
+      <div class="terminal-header">
+        <div class="t-dot red"></div>
+        <div class="t-dot yellow"></div>
+        <div class="t-dot green"></div>
+        <div class="t-title">Símbolo del sistema</div>
+      </div>
+      <div class="terminal-body" id="heroTerminal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro" class="fade-in">
+  <div class="section-label">// 01. Introducción</div>
+  <h2>¿Qué es el <span>CMD</span>?</h2>
+  <p class="section-desc">El Símbolo del sistema es una herramienta poderosa de Windows que te permite controlar tu computadora usando comandos de texto.</p>
+
+  <div class="intro-grid">
+    <div class="info-card c1">
+      <div class="info-icon">🖥️</div>
+      <h3>¿Qué es?</h3>
+      <p>El CMD (Command Prompt) es una aplicación de línea de comandos que permite interactuar con Windows escribiendo instrucciones de texto.</p>
+    </div>
+    <div class="info-card c2">
+      <div class="info-icon">⚡</div>
+      <h3>¿Para qué sirve?</h3>
+      <p>Sirve para administrar archivos y carpetas, ejecutar programas, hacer diagnósticos del sistema y automatizar tareas de forma rápida.</p>
+    </div>
+    <div class="info-card c3">
+      <div class="info-icon">🎯</div>
+      <h3>¿Por qué aprenderlo?</h3>
+      <p>Es una habilidad esencial en informática. Muchas tareas que toman varios clics con el ratón se pueden hacer en segundos con el CMD.</p>
+    </div>
+  </div>
+
+  <div class="open-cmd">
+    <h3>⌨️ Cómo abrir el CMD — 3 métodos</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Teclas rápidas</strong>
+          <span>Presiona <span class="kbd">Win</span> + <span class="kbd">R</span>, escribe <span class="kbd">cmd</span> y Enter</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Menú Inicio</strong>
+          <span>Busca "cmd" o "Símbolo del sistema"</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Desde archivos</strong>
+          <span>Navega a <span class="kbd">C:\Windows\System32\cmd.exe</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- COMMANDS -->
+<section id="commands" class="fade-in">
+  <div class="section-label">// 02. Comandos</div>
+  <h2>Comandos <span>Básicos</span></h2>
+  <p class="section-desc">Haz clic en "Probar" para enviar el comando al simulador y ver cómo funciona.</p>
+
+  <div class="commands-filter">
+    <button class="filter-btn active" onclick="filterCmds('all',this)">Todos</button>
+    <button class="filter-btn" onclick="filterCmds('navegacion',this)">Navegación</button>
+    <button class="filter-btn" onclick="filterCmds('crear',this)">Crear</button>
+    <button class="filter-btn" onclick="filterCmds('gestionar',this)">Gestionar</button>
+    <button class="filter-btn" onclick="filterCmds('eliminar',this)">Eliminar</button>
+  </div>
+
+  <div class="commands-grid" id="commandsGrid"></div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SIMULATOR -->
+<div id="simulator">
+  <div>
+    <div class="section-label">// 03. Simulador</div>
+    <h2>Terminal <span>Interactiva</span></h2>
+    <p class="section-desc">Escribe comandos y mira cómo responde el sistema. ¡Practica aquí antes de usar la terminal real!</p>
+
+    <div class="sim-layout">
+      <div class="sim-terminal">
+        <div class="terminal-header">
+          <div class="t-dot red"></div>
+          <div class="t-dot yellow"></div>
+          <div class="t-dot green"></div>
+          <div class="t-title">Símbolo del sistema — Simulador</div>
+        </div>
+        <div class="sim-output" id="simOutput">
+          <div class="t-line"><span class="t-output">Microsoft Windows [Versión 10.0.22621]</span></div>
+          <div class="t-line"><span class="t-output">(c) Microsoft Corporation. Todos los derechos reservados.</span></div>
+          <div class="t-line" style="margin-top:0.5rem;"></div>
+          <div class="t-line"><span class="t-prompt">C:\Users\Estudiante\Desktop&gt;</span> <span class="t-output">Escribe un comando abajo ⬇️</span></div>
+        </div>
+        <div class="sim-input-row">
+          <span class="sim-prompt-label" id="simPromptLabel">C:\Users\Estudiante\Desktop&gt;</span>
+          <input type="text" class="sim-input" id="simInput" placeholder="Escribe un comando..." autocomplete="off" spellcheck="false">
+          <button class="sim-run-btn" onclick="runSimCommand()">▶ Ejecutar</button>
+        </div>
+      </div>
+
+      <div class="sim-controls">
+        <div class="quick-cmds">
+          <h3>⚡ Comandos rápidos</h3>
+          <div class="quick-btn-grid" id="quickBtns"></div>
+        </div>
+        <div class="sim-tips">
+          <h3>💡 Consejos</h3>
+          <div class="tip">Presiona <strong>Enter</strong> para ejecutar un comando</div>
+          <div class="tip">Usa el botón <strong>▶ Ejecutar</strong> o las tarjetas de arriba</div>
+          <div class="tip">El simulador imita el comportamiento real del CMD</div>
+          <div class="tip">Escribe <code style="font-family:JetBrains Mono;color:var(--accent)">cls</code> para limpiar la pantalla</div>
+          <div class="tip">¡Experimenta sin miedo, no puedes romper nada aquí!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISES -->
+<section id="exercises" class="fade-in">
+  <div class="section-label">// 04. Ejercicios</div>
+  <h2>Práctica <span>Guiada</span></h2>
+  <p class="section-desc">Sigue los pasos indicados para consolidar lo aprendido en clase y de forma independiente.</p>
+
+  <div class="exercises-tabs">
+    <button class="ex-tab active" onclick="switchTab('clase',this)">📖 Ejercicios de Clase</button>
+    <button class="ex-tab" onclick="switchTab('practica',this)">🏠 Práctica en Casa</button>
+  </div>
+
+  <div class="exercise-panel active" id="tab-clase">
+    <div class="exercise-card">
+      <h3><div class="ex-num">1</div>Crear la carpeta "ClaseCMD"</h3>
+      <p>Vamos a crear una carpeta principal donde guardaremos todos nuestros archivos de clase. Sigue los pasos:</p>
+      <ol class="ex-steps">
+        <li>Abre el CMD con <span class="kbd">Win + R</span> → escribe <code>cmd</code> → Enter</li>
+        <li>Navega al escritorio con el comando: <code>cd Desktop</code></li>
+        <li>Crea la carpeta con: <code>mkdir ClaseCMD</code></li>
+        <li>Verifica que se creó con: <code>dir</code> (busca "ClaseCMD" en la lista)</li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">2</div>Crear una subcarpeta "Documentos"</h3>
+      <p>Dentro de "ClaseCMD" vamos a crear una subcarpeta para organizar nuestros documentos.</p>
+      <ol class="ex-steps">
+        <li>Entra a la carpeta creada: <code>cd ClaseCMD</code></li>
+        <li>Crea la subcarpeta: <code>mkdir Documentos</code></li>
+        <li>Crea otra subcarpeta: <code>mkdir Imágenes</code></li>
+        <li>Verifica con: <code>tree</code> para ver la estructura completa</li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">3</div>Navegar entre carpetas</h3>
+      <p>Aprende a moverte entre carpetas usando los comandos de navegación.</p>
+      <ol class="ex-steps">
+        <li>Entra a "Documentos": <code>cd Documentos</code></li>
+        <li>Muestra el contenido: <code>dir</code></li>
+        <li>Regresa a "ClaseCMD": <code>cd ..</code></li>
+        <li>Regresa al escritorio: <code>cd ..</code></li>
+        <li>Verifica dónde estás con: <code>cd</code> (muestra la ruta actual)</li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">4</div>Mostrar archivos con dir</h3>
+      <p>Practica el comando <code>dir</code> para inspeccionar el contenido de diferentes carpetas.</p>
+      <ol class="ex-steps">
+        <li>Desde el escritorio ejecuta: <code>dir</code></li>
+        <li>Observa el listado: fecha, hora, tipo y nombre de cada elemento</li>
+        <li>Entra a "ClaseCMD" y ejecuta <code>dir</code> de nuevo</li>
+        <li>Usa <code>tree</code> para ver toda la estructura en árbol</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="exercise-panel" id="tab-practica">
+    <div class="exercise-card">
+      <h3><div class="ex-num">1</div>Crear tres carpetas de proyecto</h3>
+      <p>En el escritorio, crea una estructura de carpetas para un proyecto escolar.</p>
+      <ol class="ex-steps">
+        <li>Navega al escritorio: <code>cd %USERPROFILE%\Desktop</code></li>
+        <li>Crea la carpeta del proyecto: <code>mkdir MiProyecto</code></li>
+        <li>Entra al proyecto: <code>cd MiProyecto</code></li>
+        <li>Crea tres subcarpetas: <code>mkdir Investigación</code>, <code>mkdir Presentación</code>, <code>mkdir Recursos</code></li>
+        <li>Verifica la estructura: <code>tree</code></li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">2</div>Cambiar el nombre de una carpeta</h3>
+      <p>Practica renombrar carpetas para organizar mejor tus archivos.</p>
+      <ol class="ex-steps">
+        <li>Asegúrate de estar en "MiProyecto": <code>dir</code></li>
+        <li>Cambia el nombre de "Recursos" a "Archivos": <code>rename Recursos Archivos</code></li>
+        <li>Verifica el cambio con: <code>dir</code></li>
+        <li>Ahora cambia "Presentación" a "Diapositivas": <code>rename Presentación Diapositivas</code></li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">3</div>Crear y copiar un archivo de texto</h3>
+      <p>Crea un archivo de texto desde la terminal y luego haz una copia.</p>
+      <ol class="ex-steps">
+        <li>Entra a la carpeta "Investigación": <code>cd Investigación</code></li>
+        <li>Crea un archivo: <code>type con &gt; notas.txt</code> (escribe texto, luego Ctrl+Z y Enter)</li>
+        <li>Verifica que se creó: <code>dir</code></li>
+        <li>Crea una copia del archivo: <code>copy notas.txt notas_backup.txt</code></li>
+        <li>Confirma que existen ambos archivos: <code>dir</code></li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">4</div>Mover archivos entre carpetas</h3>
+      <p>Aprende a mover archivos de una carpeta a otra.</p>
+      <ol class="ex-steps">
+        <li>Mueve el archivo de respaldo a "Archivos": <code>move notas_backup.txt ..\Archivos\</code></li>
+        <li>Verifica que se movió — primero: <code>dir</code> (ya no debe estar)</li>
+        <li>Ve a la carpeta "Archivos": <code>cd ..\Archivos</code></li>
+        <li>Confirma que llegó: <code>dir</code></li>
+      </ol>
+    </div>
+
+    <div class="exercise-card">
+      <h3><div class="ex-num">5</div>Eliminar una carpeta vacía</h3>
+      <p>Practica cómo eliminar carpetas que ya no necesitas.</p>
+      <ol class="ex-steps">
+        <li>Regresa a "MiProyecto": <code>cd ..</code></li>
+        <li>Crea una carpeta temporal: <code>mkdir CarpetaTemporal</code></li>
+        <li>Verifica que existe: <code>dir</code></li>
+        <li>Elimínala (si está vacía): <code>rmdir CarpetaTemporal</code></li>
+        <li>Confirma que desapareció: <code>dir</code></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="progress-tracker">
+    <div class="pt-text">
+      <div class="pt-label">Tu progreso en la clase</div>
+      <div class="pt-bar"><div class="pt-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="pt-percent" id="progressPercent">0%</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- QUIZ -->
+<section id="quiz" class="fade-in">
+  <div class="section-label">// 05. Evaluación</div>
+  <h2>Mini <span>Evaluación</span></h2>
+  <p class="section-desc">Demuestra lo que aprendiste respondiendo estas preguntas. ¡Puedes intentarlo cuantas veces quieras!</p>
+
+  <div class="quiz-container">
+    <div id="quizQuestions"></div>
+    <div class="quiz-nav" id="quizNav">
+      <button class="quiz-btn" onclick="quizPrev()">← Anterior</button>
+      <div class="progress-indicator" id="quizDots"></div>
+      <button class="quiz-btn primary" onclick="quizNext()">Siguiente →</button>
+    </div>
+    <div class="quiz-score" id="quizScore">
+      <div class="score-emoji" id="scoreEmoji">🎉</div>
+      <div class="score-big" id="scoreNum">0/6</div>
+      <div class="score-label" id="scoreLabel">¡Excelente trabajo!</div>
+      <button class="quiz-btn primary" onclick="resetQuiz()" style="margin-top:1rem">🔄 Intentar de nuevo</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>CMD Explorer — Material educativo para <strong>Avanza Formación Continua</strong></p>
+  <p style="margin-top:0.5rem;font-size:0.75rem;">Módulo 1: Entorno Windows · Clase 3</p>
+</footer>
+
+<script>
+// ===== DATA =====
+const commands = [
+  { cmd:'dir', cat:'navegacion', icon:'📂', color:'#00e5ff', title:'Listar archivos', desc:'Muestra todos los archivos y carpetas dentro del directorio donde estás actualmente.', example:'C:\\Desktop> dir', output:'Directorio de C:\\Desktop\n  23/01/2025  MiCarpeta  <DIR>\n  23/01/2025  notas.txt  1,024' },
+  { cmd:'cd [carpeta]', cat:'navegacion', icon:'📁', color:'#f59e0b', title:'Cambiar directorio', desc:'Permite entrar a una carpeta específica. Reemplaza [carpeta] con el nombre real de la carpeta.', example:'C:\\Desktop> cd MiCarpeta', output:'C:\\Desktop\\MiCarpeta>' },
+  { cmd:'cd ..', cat:'navegacion', icon:'⬆️', color:'#a78bfa', title:'Regresar un nivel', desc:'Sube un nivel en la estructura de carpetas, regresando a la carpeta anterior.', example:'C:\\Desktop\\MiCarpeta> cd ..', output:'C:\\Desktop>' },
+  { cmd:'tree', cat:'navegacion', icon:'🌳', color:'#10b981', title:'Árbol de carpetas', desc:'Muestra la estructura completa de carpetas y subcarpetas en forma de árbol visual.', example:'C:\\Desktop> tree', output:'C:.\n└─MiCarpeta\n  ├─Documentos\n  └─Imágenes' },
+  { cmd:'mkdir [nombre]', cat:'crear', icon:'🆕', color:'#00e5ff', title:'Crear carpeta', desc:'Crea una nueva carpeta con el nombre que especifiques. Ideal para organizar tus archivos.', example:'C:\\Desktop> mkdir ClaseCMD', output:'(Carpeta "ClaseCMD" creada exitosamente)' },
+  { cmd:'rename [old] [new]', cat:'gestionar', icon:'✏️', color:'#f59e0b', title:'Cambiar nombre', desc:'Renombra un archivo o carpeta existente. Escribe primero el nombre actual y luego el nuevo.', example:'C:\\Desktop> rename Carpeta1 Carpeta2', output:'(Nombre cambiado a "Carpeta2")' },
+  { cmd:'copy [archivo] [copia]', cat:'gestionar', icon:'📋', color:'#10b981', title:'Copiar archivo', desc:'Crea una copia exacta de un archivo. Solo funciona con archivos, no con carpetas.', example:'C:\\Desktop> copy notas.txt backup.txt', output:'1 archivo(s) copiado(s).' },
+  { cmd:'move [archivo] [ruta]', cat:'gestionar', icon:'📦', color:'#a78bfa', title:'Mover archivo', desc:'Mueve un archivo de su ubicación actual a otra carpeta. El original desaparece de su lugar.', example:'C:\\Desktop> move notas.txt C:\\Docs\\', output:'Se han movido        1 archivos.' },
+  { cmd:'del [archivo]', cat:'eliminar', icon:'🗑️', color:'#ef4444', title:'Eliminar archivo', desc:'Elimina uno o varios archivos de forma permanente. ¡Ten cuidado, no va a la papelera!', example:'C:\\Desktop> del viejo.txt', output:'(Archivo eliminado permanentemente)' },
+  { cmd:'rmdir [carpeta]', cat:'eliminar', icon:'❌', color:'#ef4444', title:'Eliminar carpeta', desc:'Elimina una carpeta vacía. Usa "rmdir /s [carpeta]" si tiene contenido adentro.', example:'C:\\Desktop> rmdir Temporal', output:'(Carpeta vacía eliminada)' },
+];
+
+const quizData = [
+  { q:'¿Qué comando muestra todos los archivos y carpetas del directorio actual?', opts:['tree','dir','cd','mkdir'], ans:1 },
+  { q:'¿Qué comando se usa para crear una nueva carpeta?', opts:['copy','rename','mkdir','rmdir'], ans:2 },
+  { q:'¿Cuál es el comando para eliminar un archivo?', opts:['rmdir','del','move','cd ..'], ans:1 },
+  { q:'Para regresar a la carpeta anterior, ¿qué comando usas?', opts:['cd /','cd back','cd ..','tree'], ans:2 },
+  { q:'¿Qué hace el comando "tree"?', opts:['Crea carpetas','Muestra la estructura en árbol','Elimina archivos','Copia archivos'], ans:1 },
+  { q:'¿Cuál es la combinación de teclas para abrir el cuadro "Ejecutar" en Windows?', opts:['Ctrl + R','Alt + R','Win + R','Shift + R'], ans:2 },
+];
+
+// ===== HERO TERMINAL ANIMATION =====
+const heroLines = [
+  { delay: 200, html: '<span class="t-prompt">C:\\Desktop&gt;</span> <span class="t-cmd">dir</span>' },
+  { delay: 700, html: '<span class="t-output">Directorio de C:\\Desktop</span>' },
+  { delay: 900, html: '<span class="t-success"> &lt;DIR&gt;  MiCarpeta</span>' },
+  { delay: 1100, html: '<span class="t-success"> &lt;DIR&gt;  Documentos</span>' },
+  { delay: 1500, html: '<span class="t-prompt">C:\\Desktop&gt;</span> <span class="t-cmd">mkdir ClaseCMD</span>' },
+  { delay: 2000, html: '<span class="t-success">(Carpeta creada exitosamente)</span>' },
+  { delay: 2500, html: '<span class="t-prompt">C:\\Desktop&gt;</span> <span class="t-cmd">tree</span>' },
+  { delay: 3000, html: '<span class="t-output">C:.<br>└─ClaseCMD</span>' },
+  { delay: 3500, html: '<span class="t-prompt">C:\\Desktop&gt;</span> <span class="t-cursor"></span>' },
+];
+
+function initHeroTerminal() {
+  const el = document.getElementById('heroTerminal');
+  heroLines.forEach(line => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 't-line type-anim';
+      div.innerHTML = line.html;
+      el.appendChild(div);
+      el.scrollTop = el.scrollHeight;
+    }, line.delay);
+  });
+}
+
+// ===== COMMANDS GRID =====
+function buildCommands() {
+  const grid = document.getElementById('commandsGrid');
+  commands.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'cmd-card';
+    card.dataset.cat = c.cat;
+    card.innerHTML = `
+      <div class="cmd-card-header">
+        <div class="cmd-icon" style="background:${c.color}22;color:${c.color}">${c.icon}</div>
+        <div>
+          <div class="cmd-name">${c.cmd}</div>
+          <div class="cmd-category">${c.cat}</div>
+        </div>
+      </div>
+      <div class="cmd-card-body">
+        <p class="cmd-desc">${c.desc}</p>
+        <div class="cmd-example">
+          <div><span class="ex-prompt">Ejemplo: </span><span class="ex-cmd">${c.example}</span></div>
+          <div style="color:#64748b;margin-top:4px;font-size:0.73rem">${c.output.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>
+      <div class="cmd-card-footer">
+        <button class="try-btn" onclick="sendToSim('${c.cmd.split(' ')[0]}')">▶ Probar</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterCmds(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cmd-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+// ===== SIMULATOR =====
+let simCwd = 'C:\\Users\\Estudiante\\Desktop';
+const simFS = {
+  'C:\\Users\\Estudiante\\Desktop': ['MiCarpeta', 'ClaseCMD', 'notas.txt'],
+  'C:\\Users\\Estudiante\\Desktop\\MiCarpeta': ['Documentos', 'Imágenes'],
+  'C:\\Users\\Estudiante\\Desktop\\MiCarpeta\\Documentos': [],
+  'C:\\Users\\Estudiante\\Desktop\\MiCarpeta\\Imágenes': [],
+  'C:\\Users\\Estudiante\\Desktop\\ClaseCMD': ['Documentos', 'Recursos'],
+  'C:\\Users\\Estudiante\\Desktop\\ClaseCMD\\Documentos': [],
+  'C:\\Users\\Estudiante\\Desktop\\ClaseCMD\\Recursos': [],
+};
+
+function simPrint(html, cls='') {
+  const out = document.getElementById('simOutput');
+  const div = document.createElement('div');
+  div.className = 't-line';
+  div.innerHTML = `<span class="${cls}" style="white-space:pre-wrap">${html}</span>`;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+
+function updatePrompt() {
+  document.getElementById('simPromptLabel').textContent = simCwd + '>';
+}
+
+function runSimCommand() {
+  const input = document.getElementById('simInput');
+  const cmd = input.value.trim();
+  if (!cmd) return;
+
+  simPrint(`<span class="t-prompt">${simCwd}&gt;</span> <span class="t-cmd">${cmd}</span>`);
+  input.value = '';
+
+  const parts = cmd.split(' ');
+  const base = parts[0].toLowerCase();
+  const arg = parts.slice(1).join(' ').replace(/"/g,'');
+
+  setTimeout(() => {
+    if (base === 'cls') {
+      document.getElementById('simOutput').innerHTML = '';
+    } else if (base === 'dir') {
+      const items = simFS[simCwd];
+      if (items) {
+        simPrint(`Directorio de ${simCwd}\n`, 't-output');
+        if (items.length === 0) {
+          simPrint('(Carpeta vacía)', 't-output');
+        } else {
+          items.forEach(item => {
+            const isDir = simFS[simCwd + '\\' + item] !== undefined;
+            simPrint(`  01/01/2025  ${isDir ? '&lt;DIR&gt;  ' : '     '} ${item}`, 't-success');
+          });
+        }
+      } else {
+        simPrint('El sistema no puede encontrar la ruta especificada.', 't-output');
+      }
+    } else if (base === 'cd') {
+      if (!arg || arg === '.') {
+        simPrint(simCwd, 't-output');
+      } else if (arg === '..') {
+        const parts2 = simCwd.split('\\');
+        if (parts2.length > 3) {
+          parts2.pop();
+          simCwd = parts2.join('\\');
+          updatePrompt();
+        } else {
+          simPrint('Ya estás en el directorio raíz.', 't-output');
+        }
+      } else {
+        const newPath = simCwd + '\\' + arg;
+        if (simFS[newPath] !== undefined) {
+          simCwd = newPath;
+          updatePrompt();
+        } else {
+          simPrint(`El sistema no puede encontrar la ruta '${arg}'.`, 't-output');
+        }
+      }
+    } else if (base === 'mkdir' || base === 'md') {
+      if (!arg) { simPrint('Falta el nombre de la carpeta.', 't-output'); return; }
+      const newPath = simCwd + '\\' + arg;
+      if (simFS[newPath]) {
+        simPrint(`Ya existe una subcarpeta llamada '${arg}'.`, 't-output');
+      } else {
+        simFS[newPath] = [];
+        if (!simFS[simCwd]) simFS[simCwd] = [];
+        simFS[simCwd].push(arg);
+        simPrint(`Carpeta "${arg}" creada exitosamente.`, 't-success');
+        updateProgress(10);
+      }
+    } else if (base === 'tree') {
+      function buildTree(path, prefix) {
+        const items = simFS[path] || [];
+        items.forEach((item, i) => {
+          const isLast = i === items.length - 1;
+          const connector = isLast ? '└─' : '├─';
+          simPrint(`${prefix}${connector}${item}`, 't-success');
+          const sub = path + '\\' + item;
+          if (simFS[sub]) buildTree(sub, prefix + (isLast ? '  ' : '│ '));
+        });
+      }
+      simPrint(simCwd, 't-output');
+      buildTree(simCwd, '');
+    } else if (base === 'rename' || base === 'ren') {
+      const [old, newName] = arg.split(' ');
+      if (!old || !newName) { simPrint('Sintaxis: rename [nombre_actual] [nuevo_nombre]', 't-output'); return; }
+      const idx = simFS[simCwd]?.indexOf(old);
+      if (idx === -1 || idx === undefined) { simPrint(`No se encontró '${old}'.`, 't-output'); return; }
+      simFS[simCwd][idx] = newName;
+      const oldPath = simCwd + '\\' + old;
+      const newPath = simCwd + '\\' + newName;
+      if (simFS[oldPath]) { simFS[newPath] = simFS[oldPath]; delete simFS[oldPath]; }
+      simPrint(`"${old}" renombrado a "${newName}".`, 't-success');
+    } else if (base === 'del') {
+      if (!arg) { simPrint('Falta el nombre del archivo.', 't-output'); return; }
+      const idx = simFS[simCwd]?.indexOf(arg);
+      if (idx === undefined || idx === -1) { simPrint(`No se encontró el archivo '${arg}'.`, 't-output'); return; }
+      if (simFS[simCwd + '\\' + arg] !== undefined) { simPrint(`'${arg}' es una carpeta, usa rmdir.`, 't-output'); return; }
+      simFS[simCwd].splice(idx, 1);
+      simPrint(`Archivo "${arg}" eliminado.`, 't-success');
+    } else if (base === 'rmdir' || base === 'rd') {
+      const isForce = parts.includes('/s');
+      const name = parts[isForce ? 2 : 1];
+      if (!name) { simPrint('Falta el nombre de la carpeta.', 't-output'); return; }
+      const path = simCwd + '\\' + name;
+      if (simFS[path] === undefined) { simPrint(`No se encontró '${name}'.`, 't-output'); return; }
+      if (simFS[path].length > 0 && !isForce) { simPrint(`La carpeta no está vacía. Usa "rmdir /s ${name}" para forzar.`, 't-output'); return; }
+      const idx = simFS[simCwd].indexOf(name);
+      if (idx !== -1) simFS[simCwd].splice(idx, 1);
+      delete simFS[path];
+      simPrint(`Carpeta "${name}" eliminada.`, 't-success');
+    } else if (base === 'copy') {
+      const [src, dest] = arg.split(' ');
+      if (!src || !dest) { simPrint('Sintaxis: copy [origen] [destino]', 't-output'); return; }
+      if (!simFS[simCwd].includes(src)) { simPrint(`No se encontró '${src}'.`, 't-output'); return; }
+      simFS[simCwd].push(dest);
+      simPrint(`1 archivo(s) copiado(s). → "${dest}"`, 't-success');
+    } else if (base === 'move') {
+      const [src, dest] = arg.split(' ');
+      if (!src || !dest) { simPrint('Sintaxis: move [archivo] [ruta]', 't-output'); return; }
+      const idx = simFS[simCwd].indexOf(src);
+      if (idx === -1) { simPrint(`No se encontró '${src}'.`, 't-output'); return; }
+      simFS[simCwd].splice(idx, 1);
+      simPrint(`Se han movido 1 archivos. → ${dest}`, 't-success');
+    } else if (base === 'help') {
+      simPrint('Comandos disponibles: dir, cd, mkdir, tree, rename, copy, move, del, rmdir, cls, help', 't-output');
+    } else if (cmd === '') {
+    } else {
+      simPrint(`'${base}' no se reconoce como un comando interno o externo en este simulador.\nEscribe "help" para ver los comandos disponibles.`, 't-output');
+    }
+  }, 100);
+
+  document.getElementById('simInput').focus();
+}
+
+document.getElementById('simInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runSimCommand();
+});
+
+function sendToSim(cmd) {
+  document.getElementById('simInput').value = cmd;
+  document.getElementById('simInput').focus();
+  showToast('Comando listo', `Escribe los argumentos y presiona Ejecutar.`);
+  document.querySelector('#simulator').scrollIntoView({ behavior: 'smooth' });
+}
+
+function buildQuickBtns() {
+  const grid = document.getElementById('quickBtns');
+  const quickList = [
+    { cmd:'dir', desc:'Listar archivos' },
+    { cmd:'cd ..', desc:'Regresar' },
+    { cmd:'tree', desc:'Ver árbol' },
+    { cmd:'cls', desc:'Limpiar pantalla' },
+    { cmd:'mkdir Test', desc:'Crear carpeta' },
+    { cmd:'help', desc:'Ver ayuda' },
+  ];
+  quickList.forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.innerHTML = `<span class="qb-cmd">${q.cmd}</span><span class="qb-desc">${q.desc}</span>`;
+    btn.onclick = () => {
+      document.getElementById('simInput').value = q.cmd;
+      document.getElementById('simInput').focus();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ===== QUIZ =====
+let currentQ = 0;
+let answers = new Array(quizData.length).fill(null);
+let answered = new Array(quizData.length).fill(false);
+
+function buildQuiz() {
+  const container = document.getElementById('quizQuestions');
+  quizData.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = `quiz-question ${i === 0 ? 'active' : ''}`;
+    div.id = `q${i}`;
+    const opts = q.opts.map((o, j) => {
+      const letters = ['A','B','C','D'];
+      return `<div class="q-option" onclick="selectAnswer(${i},${j},this)">
+        <span class="q-letter">${letters[j]}</span>
+        <span>${o}</span>
+      </div>`;
+    }).join('');
+    div.innerHTML = `
+      <div class="q-number">Pregunta ${i+1} de ${quizData.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">${opts}</div>
+    `;
+    container.appendChild(div);
+  });
+  buildDots();
+}
+
+function buildDots() {
+  const dots = document.getElementById('quizDots');
+  dots.innerHTML = '';
+  quizData.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = `p-dot ${i === currentQ ? 'current' : (answered[i] ? (answers[i] === quizData[i].ans ? 'done' : 'wrong-dot') : '')}`;
+    dots.appendChild(d);
+  });
+}
+
+function selectAnswer(qi, opt, el) {
+  if (answered[qi]) return;
+  answers[qi] = opt;
+  answered[qi] = true;
+  const opts = el.parentElement.querySelectorAll('.q-option');
+  opts.forEach((o, j) => {
+    if (j === quizData[qi].ans) o.classList.add('correct');
+    else if (j === opt) o.classList.add('wrong');
+    o.style.cursor = 'default';
+  });
+  buildDots();
+  updateProgress(15);
+}
+
+function quizNext() {
+  if (currentQ < quizData.length - 1) {
+    document.getElementById(`q${currentQ}`).classList.remove('active');
+    currentQ++;
+    document.getElementById(`q${currentQ}`).classList.add('active');
+    buildDots();
+  } else {
+    showScore();
+  }
+}
+
+function quizPrev() {
+  if (currentQ > 0) {
+    document.getElementById(`q${currentQ}`).classList.remove('active');
+    currentQ--;
+    document.getElementById(`q${currentQ}`).classList.add('active');
+    buildDots();
+  }
+}
+
+function showScore() {
+  document.getElementById('quizQuestions').style.display = 'none';
+  document.getElementById('quizNav').style.display = 'none';
+  const score = answers.filter((a, i) => a === quizData[i].ans).length;
+  const pct = Math.round((score / quizData.length) * 100);
+  document.getElementById('scoreNum').textContent = `${score}/${quizData.length}`;
+  if (pct >= 80) {
+    document.getElementById('scoreEmoji').textContent = '🏆';
+    document.getElementById('scoreLabel').textContent = '¡Excelente! Dominas los comandos del CMD.';
+  } else if (pct >= 50) {
+    document.getElementById('scoreEmoji').textContent = '👍';
+    document.getElementById('scoreLabel').textContent = 'Buen trabajo. Repasa los comandos y vuelve a intentarlo.';
+  } else {
+    document.getElementById('scoreEmoji').textContent = '📚';
+    document.getElementById('scoreLabel').textContent = 'Sigue practicando. ¡Puedes mejorar!';
+  }
+  document.getElementById('quizScore').style.display = 'block';
+  updateProgress(pct >= 80 ? 100 : 70);
+}
+
+function resetQuiz() {
+  currentQ = 0;
+  answers = new Array(quizData.length).fill(null);
+  answered = new Array(quizData.length).fill(false);
+  document.getElementById('quizQuestions').innerHTML = '';
+  document.getElementById('quizQuestions').style.display = '';
+  document.getElementById('quizNav').style.display = '';
+  document.getElementById('quizScore').style.display = 'none';
+  buildQuiz();
+}
+
+// ===== TABS =====
+function switchTab(id, btn) {
+  document.querySelectorAll('.ex-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.exercise-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ===== PROGRESS =====
+let progress = 0;
+function updateProgress(val) {
+  progress = Math.min(100, progress + val);
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('progressPercent').textContent = progress + '%';
+}
+
+// ===== TOAST =====
+function showToast(title, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== SCROLL ANIMATIONS =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===== READ PROGRESS =====
+window.addEventListener('scroll', () => {
+  const winScroll = document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById('readProgress').style.width = scrolled + '%';
+});
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  initHeroTerminal();
+  buildCommands();
+  buildQuickBtns();
+  buildQuiz();
+});
+</script>
+</body>
+</html>

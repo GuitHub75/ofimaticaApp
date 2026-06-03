@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clase 4 — Funciones Lógicas y de Búsqueda | Excel Módulo 4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple:       #8b5cf6;
+      --purple-dark:  #6d28d9;
+      --purple-light: #ede9fe;
+      --purple-glow:  #c4b5fd;
+      --night:        #0d0a1e;
+      --bg-light:     #f5f3ff;
+      --white:        #ffffff;
+      --slate-900:    #0f172a;
+      --slate-800:    #1e293b;
+      --slate-700:    #334155;
+      --slate-600:    #475569;
+      --slate-500:    #64748b;
+      --slate-300:    #cbd5e1;
+      --slate-100:    #f1f5f9;
+      --orange:       #f59e0b;
+      --red:          #ef4444;
+      --blue:         #3b82f6;
+      --teal:         #0d9488;
+      --green:        #10b981;
+      --font:         'Outfit', sans-serif;
+      --mono:         'Fira Code', monospace;
+      --radius:       14px;
+      --shadow:       0 4px 24px rgba(139,92,246,.10);
+      --shadow-lg:    0 12px 40px rgba(139,92,246,.20);
+      --ease:         cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--night); color: var(--slate-800); height: 100vh; overflow: hidden; }
+
+    /* ── PROGRESS ── */
+    .progress-bar { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: rgba(255,255,255,.06); z-index: 200; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple-dark), var(--purple-glow)); transition: width .4s ease; box-shadow: 0 0 10px var(--purple-glow); }
+
+    /* ── SLIDES ── */
+    .slides-wrapper { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      padding: 3.2rem 4rem 5.5rem;
+      overflow-y: auto; opacity: 0; pointer-events: none;
+      transform: translateY(20px) scale(.98);
+      transition: opacity .4s var(--ease), transform .4s var(--ease);
+    }
+    .slide::-webkit-scrollbar { width: 4px; }
+    .slide::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 4px; }
+    .slide.active { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+    .slide.exit-up   { opacity: 0; transform: translateY(-20px) scale(.98); }
+    .slide.exit-down { opacity: 0; transform: translateY(20px) scale(.98); }
+
+    /* ── DARK slide ── */
+    .slide-dark {
+      background: var(--night); justify-content: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .slide-dark::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 39px, rgba(139,92,246,.07) 39px, rgba(139,92,246,.07) 40px
+      ),
+      repeating-linear-gradient(
+        90deg, transparent, transparent 39px, rgba(139,92,246,.07) 39px, rgba(139,92,246,.07) 40px
+      );
+    }
+
+    /* ── LIGHT slide ── */
+    .slide-light { background: var(--bg-light); }
+
+    /* ── WATERMARK ── */
+    .wm {
+      position: absolute; top: .8rem; right: 1.8rem;
+      font-family: var(--font); font-size: 7rem; font-weight: 900;
+      color: rgba(139,92,246,.06); line-height: 1; pointer-events: none; user-select: none;
+    }
+    .slide-dark .wm { color: rgba(196,181,253,.07); }
+
+    /* ── INNER ── */
+    .inner { max-width: 980px; width: 100%; position: relative; }
+
+    /* ── SLIDE HEADER ── */
+    .sh {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.8rem;
+      padding-left: 1.2rem;
+      border-left: 4px solid var(--purple);
+    }
+    .sh-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: var(--purple-light); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .sh-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--purple-dark); }
+    .sh-title { font-size: 1.75rem; font-weight: 800; color: var(--slate-900); letter-spacing: -.02em; line-height: 1.2; }
+
+    /* ── PORTADA ── */
+    .ptag {
+      display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--purple-glow); background: rgba(196,181,253,.1); border: 1px solid rgba(196,181,253,.25);
+      padding: .35rem 1rem; border-radius: 50px; margin-bottom: 2rem;
+    }
+    .ptitle { font-size: clamp(2.6rem,6vw,4.2rem); font-weight: 900; color: #fff; letter-spacing: -.03em; line-height: 1.05; margin-bottom: .8rem; }
+    .ptitle span { color: var(--purple-glow); }
+    .psub { font-size: 1.1rem; color: rgba(255,255,255,.55); margin-bottom: 2.5rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .pbadges { display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+    .pb { display: flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); padding: .45rem 1.1rem; border-radius: 50px; font-size: .83rem; color: rgba(255,255,255,.75); }
+
+    /* ── DESC ── */
+    .desc { font-size: .98rem; color: var(--slate-700); line-height: 1.8; margin-bottom: 1.4rem; }
+
+    /* ── CARDS ── */
+    .grid { display: grid; gap: 1rem; }
+    .g2 { grid-template-columns: repeat(2,1fr); }
+    .g3 { grid-template-columns: repeat(3,1fr); }
+    .g4 { grid-template-columns: repeat(4,1fr); }
+
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid rgba(139,92,246,.14); border-left: 4px solid var(--purple);
+      padding: 1.1rem 1.3rem; box-shadow: var(--shadow); transition: all .3s var(--ease);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card h4 { font-size: .88rem; font-weight: 700; color: var(--slate-900); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+    .card p  { font-size: .83rem; color: var(--slate-500); line-height: 1.6; }
+    .card.blue   { border-left-color: var(--blue); }
+    .card.orange { border-left-color: var(--orange); }
+    .card.red    { border-left-color: var(--red); }
+    .card.teal   { border-left-color: var(--teal); }
+    .card.green  { border-left-color: var(--green); }
+
+    /* ── CODE BLOCK ── */
+    .code {
+      background: var(--slate-900); border-radius: var(--radius);
+      border: 1px solid rgba(139,92,246,.25); padding: 1.1rem 1.4rem;
+      font-family: var(--mono); font-size: .86rem; color: var(--purple-glow);
+      line-height: 1.9; margin: .8rem 0; position: relative;
+    }
+    .code .clabel {
+      position: absolute; top: .55rem; right: .8rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(196,181,253,.35);
+    }
+    .code .cm { color: rgba(255,255,255,.35); }
+    .code .cf { color: #f472b6; }
+    .code .cv { color: #fb923c; }
+    .code .cs { color: #a3e635; }
+    .code .ck { color: #60a5fa; }
+
+    /* ── TABLE ── */
+    .tw { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .tbl th { background: var(--slate-900); color: var(--purple-glow); font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: .65rem 1rem; text-align: left; }
+    .tbl td { padding: .6rem 1rem; border-bottom: 1px solid rgba(139,92,246,.09); color: var(--slate-700); }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tr:hover td { background: rgba(139,92,246,.04); }
+
+    /* ── TAGS ── */
+    .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: .18rem .6rem; border-radius: 5px; }
+    .tp  { background: var(--purple-light); color: var(--purple-dark); }
+    .tb  { background: #dbeafe; color: #1d4ed8; }
+    .to  { background: #fef3c7; color: #92400e; }
+    .tr  { background: #fee2e2; color: #991b1b; }
+    .tg  { background: #d1fae5; color: #065f46; }
+
+    /* ── STEPS ── */
+    .steps { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .steps li {
+      display: flex; align-items: flex-start; gap: .9rem;
+      background: var(--white); border-radius: var(--radius);
+      padding: .9rem 1.1rem; box-shadow: var(--shadow);
+      border: 1px solid rgba(139,92,246,.1);
+    }
+    .snum {
+      min-width: 30px; height: 30px; border-radius: 50%;
+      background: var(--purple); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .82rem; flex-shrink: 0;
+    }
+    .sbody strong { display: block; font-size: .88rem; color: var(--slate-900); margin-bottom: .15rem; }
+    .sbody span   { font-size: .83rem; color: var(--slate-500); }
+
+    /* ── AGENDA ── */
+    .agenda { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .agenda li {
+      display: flex; align-items: center; gap: .7rem;
+      background: var(--white); border-radius: 10px;
+      padding: .7rem .9rem; font-size: .88rem; color: var(--slate-700);
+      border: 1px solid rgba(139,92,246,.12); box-shadow: 0 2px 8px rgba(139,92,246,.06);
+      transition: all .3s var(--ease);
+    }
+    .agenda li:hover { border-color: var(--purple); transform: translateX(4px); }
+    .anum { width: 24px; height: 24px; border-radius: 6px; background: var(--purple-light); color: var(--purple-dark); font-size: .72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* ── TIP / WARN / INFO ── */
+    .tip  { background: #f5f3ff; border: 1px solid rgba(139,92,246,.3); border-left: 4px solid var(--purple); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .87rem; color: var(--purple-dark); line-height: 1.7; margin: .8rem 0; }
+    .warn { background: #fef3c7; border: 1px solid #fde68a; border-left: 4px solid var(--orange); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .87rem; color: #92400e; line-height: 1.7; margin: .8rem 0; }
+    .info { background: #dbeafe; border: 1px solid #bfdbfe; border-left: 4px solid var(--blue); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .87rem; color: #1e40af; line-height: 1.7; margin: .8rem 0; }
+    .tip strong, .warn strong, .info strong { display: block; margin-bottom: .2rem; }
+
+    /* ── QUIZ ── */
+    .qbox { background: var(--white); border-radius: var(--radius); border: 1px solid rgba(139,92,246,.15); padding: 1.3rem; box-shadow: var(--shadow); margin-bottom: .9rem; }
+    .qq   { font-size: .93rem; font-weight: 700; color: var(--slate-900); margin-bottom: .9rem; }
+    .qq span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--purple); color: #fff; font-size: .72rem; font-weight: 800; margin-right: .4rem; }
+    .qopts { display: flex; flex-direction: column; gap: .45rem; }
+    .qopt  { padding: .6rem .9rem; border-radius: 8px; cursor: pointer; font-size: .86rem; border: 2px solid var(--slate-300); background: var(--bg-light); color: var(--slate-700); transition: all .25s; text-align: left; font-family: var(--font); }
+    .qopt:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); }
+    .qopt.correct { border-color: var(--green); background: #d1fae5; color: #065f46; font-weight: 700; }
+    .qopt.wrong   { border-color: var(--red);  background: #fee2e2; color: #991b1b; }
+    .qopt:disabled { cursor: default; }
+    .qfb  { margin-top: .7rem; font-size: .84rem; padding: .55rem .85rem; border-radius: 8px; display: none; }
+    .qfb.show { display: block; }
+    .qfb.ok  { background: #d1fae5; color: #065f46; }
+    .qfb.err { background: #fee2e2; color: #991b1b; }
+    .qscore { text-align: center; font-size: 1.05rem; font-weight: 700; padding: .9rem; background: var(--purple-light); border-radius: var(--radius); color: var(--purple-dark); display: none; margin-top: .8rem; }
+    .qscore.show { display: block; }
+
+    /* ── EXERCISE ── */
+    .exbox { background: var(--white); border-radius: var(--radius); border: 2px solid var(--purple-light); padding: 1.3rem; margin-bottom: .9rem; box-shadow: var(--shadow); }
+    .exbox h4 { font-size: .93rem; font-weight: 800; color: var(--slate-900); margin-bottom: .4rem; }
+    .exbox p  { font-size: .86rem; color: var(--slate-600); margin-bottom: .7rem; line-height: 1.6; }
+    .ex-input-row { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
+    .ex-input {
+      flex: 1; min-width: 200px; padding: .55rem .9rem;
+      border: 2px solid var(--slate-300); border-radius: 8px;
+      font-family: var(--mono); font-size: .88rem; color: var(--slate-900);
+      background: var(--bg-light); transition: border-color .25s;
+    }
+    .ex-input:focus { outline: none; border-color: var(--purple); }
+    .ex-btn {
+      padding: .55rem 1.3rem; border-radius: 8px; border: none;
+      background: var(--purple); color: #fff; font-family: var(--font);
+      font-size: .86rem; font-weight: 700; cursor: pointer; transition: all .25s;
+    }
+    .ex-btn:hover { background: var(--purple-dark); }
+    .exfb { font-size: .84rem; padding: .55rem .85rem; border-radius: 8px; display: none; }
+    .exfb.show { display: block; }
+    .exfb.ok  { background: #d1fae5; color: #065f46; }
+    .exfb.err { background: #fee2e2; color: #991b1b; }
+
+    /* ── FLOW DIAGRAM ── */
+    .flow { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    .fbox {
+      background: var(--white); border: 2px solid var(--purple); border-radius: 10px;
+      padding: .7rem 1.1rem; font-size: .85rem; font-weight: 700; color: var(--purple-dark);
+      text-align: center; flex: 1; min-width: 120px; box-shadow: var(--shadow);
+    }
+    .fbox.condition { border-color: var(--orange); color: #92400e; background: #fffbeb; border-style: dashed; }
+    .fbox.yes  { border-color: var(--green); color: #065f46; background: #f0fdf4; }
+    .fbox.no   { border-color: var(--red);   color: #991b1b; background: #fff1f2; }
+    .farrow { font-size: 1.2rem; color: var(--slate-400); flex-shrink: 0; }
+
+    /* ── TRUTH TABLE ── */
+    .truth-table { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin: .8rem 0; }
+    .truth-table table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .truth-table th { background: var(--slate-900); color: var(--purple-glow); font-family: var(--mono); padding: .55rem .9rem; text-align: center; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; }
+    .truth-table td { padding: .5rem .9rem; border-bottom: 1px solid rgba(139,92,246,.08); text-align: center; font-family: var(--mono); font-size: .84rem; }
+    .truth-table tr:last-child td { border-bottom: none; }
+    .tv  { color: #065f46; font-weight: 700; background: #d1fae5; }
+    .tf  { color: #991b1b; font-weight: 700; background: #fee2e2; }
+
+    /* ── BUSCARV DEMO ── */
+    .bv-demo { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(139,92,246,.15); }
+    .bv-demo-head { background: var(--slate-900); padding: .7rem 1rem; display: flex; gap: .5rem; align-items: center; }
+    .bv-demo-head span { font-family: var(--mono); font-size: .8rem; color: var(--purple-glow); }
+    .bv-grid { display: grid; grid-template-columns: 40px repeat(3,1fr); }
+    .bvcell {
+      border: 1px solid rgba(139,92,246,.12); padding: .45rem .6rem;
+      font-size: .82rem; text-align: center; background: var(--white);
+    }
+    .bvcell.head { background: var(--slate-100); font-weight: 700; color: var(--slate-600); font-size: .75rem; }
+    .bvcell.search-key { background: #ede9fe; border-color: var(--purple); font-weight: 700; color: var(--purple-dark); }
+    .bvcell.result { background: #d1fae5; border-color: var(--green); font-weight: 700; color: #065f46; }
+    .bvcell.formula { background: #fef3c7; color: #92400e; font-family: var(--mono); font-size: .78rem; }
+
+    /* ── ERROR CARDS ── */
+    .error-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid rgba(139,92,246,.12); border-left: 4px solid var(--red);
+      padding: 1rem 1.2rem; box-shadow: var(--shadow);
+    }
+    .error-card h4 { font-family: var(--mono); font-size: .95rem; color: var(--red); margin-bottom: .4rem; }
+    .error-card .causa   { font-size: .82rem; color: var(--slate-600); margin-bottom: .3rem; }
+    .error-card .solucion { font-size: .82rem; color: var(--purple-dark); }
+
+    /* ── SUMMARY ── */
+    .scard { background: var(--white); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); border-top: 3px solid var(--purple); display: flex; align-items: flex-start; gap: .7rem; }
+    .scard-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--purple-light); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .scard strong { font-size: .88rem; color: var(--slate-900); display: block; margin-bottom: .15rem; }
+    .scard span   { font-size: .81rem; color: var(--slate-500); }
+
+    /* ── COMPARE TABLE ── */
+    .cmp-table { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .cmp-table table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    .cmp-table th { padding: .7rem 1rem; font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: center; }
+    .cmp-table th.c1 { background: #ede9fe; color: var(--purple-dark); }
+    .cmp-table th.c2 { background: #dbeafe; color: #1e40af; }
+    .cmp-table th.c3 { background: #d1fae5; color: #065f46; }
+    .cmp-table td { padding: .55rem 1rem; border-bottom: 1px solid rgba(139,92,246,.07); text-align: center; color: var(--slate-700); }
+    .cmp-table tr:last-child td { border-bottom: none; }
+
+    /* ── HOMEWORK ── */
+    .hw-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 2px solid var(--purple-light); padding: 1.2rem 1.4rem;
+      box-shadow: var(--shadow); margin-bottom: .9rem;
+    }
+    .hw-card h4 { font-size: .95rem; font-weight: 800; color: var(--slate-900); margin-bottom: .6rem; }
+    .hw-card ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .4rem; }
+    .hw-card li { font-size: .86rem; color: var(--slate-700); line-height: 1.5; }
+
+    /* ── CIERRE ── */
+    .cbadge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(196,181,253,.1); border: 1px solid rgba(196,181,253,.25); color: var(--purple-glow); font-size: .83rem; font-weight: 700; padding: .45rem 1.2rem; border-radius: 50px; margin-bottom: 1.8rem; }
+    .ctitle { font-size: clamp(1.9rem,5vw,3rem); font-weight: 900; color: #fff; letter-spacing: -.02em; margin-bottom: .7rem; }
+    .csub   { font-size: .98rem; color: rgba(255,255,255,.45); margin-bottom: 2.2rem; }
+    .cbtn   { display: inline-flex; align-items: center; gap: .5rem; background: var(--purple); color: #fff; font-family: var(--font); font-size: .92rem; font-weight: 700; padding: .75rem 1.9rem; border-radius: 50px; border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(139,92,246,.4); transition: all .3s; }
+    .cbtn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(139,92,246,.5); }
+
+    /* ── NAV ── */
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 1.4rem; height: 54px; background: rgba(13,10,30,.88); backdrop-filter: blur(12px); border-top: 1px solid rgba(139,92,246,.15); }
+    .nbtn { width: 34px; height: 34px; border-radius: 50%; background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.25); color: var(--purple-glow); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .25s; }
+    .nbtn:hover { background: rgba(139,92,246,.25); }
+    .nbtn:disabled { opacity: .3; cursor: default; }
+    .dots { display: flex; gap: .32rem; align-items: center; }
+    .dot  { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); cursor: pointer; transition: all .25s; }
+    .dot.active { background: var(--purple); transform: scale(1.4); }
+    .dot:hover:not(.active) { background: rgba(255,255,255,.38); }
+    .ncnt { font-family: var(--mono); font-size: .73rem; color: rgba(255,255,255,.38); min-width: 40px; text-align: center; }
+
+    /* ── STAGGER ── */
+    .sg > * { opacity: 0; transform: translateY(12px); animation: fu .38s ease forwards; }
+    .sg > *:nth-child(1){ animation-delay:.04s }
+    .sg > *:nth-child(2){ animation-delay:.10s }
+    .sg > *:nth-child(3){ animation-delay:.16s }
+    .sg > *:nth-child(4){ animation-delay:.22s }
+    .sg > *:nth-child(5){ animation-delay:.28s }
+    .sg > *:nth-child(6){ animation-delay:.34s }
+    .sg > *:nth-child(7){ animation-delay:.40s }
+    .sg > *:nth-child(8){ animation-delay:.46s }
+    .sg > *:nth-child(9){ animation-delay:.52s }
+    .sg > *:nth-child(10){ animation-delay:.58s }
+    @keyframes fu { to { opacity:1; transform:translateY(0); } }
+
+    @media (max-width:768px) {
+      .slide { padding: 2rem 1.2rem 5rem; }
+      .g2,.g3,.g4 { grid-template-columns: 1fr; }
+      .agenda { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="pf" style="width:4%"></div></div>
+
+<div class="slides-wrapper">
+
+  <!-- ═══════════════════════════════════════════
+       S1 — PORTADA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-dark active" id="slide-1">
+    <div class="wm">04</div>
+    <div style="position:relative;z-index:2;max-width:680px;">
+      <div class="ptag">📊 Módulo 4 · Excel Básico</div>
+      <h1 class="ptitle">Funciones Lógicas<br>y de <span>Búsqueda</span></h1>
+      <p class="psub">Clase 4 — Domina SI, Y, O, SI.CONJUNTO, BUSCARV y funciones de texto y fecha para tomar decisiones inteligentes en Excel</p>
+      <div class="pbadges">
+        <div class="pb">⚡ Módulo 4</div>
+        <div class="pb">⏱ 120 min</div>
+        <div class="pb">🎯 Nivel Básico–Intermedio</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S2 — AGENDA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-2">
+    <div class="wm">02</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📋</div><div><div class="sh-label">Clase 4</div><div class="sh-title">Agenda de Hoy</div></div></div>
+      <ul class="agenda sg">
+        <li><div class="anum">1</div> Repaso Clase 3 — Quiz rápido</li>
+        <li><div class="anum">2</div> Función SI — Introducción y diagrama</li>
+        <li><div class="anum">3</div> Función SI — Ejemplos prácticos</li>
+        <li><div class="anum">4</div> Funciones Y, O, NO</li>
+        <li><div class="anum">5</div> SI + Y/O combinados</li>
+        <li><div class="anum">6</div> SI Anidado</li>
+        <li><div class="anum">7</div> SI.CONJUNTO</li>
+        <li><div class="anum">8</div> BUSCARV — Introducción</li>
+        <li><div class="anum">9</div> BUSCARV — Ejemplo práctico</li>
+        <li><div class="anum">10</div> Errores de BUSCARV</li>
+        <li><div class="anum">11</div> Funciones de Texto</li>
+        <li><div class="anum">12</div> Funciones de Fecha</li>
+        <li><div class="anum">13</div> Ejercicio 1 — Bono por desempeño</li>
+        <li><div class="anum">14</div> Ejercicio 2 — BUSCARV en catálogo</li>
+        <li><div class="anum">15</div> Ejercicio 3 — Sistema de evaluación</li>
+        <li><div class="anum">16</div> Proyecto Integrador — Nómina</li>
+        <li><div class="anum">17</div> Buenas prácticas y tabla comparativa</li>
+        <li><div class="anum">18</div> Tareas para casa</li>
+        <li><div class="anum">19</div> Resumen y Cierre</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S3 — REPASO CLASE 3
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-3">
+    <div class="wm">03</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔁</div><div><div class="sh-label">Repaso</div><div class="sh-title">¿Qué recuerdas de la Clase 3?</div></div></div>
+
+      <div class="qbox">
+        <div class="qq"><span>1</span>¿Cuál es la diferencia entre una referencia relativa (A1) y una absoluta ($A$1)?</div>
+        <div class="qopts" id="r1-opts">
+          <button class="qopt" onclick="qz(1,'A','B')">A) No hay diferencia, son equivalentes</button>
+          <button class="qopt" onclick="qz(1,'B','B')">B) La relativa cambia al copiar la fórmula, la absoluta permanece fija</button>
+          <button class="qopt" onclick="qz(1,'C','B')">C) La absoluta solo funciona en celdas de números</button>
+          <button class="qopt" onclick="qz(1,'D','B')">D) La relativa es para texto y la absoluta para números</button>
+        </div>
+        <div class="qfb" id="r1-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>2</span>¿Qué función cuenta únicamente las celdas que contienen números?</div>
+        <div class="qopts" id="r2-opts">
+          <button class="qopt" onclick="qz(2,'A','A')">A) CONTAR</button>
+          <button class="qopt" onclick="qz(2,'B','A')">B) CONTARA</button>
+          <button class="qopt" onclick="qz(2,'C','A')">C) CONTAR.SI</button>
+          <button class="qopt" onclick="qz(2,'D','A')">D) SUMA</button>
+        </div>
+        <div class="qfb" id="r2-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>3</span>¿Qué devuelve <code>=CONTAR.SI(A1:A5,"&gt;=60")</code> si los valores son: 50, 70, 60, 40, 80?</div>
+        <div class="qopts" id="r3-opts">
+          <button class="qopt" onclick="qz(3,'A','C')">A) 2</button>
+          <button class="qopt" onclick="qz(3,'B','C')">B) 4</button>
+          <button class="qopt" onclick="qz(3,'C','C')">C) 3</button>
+          <button class="qopt" onclick="qz(3,'D','C')">D) 5</button>
+        </div>
+        <div class="qfb" id="r3-fb"></div>
+      </div>
+
+      <div class="qscore" id="rscore"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S4 — FUNCIÓN SI: INTRODUCCIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-4">
+    <div class="wm">04</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔀</div><div><div class="sh-label">Función Lógica</div><div class="sh-title">Función SI — Introducción</div></div></div>
+      <p class="desc">La función <strong>SI</strong> evalúa una condición y devuelve un valor si es verdadera y otro si es falsa. Es la función más importante de Excel para tomar decisiones automáticas.</p>
+
+      <div class="code"><span class="clabel">Sintaxis</span>
+<span class="cf">=SI</span>(<span class="cv">prueba_lógica</span>; <span class="cs">valor_si_verdadero</span>; <span class="ck">valor_si_falso</span>)
+
+<span class="cm">-- Ejemplo básico --</span>
+<span class="cf">=SI</span>(B2&gt;=60; <span class="cs">"Aprobado"</span>; <span class="ck">"Reprobado"</span>)
+<span class="cm">-- Si la nota en B2 es mayor o igual a 60 → "Aprobado", si no → "Reprobado"</span></div>
+
+      <div class="flow">
+        <div class="fbox">Valor en B2</div>
+        <div class="farrow">→</div>
+        <div class="fbox condition">¿B2 &gt;= 60?</div>
+        <div class="farrow">→</div>
+        <div class="fbox yes">VERDADERO<br><small>"Aprobado"</small></div>
+        <div class="farrow">→</div>
+        <div class="fbox no">FALSO<br><small>"Reprobado"</small></div>
+      </div>
+
+      <div class="grid g3" style="margin-top:.8rem;">
+        <div class="card">
+          <h4>🔍 prueba_lógica</h4>
+          <p>La condición que se evalúa. Usa operadores de comparación: =, &lt;&gt;, &lt;, &gt;, &lt;=, &gt;=. El resultado siempre es VERDADERO o FALSO.</p>
+        </div>
+        <div class="card green">
+          <h4>✅ valor_si_verdadero</h4>
+          <p>Lo que devuelve SI la condición es VERDADERA. Puede ser texto (entre comillas), número, fórmula o celda.</p>
+        </div>
+        <div class="card red">
+          <h4>❌ valor_si_falso</h4>
+          <p>Lo que devuelve SI la condición es FALSA. También puede ser texto, número, fórmula o celda.</p>
+        </div>
+      </div>
+
+      <div class="tip"><strong>💡 Reglas importantes</strong>
+Los textos siempre van entre comillas: <code>"Aprobado"</code><br>
+Los números y referencias de celda NO llevan comillas: <code>0</code>, <code>A1*1.10</code><br>
+Si omites el argumento FALSO, Excel devuelve FALSO por defecto.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S5 — FUNCIÓN SI: EJEMPLOS PRÁCTICOS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-5">
+    <div class="wm">05</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">💼</div><div><div class="sh-label">Función SI</div><div class="sh-title">Ejemplos Prácticos</div></div></div>
+
+      <div class="grid g2 sg">
+        <div>
+          <div class="code"><span class="clabel">Comisiones</span>
+<span class="cm">-- Si ventas superan meta, se gana comisión --</span>
+<span class="cf">=SI</span>(C2&gt;=B2; C2*<span class="cv">5%</span>; <span class="cv">0</span>)
+<span class="cm">-- C2=ventas, B2=meta, 5%=comisión --</span></div>
+
+          <div class="code"><span class="clabel">Inventario</span>
+<span class="cm">-- Alerta si el stock está bajo --</span>
+<span class="cf">=SI</span>(D2&lt;10; <span class="cs">"Reponer"</span>; <span class="cs">"OK"</span>)
+<span class="cm">-- D2=stock actual --</span></div>
+        </div>
+        <div>
+          <div class="code"><span class="clabel">Descuentos</span>
+<span class="cm">-- Descuento del 15% si compra es mayor a $500 --</span>
+<span class="cf">=SI</span>(E2&gt;500; E2*<span class="cv">0.85</span>; E2)
+<span class="cm">-- E2=monto de compra --</span></div>
+
+          <div class="code"><span class="clabel">Edad para votar</span>
+<span class="cm">-- Verificar si el ciudadano puede votar --</span>
+<span class="cf">=SI</span>(F2&gt;=18; <span class="cs">"Puede votar"</span>; <span class="cs">"Menor de edad"</span>)
+<span class="cm">-- F2=edad --</span></div>
+        </div>
+      </div>
+
+      <div class="tw" style="margin-top:1rem;">
+        <table class="tbl">
+          <thead><tr><th>Escenario</th><th>Condición</th><th>Si VERDADERO</th><th>Si FALSO</th></tr></thead>
+          <tbody>
+            <tr><td>Calificación</td><td><code>B2&gt;=60</code></td><td>✅ "Aprobado"</td><td>❌ "Reprobado"</td></tr>
+            <tr><td>Comisión</td><td><code>C2&gt;=meta</code></td><td>💰 C2*5%</td><td>0</td></tr>
+            <tr><td>Stock</td><td><code>D2&lt;10</code></td><td>⚠️ "Reponer"</td><td>"OK"</td></tr>
+            <tr><td>Descuento VIP</td><td><code>E2&gt;1000</code></td><td>🎁 E2*0.80</td><td>E2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S6 — FUNCIONES Y, O, NO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-6">
+    <div class="wm">06</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔗</div><div><div class="sh-label">Funciones Lógicas</div><div class="sh-title">Funciones Y, O y NO</div></div></div>
+      <p class="desc">Estas funciones combinan múltiples condiciones. Se usan generalmente <strong>dentro de la función SI</strong> para evaluar más de un criterio al mismo tiempo.</p>
+
+      <div class="grid g3 sg" style="margin-bottom:1rem;">
+        <div class="card">
+          <h4>🔗 Y (AND)</h4>
+          <p>Devuelve VERDADERO solo si <strong>TODAS</strong> las condiciones son verdaderas. Una sola condición falsa hace que todo sea FALSO.</p>
+        </div>
+        <div class="card orange">
+          <h4>🔀 O (OR)</h4>
+          <p>Devuelve VERDADERO si <strong>al menos UNA</strong> condición es verdadera. Solo devuelve FALSO si todas las condiciones son falsas.</p>
+        </div>
+        <div class="card red">
+          <h4>🚫 NO (NOT)</h4>
+          <p>Invierte el resultado: si la condición es VERDADERA la convierte en FALSA, y viceversa. Útil para condiciones negativas.</p>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div>
+          <div class="truth-table">
+            <table>
+              <thead><tr><th>A</th><th>B</th><th>Y(A,B)</th><th>O(A,B)</th></tr></thead>
+              <tbody>
+                <tr><td class="tv">VERD</td><td class="tv">VERD</td><td class="tv">VERD</td><td class="tv">VERD</td></tr>
+                <tr><td class="tv">VERD</td><td class="tf">FALSO</td><td class="tf">FALSO</td><td class="tv">VERD</td></tr>
+                <tr><td class="tf">FALSO</td><td class="tv">VERD</td><td class="tf">FALSO</td><td class="tv">VERD</td></tr>
+                <tr><td class="tf">FALSO</td><td class="tf">FALSO</td><td class="tf">FALSO</td><td class="tf">FALSO</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="code" style="margin:0;"><span class="clabel">Ejemplos</span>
+<span class="cm">-- Y: aprobado si nota >= 60 Y asistencia >= 80% --</span>
+<span class="cf">=Y</span>(B2&gt;=60; C2&gt;=80)
+
+<span class="cm">-- O: descuento si es VIP O compra > $500 --</span>
+<span class="cf">=O</span>(D2=<span class="cs">"VIP"</span>; E2&gt;500)
+
+<span class="cm">-- NO: si NO está activo, mostrar alerta --</span>
+<span class="cf">=NO</span>(F2=<span class="cs">"Activo"</span>)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S7 — SI + Y/O COMBINADOS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-7">
+    <div class="wm">07</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🧩</div><div><div class="sh-label">Combinación</div><div class="sh-title">SI + Y/O en el mundo real</div></div></div>
+      <p class="desc">La combinación más poderosa: usar <strong>Y</strong> u <strong>O</strong> como la prueba lógica dentro de la función SI.</p>
+
+      <ul class="steps sg">
+        <li>
+          <div class="snum">1</div>
+          <div class="sbody">
+            <strong>Bono de empleado (SI + Y)</strong>
+            <span>El empleado recibe bono solo si cumple los DOS criterios: ventas &gt;= meta Y antigüedad &gt;= 1 año</span>
+          </div>
+        </li>
+        <li>
+          <div class="snum">2</div>
+          <div class="sbody">
+            <strong>Precio especial (SI + O)</strong>
+            <span>Aplica precio especial si es cliente frecuente O si la compra supera los $1,000</span>
+          </div>
+        </li>
+        <li>
+          <div class="snum">3</div>
+          <div class="sbody">
+            <strong>Admisión universitaria (SI + Y)</strong>
+            <span>Admitido solo si promedio &gt;= 7.5 Y examen &gt;= 80 Y no tiene adeudos</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="code" style="margin-top:.8rem;">
+<span class="clabel">Fórmulas</span>
+<span class="cm">-- Ejemplo 1: Bono --</span>
+<span class="cf">=SI</span>(<span class="cf">Y</span>(C2&gt;=B2; D2&gt;=1); <span class="cs">"Bono: $500"</span>; <span class="cs">"Sin bono"</span>)
+
+<span class="cm">-- Ejemplo 2: Precio especial --</span>
+<span class="cf">=SI</span>(<span class="cf">O</span>(E2=<span class="cs">"Frecuente"</span>; F2&gt;1000); F2*<span class="cv">0.90</span>; F2)
+
+<span class="cm">-- Ejemplo 3: Admisión --</span>
+<span class="cf">=SI</span>(<span class="cf">Y</span>(G2&gt;=7.5; H2&gt;=80; I2=<span class="cs">"No"</span>); <span class="cs">"Admitido"</span>; <span class="cs">"No admitido"</span>)
+      </div>
+
+      <div class="warn"><strong>⚠️ Cuidado con los paréntesis</strong>
+Primero cierra los paréntesis de Y/O, luego los argumentos del SI.
+Correcto: <code>=SI(Y(A1&gt;5; B1&gt;3); "Sí"; "No")</code>
+Incorrecto: <code>=SI(Y(A1&gt;5; B1&gt;3; "Sí"; "No"))</code></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S8 — SI ANIDADO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-8">
+    <div class="wm">08</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🪆</div><div><div class="sh-label">Avanzado</div><div class="sh-title">SI Anidado — Múltiples condiciones</div></div></div>
+      <p class="desc">Un <strong>SI anidado</strong> coloca otro SI dentro del argumento FALSO. Permite evaluar más de dos posibles resultados. Se usa para categorías escalonadas como calificaciones con letras.</p>
+
+      <div class="code"><span class="clabel">Calificaciones con letras</span>
+<span class="cm">-- Asignar letra según nota numérica --</span>
+<span class="cf">=SI</span>(B2&gt;=90; <span class="cs">"A"</span>;
+  <span class="cf">SI</span>(B2&gt;=80; <span class="cs">"B"</span>;
+    <span class="cf">SI</span>(B2&gt;=70; <span class="cs">"C"</span>;
+      <span class="cf">SI</span>(B2&gt;=60; <span class="cs">"D"</span>; <span class="cs">"F"</span>))))
+
+<span class="cm">-- Niveles de comisión --</span>
+<span class="cf">=SI</span>(C2&gt;=10000; <span class="cs">"15%"</span>;
+  <span class="cf">SI</span>(C2&gt;=7000; <span class="cs">"10%"</span>;
+    <span class="cf">SI</span>(C2&gt;=4000; <span class="cs">"7%"</span>; <span class="cs">"5%"</span>)))</div>
+
+      <div class="tw" style="margin-top:.8rem;">
+        <table class="tbl">
+          <thead><tr><th>Nota</th><th>Letra</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td>90 – 100</td><td><span class="tag tg">A</span></td><td>Excelente</td></tr>
+            <tr><td>80 – 89</td><td><span class="tag tb">B</span></td><td>Muy bueno</td></tr>
+            <tr><td>70 – 79</td><td><span class="tag to">C</span></td><td>Bueno</td></tr>
+            <tr><td>60 – 69</td><td><span class="tag tp">D</span></td><td>Suficiente</td></tr>
+            <tr><td>0 – 59</td><td><span class="tag tr">F</span></td><td>Reprobado</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn"><strong>⚠️ Límite práctico</strong>
+Excel permite hasta 64 SI anidados, pero más de 4 se vuelve difícil de leer y mantener. Para más de 4 condiciones, usa <strong>SI.CONJUNTO</strong> (siguiente slide).</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S9 — SI.CONJUNTO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-9">
+    <div class="wm">09</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🎯</div><div><div class="sh-label">Función Moderna</div><div class="sh-title">SI.CONJUNTO — La alternativa limpia</div></div></div>
+      <p class="desc"><strong>SI.CONJUNTO</strong> (IFS en inglés) evalúa múltiples condiciones en orden y devuelve el primer resultado verdadero. Reemplaza los SI anidados complejos con una sintaxis más limpia.</p>
+
+      <div class="code"><span class="clabel">Sintaxis</span>
+<span class="cf">=SI.CONJUNTO</span>(
+  <span class="cv">prueba1</span>; <span class="cs">resultado1</span>;
+  <span class="cv">prueba2</span>; <span class="cs">resultado2</span>;
+  ...
+)
+
+<span class="cm">-- Mismo ejemplo de calificaciones --</span>
+<span class="cf">=SI.CONJUNTO</span>(
+  B2&gt;=90; <span class="cs">"A"</span>;
+  B2&gt;=80; <span class="cs">"B"</span>;
+  B2&gt;=70; <span class="cs">"C"</span>;
+  B2&gt;=60; <span class="cs">"D"</span>;
+  VERDADERO; <span class="cs">"F"</span>    <span class="cm">← caso por defecto</span>
+)</div>
+
+      <div class="cmp-table" style="margin-top:.9rem;">
+        <table>
+          <thead>
+            <tr>
+              <th style="background:#f1f5f9;color:#475569;">Característica</th>
+              <th class="c1">SI Anidado</th>
+              <th class="c2">SI.CONJUNTO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Legibilidad</td><td>Difícil con muchas condiciones</td><td>Muy legible</td></tr>
+            <tr><td>Máximo de condiciones</td><td>64 (poco práctico)</td><td>127</td></tr>
+            <tr><td>Valor por defecto</td><td>Último argumento FALSO</td><td><code>VERDADERO; resultado</code></td></tr>
+            <tr><td>Disponibilidad</td><td>Todas las versiones</td><td>Excel 2019+ / 365</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>💡 Truco para el valor por defecto en SI.CONJUNTO</strong>
+Añade como última condición: <code>VERDADERO; "valor_default"</code>. Esto captura cualquier caso que no coincida con las condiciones anteriores, evitando el error #N/A.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S10 — BUSCARV INTRODUCCIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-10">
+    <div class="wm">10</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔎</div><div><div class="sh-label">Función de Búsqueda</div><div class="sh-title">BUSCARV — ¿Qué hace?</div></div></div>
+      <p class="desc"><strong>BUSCARV</strong> (Búsqueda Vertical) busca un valor en la primera columna de una tabla y devuelve un dato de otra columna de la misma fila. Es como buscar un nombre en un directorio telefónico.</p>
+
+      <div class="code"><span class="clabel">Sintaxis</span>
+<span class="cf">=BUSCARV</span>(
+  <span class="cv">valor_buscado</span>;     <span class="cm">← ¿Qué busco?</span>
+  <span class="cs">matriz_tabla</span>;      <span class="cm">← ¿Dónde busco? (rango con $)</span>
+  <span class="ck">indicador_columnas</span>; <span class="cm">← ¿Qué columna quiero devolver?</span>
+  <span class="cv">ordenado</span>           <span class="cm">← FALSO para búsqueda exacta</span>
+)</div>
+
+      <div class="bv-demo" style="margin-top:.9rem;">
+        <div class="bv-demo-head"><span>Ejemplo visual — Catálogo de productos</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.1px;background:#e2e8f0;padding:.5rem 1rem;">
+          <div>
+            <p style="font-size:.75rem;font-weight:700;color:#475569;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">Tabla de búsqueda (A1:C5)</p>
+            <div class="bv-grid">
+              <div class="bvcell head"></div><div class="bvcell head">A</div><div class="bvcell head">B</div><div class="bvcell head">C</div>
+              <div class="bvcell head">1</div><div class="bvcell head">Código</div><div class="bvcell head">Producto</div><div class="bvcell head">Precio</div>
+              <div class="bvcell">2</div><div class="bvcell search-key">P001</div><div class="bvcell">Mouse</div><div class="bvcell">$350</div>
+              <div class="bvcell">3</div><div class="bvcell">P002</div><div class="bvcell">Teclado</div><div class="bvcell">$580</div>
+              <div class="bvcell">4</div><div class="bvcell">P003</div><div class="bvcell">Monitor</div><div class="bvcell">$4200</div>
+              <div class="bvcell">5</div><div class="bvcell">P004</div><div class="bvcell">Audífonos</div><div class="bvcell">$890</div>
+            </div>
+          </div>
+          <div style="padding-left:1rem;">
+            <p style="font-size:.75rem;font-weight:700;color:#475569;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">Celda de búsqueda</p>
+            <div class="bv-grid" style="grid-template-columns:40px 1fr;">
+              <div class="bvcell head"></div><div class="bvcell head">E</div>
+              <div class="bvcell head">1</div><div class="bvcell head">Buscar código:</div>
+              <div class="bvcell">2</div><div class="bvcell search-key">P001</div>
+              <div class="bvcell head">3</div><div class="bvcell head">Resultado:</div>
+              <div class="bvcell">4</div><div class="bvcell formula">=BUSCARV(E2; $A$2:$C$5; 2; FALSO)</div>
+              <div class="bvcell">5</div><div class="bvcell result">Mouse</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info" style="margin-top:.7rem;"><strong>📌 El 4° argumento: FALSO vs VERDADERO</strong>
+<strong>FALSO</strong> = búsqueda exacta (lo más común y recomendado)<br>
+<strong>VERDADERO</strong> = búsqueda aproximada (solo para rangos numéricos ordenados de menor a mayor)</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S11 — BUSCARV EJEMPLO PRÁCTICO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-11">
+    <div class="wm">11</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🛒</div><div><div class="sh-label">BUSCARV</div><div class="sh-title">Catálogo de Productos — Paso a Paso</div></div></div>
+
+      <ul class="steps sg">
+        <li>
+          <div class="snum">1</div>
+          <div class="sbody">
+            <strong>Identifica el valor buscado</strong>
+            <span>El código del producto que el usuario ingresa: celda E2 (ejemplo: "P003")</span>
+          </div>
+        </li>
+        <li>
+          <div class="snum">2</div>
+          <div class="sbody">
+            <strong>Define la tabla de búsqueda con referencias absolutas</strong>
+            <span><code>$A$2:$C$5</code> — usa $ para que el rango no cambie al copiar la fórmula</span>
+          </div>
+        </li>
+        <li>
+          <div class="snum">3</div>
+          <div class="sbody">
+            <strong>Indica el número de columna que quieres devolver</strong>
+            <span>Columna 1=Código, Columna 2=Nombre, Columna 3=Precio → para el precio usa 3</span>
+          </div>
+        </li>
+        <li>
+          <div class="snum">4</div>
+          <div class="sbody">
+            <strong>Escribe FALSO para búsqueda exacta</strong>
+            <span>Esto garantiza que solo devuelve resultados cuando el código coincide exactamente</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="code" style="margin-top:.8rem;"><span class="clabel">Fórmulas completas</span>
+<span class="cm">-- Buscar el NOMBRE del producto --</span>
+<span class="cf">=BUSCARV</span>(E2; $A$2:$C$5; <span class="cv">2</span>; FALSO)
+
+<span class="cm">-- Buscar el PRECIO del producto --</span>
+<span class="cf">=BUSCARV</span>(E2; $A$2:$C$5; <span class="cv">3</span>; FALSO)
+
+<span class="cm">-- Calcular subtotal con precio encontrado --</span>
+<span class="cf">=BUSCARV</span>(E2; $A$2:$C$5; 3; FALSO) * F2   <span class="cm">← F2=cantidad</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S12 — ERRORES DE BUSCARV
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-12">
+    <div class="wm">12</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">⚠️</div><div><div class="sh-label">Errores</div><div class="sh-title">Errores Comunes en BUSCARV</div></div></div>
+
+      <div class="grid g2 sg">
+        <div class="error-card">
+          <h4>#N/A</h4>
+          <div class="causa">Causa: El valor buscado no existe en la primera columna de la tabla.</div>
+          <div class="solucion">Solución: Verificar ortografía, espacios ocultos. Usar SI.ERROR para mostrar un mensaje amigable.</div>
+        </div>
+        <div class="error-card">
+          <h4>#REF!</h4>
+          <div class="causa">Causa: El número de columna indicado es mayor al total de columnas de la tabla.</div>
+          <div class="solucion">Solución: Contar las columnas de la tabla y asegurarse de no exceder ese número.</div>
+        </div>
+        <div class="error-card">
+          <h4>Resultado incorrecto</h4>
+          <div class="causa">Causa: Se usó VERDADERO (búsqueda aproximada) en lugar de FALSO, y la tabla no está ordenada.</div>
+          <div class="solucion">Solución: Siempre usar FALSO a menos que la tabla esté ordenada ascendentemente.</div>
+        </div>
+        <div class="error-card">
+          <h4>Tipos de dato distintos</h4>
+          <div class="causa">Causa: El valor buscado es número pero la columna de búsqueda contiene texto (o viceversa).</div>
+          <div class="solucion">Solución: Usar VALOR() para convertir texto a número, o concatenar "" para convertir número a texto.</div>
+        </div>
+      </div>
+
+      <div class="code" style="margin-top:.9rem;"><span class="clabel">SI.ERROR — La red de seguridad</span>
+<span class="cm">-- En lugar de mostrar #N/A, muestra un mensaje personalizado --</span>
+<span class="cf">=SI.ERROR</span>(
+  <span class="cf">BUSCARV</span>(E2; $A$2:$C$5; 2; FALSO);
+  <span class="cs">"Código no encontrado"</span>
+)
+
+<span class="cm">-- También funciona con 0 o celda vacía --</span>
+<span class="cf">=SI.ERROR</span>(<span class="cf">BUSCARV</span>(E2;$A$2:$C$5;3;FALSO); <span class="cv">0</span>)</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S13 — FUNCIONES DE TEXTO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-13">
+    <div class="wm">13</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📝</div><div><div class="sh-label">Texto</div><div class="sh-title">Funciones de Texto Esenciales</div></div></div>
+
+      <div class="tw" style="margin-bottom:1rem;">
+        <table class="tbl">
+          <thead><tr><th>Función</th><th>Descripción</th><th>Ejemplo</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td><code>CONCATENAR</code></td><td>Une varios textos</td><td><code>=CONCATENAR(A1;" ";B1)</code></td><td>Juan García</td></tr>
+            <tr><td><code>&amp;</code></td><td>Une textos (operador)</td><td><code>=A1&" "&B1</code></td><td>Juan García</td></tr>
+            <tr><td><code>MAYUSC</code></td><td>Convierte a MAYÚSCULAS</td><td><code>=MAYUSC("excel")</code></td><td>EXCEL</td></tr>
+            <tr><td><code>MINUSC</code></td><td>Convierte a minúsculas</td><td><code>=MINUSC("EXCEL")</code></td><td>excel</td></tr>
+            <tr><td><code>NOMPROPIO</code></td><td>Primera letra mayúscula</td><td><code>=NOMPROPIO("juan garcía")</code></td><td>Juan García</td></tr>
+            <tr><td><code>IZQUIERDA</code></td><td>Extrae desde la izquierda</td><td><code>=IZQUIERDA("P001-A";4)</code></td><td>P001</td></tr>
+            <tr><td><code>DERECHA</code></td><td>Extrae desde la derecha</td><td><code>=DERECHA("2026-05";2)</code></td><td>05</td></tr>
+            <tr><td><code>EXTRAE</code></td><td>Extrae desde posición</td><td><code>=EXTRAE("AB-001-C";4;3)</code></td><td>001</td></tr>
+            <tr><td><code>LARGO</code></td><td>Cuenta caracteres</td><td><code>=LARGO("Excel")</code></td><td>5</td></tr>
+            <tr><td><code>ESPACIOS</code></td><td>Elimina espacios extra</td><td><code>=ESPACIOS(" Hola ")</code></td><td>Hola</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>💡 CONCATENAR vs &amp;</strong>
+Ambos hacen lo mismo, pero el operador <code>&amp;</code> es más rápido de escribir.<br>
+Excel 365 tiene la función <code>UNIRCADENAS</code> que permite agregar separadores automáticos.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S14 — FUNCIONES DE FECHA Y HORA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-14">
+    <div class="wm">14</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📅</div><div><div class="sh-label">Fecha y Hora</div><div class="sh-title">Funciones de Fecha y Hora</div></div></div>
+
+      <div class="grid g2 sg">
+        <div>
+          <div class="tw">
+            <table class="tbl">
+              <thead><tr><th>Función</th><th>Descripción</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td><code>HOY()</code></td><td>Fecha actual</td><td>07/05/2026</td></tr>
+                <tr><td><code>AHORA()</code></td><td>Fecha y hora actual</td><td>07/05/2026 10:30</td></tr>
+                <tr><td><code>AÑO(A1)</code></td><td>Extrae el año</td><td>2026</td></tr>
+                <tr><td><code>MES(A1)</code></td><td>Extrae el mes (1-12)</td><td>5</td></tr>
+                <tr><td><code>DIA(A1)</code></td><td>Extrae el día (1-31)</td><td>7</td></tr>
+                <tr><td><code>DIAS(fin;ini)</code></td><td>Días entre fechas</td><td>365</td></tr>
+                <tr><td><code>DIASEM(A1;2)</code></td><td>Día de la semana (1=Lun)</td><td>4</td></tr>
+                <tr><td><code>FECHA(a;m;d)</code></td><td>Construye una fecha</td><td>07/05/2026</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="code"><span class="clabel">Aplicaciones prácticas</span>
+<span class="cm">-- Calcular la edad de un empleado --</span>
+=<span class="cv">ENTERO</span>(<span class="cf">DIAS</span>(<span class="cf">HOY</span>(); A2) / 365)
+
+<span class="cm">-- Calcular antigüedad en años --</span>
+=<span class="cf">AÑO</span>(<span class="cf">HOY</span>()) - <span class="cf">AÑO</span>(B2)
+
+<span class="cm">-- Mostrar solo el mes en texto --</span>
+=<span class="cf">TEXTO</span>(A2; <span class="cs">"mmmm"</span>)
+<span class="cm">→ "mayo"</span>
+
+<span class="cm">-- Días laborales entre dos fechas --</span>
+=<span class="cf">DIAS.LAB</span>(A2; B2)</div>
+
+          <div class="tip" style="margin-top:.5rem;"><strong>📌 Las fechas en Excel son números</strong>
+Excel almacena las fechas como números enteros (1 = 01/01/1900). Por eso puedes restar fechas y obtener días de diferencia.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S15 — EJERCICIO 1: BONO POR DESEMPEÑO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-15">
+    <div class="wm">15</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🏆</div><div><div class="sh-label">Ejercicio 1</div><div class="sh-title">Bono por Desempeño (SI Anidado)</div></div></div>
+      <p class="desc">Un empleado recibe un bono según su calificación de desempeño anual. Escribe las fórmulas correctas para calcular el bono de cada caso.</p>
+
+      <div class="tw" style="margin-bottom:1rem;">
+        <table class="tbl">
+          <thead><tr><th>Calificación</th><th>Bono</th></tr></thead>
+          <tbody>
+            <tr><td>90 – 100</td><td>15% del salario</td></tr>
+            <tr><td>75 – 89</td><td>10% del salario</td></tr>
+            <tr><td>60 – 74</td><td>5% del salario</td></tr>
+            <tr><td>Menos de 60</td><td>Sin bono</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 1a — ¿Qué bono recibe un empleado con calificación 82 y salario $10,000?</h4>
+        <p>Escribe la fórmula SI anidada. El salario está en B2 (10000) y la calificación en A2 (82).</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e1a-in" placeholder="=SI(A2>=..." />
+          <button class="ex-btn" onclick="chkE1a()">Verificar</button>
+        </div>
+        <div class="exfb" id="e1a-fb"></div>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 1b — Con SI.CONJUNTO</h4>
+        <p>Escribe la misma lógica usando la función SI.CONJUNTO en lugar de SI anidado.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e1b-in" placeholder="=SI.CONJUNTO(A2>=..." />
+          <button class="ex-btn" onclick="chkE1b()">Verificar</button>
+        </div>
+        <div class="exfb" id="e1b-fb"></div>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 1c — Bono con condición doble</h4>
+        <p>El bono del 15% solo aplica si la calificación es &gt;=90 Y el empleado tiene más de 2 años de antigüedad (C2). Si una condición falla, el bono es 5%. Escribe la fórmula.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e1c-in" placeholder="=SI(Y(..." />
+          <button class="ex-btn" onclick="chkE1c()">Verificar</button>
+        </div>
+        <div class="exfb" id="e1c-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S16 — EJERCICIO 2: BUSCARV
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-16">
+    <div class="wm">16</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔍</div><div><div class="sh-label">Ejercicio 2</div><div class="sh-title">BUSCARV en Catálogo de Estudiantes</div></div></div>
+      <p class="desc">Tienes una tabla con datos de estudiantes en el rango <code>$A$2:$D$6</code>. Columnas: A=Matrícula, B=Nombre, C=Carrera, D=Promedio.</p>
+
+      <div class="tw" style="margin-bottom:1rem;">
+        <table class="tbl">
+          <thead><tr><th>A — Matrícula</th><th>B — Nombre</th><th>C — Carrera</th><th>D — Promedio</th></tr></thead>
+          <tbody>
+            <tr><td>2024001</td><td>Ana Ramírez</td><td>Sistemas</td><td>9.2</td></tr>
+            <tr><td>2024002</td><td>Carlos López</td><td>Contabilidad</td><td>8.5</td></tr>
+            <tr><td>2024003</td><td>María Torres</td><td>Sistemas</td><td>7.8</td></tr>
+            <tr><td>2024004</td><td>Luis Mendoza</td><td>Administración</td><td>6.4</td></tr>
+            <tr><td>2024005</td><td>Sofia Vega</td><td>Contabilidad</td><td>9.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 2a — Buscar el nombre</h4>
+        <p>El usuario ingresa la matrícula en celda F2. Escribe la fórmula BUSCARV para obtener el nombre del estudiante.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e2a-in" placeholder="=BUSCARV(F2..." />
+          <button class="ex-btn" onclick="chkE2a()">Verificar</button>
+        </div>
+        <div class="exfb" id="e2a-fb"></div>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 2b — Buscar el promedio con SI.ERROR</h4>
+        <p>Escribe la fórmula para obtener el promedio del estudiante, mostrando "No encontrado" si la matrícula no existe.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e2b-in" placeholder="=SI.ERROR(BUSCARV..." />
+          <button class="ex-btn" onclick="chkE2b()">Verificar</button>
+        </div>
+        <div class="exfb" id="e2b-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S17 — EJERCICIO 3: SISTEMA DE EVALUACIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-17">
+    <div class="wm">17</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🎓</div><div><div class="sh-label">Ejercicio 3</div><div class="sh-title">Sistema de Evaluación Combinado</div></div></div>
+      <p class="desc">Combina todo lo aprendido: SI, Y, SI anidado y funciones de texto para crear un sistema de evaluación completo.</p>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 3a — Estado del estudiante</h4>
+        <p>Un estudiante pasa de año si su promedio (A2) es &gt;=7.0 Y su asistencia (B2) es &gt;=80%. Escribe la fórmula que muestre "Pasa de año" o "Repite".</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e3a-in" placeholder="=SI(Y(..." />
+          <button class="ex-btn" onclick="chkE3a()">Verificar</button>
+        </div>
+        <div class="exfb" id="e3a-fb"></div>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 3b — Nombre completo con NOMPROPIO</h4>
+        <p>El nombre está en A2 en minúsculas y el apellido en B2 en mayúsculas. Escribe una fórmula que concatene ambos con NOMPROPIO para que quede "Nombre Apellido".</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e3b-in" placeholder="=NOMPROPIO(..." />
+          <button class="ex-btn" onclick="chkE3b()">Verificar</button>
+        </div>
+        <div class="exfb" id="e3b-fb"></div>
+      </div>
+
+      <div class="exbox">
+        <h4>🎯 Ejercicio 3c — Años en la empresa</h4>
+        <p>La fecha de ingreso de un empleado está en C2. Escribe una fórmula para calcular cuántos años completos lleva trabajando en la empresa.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="e3c-in" placeholder="=AÑO(HOY()..." />
+          <button class="ex-btn" onclick="chkE3c()">Verificar</button>
+        </div>
+        <div class="exfb" id="e3c-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S18 — PROYECTO INTEGRADOR: NÓMINA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-18">
+    <div class="wm">18</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">💰</div><div><div class="sh-label">Proyecto Integrador</div><div class="sh-title">Sistema de Nómina</div></div></div>
+      <p class="desc">Diseña un sistema de nómina completo que calcule el salario total de cada empleado usando: salario base, bono por desempeño, bono por antigüedad y descuento de impuesto.</p>
+
+      <div class="tw" style="margin-bottom:.9rem;">
+        <table class="tbl">
+          <thead><tr><th>Columna</th><th>Dato</th><th>Fórmula a crear</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>Nombre empleado</td><td>—</td></tr>
+            <tr><td>B</td><td>Salario base</td><td>—</td></tr>
+            <tr><td>C</td><td>Calificación desempeño (0-100)</td><td>—</td></tr>
+            <tr><td>D</td><td>Años de antigüedad</td><td>—</td></tr>
+            <tr><td>E</td><td>Bono desempeño</td><td><span class="tag tp">SI anidado</span></td></tr>
+            <tr><td>F</td><td>Bono antigüedad</td><td><span class="tag tb">SI + Y</span></td></tr>
+            <tr><td>G</td><td>Salario bruto</td><td><span class="tag tg">SUMA</span></td></tr>
+            <tr><td>H</td><td>Descuento ISR</td><td><span class="tag to">SI anidado</span></td></tr>
+            <tr><td>I</td><td>Salario neto</td><td><span class="tag tp">Resta</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code"><span class="clabel">Fórmulas del proyecto</span>
+<span class="cm">-- Columna E: Bono por desempeño --</span>
+=<span class="cf">SI</span>(C2&gt;=90; B2*15%; <span class="cf">SI</span>(C2&gt;=75; B2*10%; <span class="cf">SI</span>(C2&gt;=60; B2*5%; 0)))
+
+<span class="cm">-- Columna F: Bono por antigüedad (>=5 años: 8%, >=2 años: 4%, 0%) --</span>
+=<span class="cf">SI</span>(D2&gt;=5; B2*8%; <span class="cf">SI</span>(D2&gt;=2; B2*4%; 0))
+
+<span class="cm">-- Columna G: Salario bruto --</span>
+=<span class="cf">SUMA</span>(B2; E2; F2)
+
+<span class="cm">-- Columna H: ISR (>$30000: 25%, >$15000: 15%, 10%) --</span>
+=<span class="cf">SI</span>(G2&gt;30000; G2*25%; <span class="cf">SI</span>(G2&gt;15000; G2*15%; G2*10%))
+
+<span class="cm">-- Columna I: Salario neto --</span>
+=G2-H2</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S19 — BUENAS PRÁCTICAS Y TABLA COMPARATIVA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-19">
+    <div class="wm">19</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">✅</div><div><div class="sh-label">Buenas Prácticas</div><div class="sh-title">Consejos profesionales y tabla comparativa</div></div></div>
+
+      <div class="grid g2 sg" style="margin-bottom:1rem;">
+        <div class="card green">
+          <h4>🛡️ Siempre usa SI.ERROR</h4>
+          <p>Protege tus fórmulas BUSCARV con SI.ERROR para evitar que los errores #N/A arruinen tu hoja. El usuario verá un mensaje claro.</p>
+        </div>
+        <div class="card">
+          <h4>📌 Usa referencias absolutas en tablas</h4>
+          <p>El segundo argumento de BUSCARV debe tener $ (ej: <code>$A$2:$D$100</code>) para que no se mueva al copiar la fórmula hacia abajo.</p>
+        </div>
+        <div class="card orange">
+          <h4>🏷️ Usa nombres descriptivos</h4>
+          <p>En lugar de <code>$A$2:$D$100</code>, nombra tu tabla como "Catalogo" usando Fórmulas → Definir nombre. Luego escribe: <code>=BUSCARV(E2; Catalogo; 2; FALSO)</code></p>
+        </div>
+        <div class="card blue">
+          <h4>📖 Documenta condiciones complejas</h4>
+          <p>Si tienes un SI muy anidado, agrega un comentario en la celda (clic derecho → Insertar comentario) explicando la lógica para que otros puedan entenderlo.</p>
+        </div>
+      </div>
+
+      <div class="cmp-table">
+        <table>
+          <thead>
+            <tr>
+              <th style="background:#f1f5f9;color:#475569;">Característica</th>
+              <th class="c1">SI Anidado</th>
+              <th class="c2">SI.CONJUNTO</th>
+              <th class="c3">BUSCARV</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Propósito</td><td>Decisiones en cascada</td><td>Múltiples categorías</td><td>Buscar valor en tabla</td></tr>
+            <tr><td>Cuándo usar</td><td>2–4 condiciones</td><td>4+ condiciones</td><td>Reemplazar tablas repetidas</td></tr>
+            <tr><td>Versión Excel</td><td>Todas</td><td>2019 / 365</td><td>Todas</td></tr>
+            <tr><td>Requiere tabla de datos</td><td>No</td><td>No</td><td>Sí</td></tr>
+            <tr><td>Complejidad</td><td>Media</td><td>Baja</td><td>Baja–Media</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S20 — TAREAS PARA CASA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-20">
+    <div class="wm">20</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📚</div><div><div class="sh-label">Tarea</div><div class="sh-title">Ejercicios para Casa</div></div></div>
+      <p class="desc">Practica los conceptos de esta clase con los siguientes ejercicios. Lleva tu archivo Excel la próxima clase.</p>
+
+      <div class="hw-card">
+        <h4>📋 Tarea 1 — Sistema de Calificaciones con Letras (Dificultad: Media)</h4>
+        <ul>
+          <li>Crea una hoja con 10 estudiantes ficticios con nombre, nota de examen parcial (E1), nota de examen final (E2) y nota de tareas (T).</li>
+          <li>Calcula el <strong>promedio final</strong> con la fórmula: E1×30% + E2×40% + T×30%.</li>
+          <li>Usa <strong>SI.CONJUNTO</strong> para asignar una letra: A (90+), B (80-89), C (70-79), D (60-69), F (menos de 60).</li>
+          <li>Agrega una columna de <strong>Estado</strong> con SI que diga "Aprobado" (promedio ≥ 60) o "Reprobado".</li>
+          <li>Cuenta cuántos estudiantes obtuvieron "A" con <strong>CONTAR.SI</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="hw-card">
+        <h4>📋 Tarea 2 — Factura con BUSCARV (Dificultad: Media-Alta)</h4>
+        <ul>
+          <li>Crea una hoja "Catalogo" con 8 productos: columnas Código (P001–P008), Nombre, Precio unitario.</li>
+          <li>Crea otra hoja "Factura" con: número de factura, fecha (HOY()), 5 renglones de pedido.</li>
+          <li>En cada renglón el usuario ingresa el <strong>código del producto</strong> y la <strong>cantidad</strong>.</li>
+          <li>Usa <strong>BUSCARV</strong> para traer automáticamente el nombre y precio.</li>
+          <li>Calcula el subtotal por renglón, el total general, IVA (16%) y total con IVA.</li>
+          <li>Protege las celdas de fórmula para que el usuario solo pueda editar código y cantidad.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S21 — RESUMEN Y CIERRE
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-dark" id="slide-21">
+    <div class="wm">04</div>
+    <div style="position:relative;z-index:2;max-width:860px;width:100%;">
+      <div class="cbadge">🎉 Clase 4 Completada</div>
+      <h2 class="ctitle">Lo que aprendiste hoy</h2>
+      <p class="csub">Resumen de los conceptos clave de la Clase 4</p>
+
+      <div class="grid g3 sg" style="margin-bottom:2rem;">
+        <div class="scard">
+          <div class="scard-icon">🔀</div>
+          <div>
+            <strong>Función SI</strong>
+            <span>Toma de decisiones con una condición: valor si es verdadero, valor si es falso.</span>
+          </div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon">🔗</div>
+          <div>
+            <strong>Y, O, NO</strong>
+            <span>Combinar múltiples condiciones dentro de la función SI para reglas más complejas.</span>
+          </div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon">🪆</div>
+          <div>
+            <strong>SI Anidado</strong>
+            <span>Múltiples categorías escalonadas (calificaciones, comisiones, niveles).</span>
+          </div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon">🎯</div>
+          <div>
+            <strong>SI.CONJUNTO</strong>
+            <span>Alternativa moderna y legible al SI anidado para 4 o más condiciones.</span>
+          </div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon">🔎</div>
+          <div>
+            <strong>BUSCARV</strong>
+            <span>Buscar datos en tablas por coincidencia exacta. Siempre con SI.ERROR como protección.</span>
+          </div>
+        </div>
+        <div class="scard">
+          <div class="scard-icon">📝</div>
+          <div>
+            <strong>Texto y Fechas</strong>
+            <span>CONCATENAR, NOMPROPIO, IZQUIERDA, HOY(), AÑO() — manipular datos de cualquier tipo.</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="cbtn" onclick="goSlide(0)">⬆️ Volver al inicio</button>
+        <p style="color:rgba(255,255,255,.35);font-size:.82rem;margin-top:1.2rem;">Próxima clase: Tablas Dinámicas y Gráficos</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /slides-wrapper -->
+
+<!-- ── NAV BAR ── -->
+<nav class="nav-bar">
+  <button class="nbtn" id="btn-prev" onclick="nav(-1)" disabled>&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="ncnt" id="ncnt">1 / 21</span>
+  <button class="nbtn" id="btn-next" onclick="nav(1)">&#8594;</button>
+</nav>
+
+<script>
+  const TOTAL = 21;
+  let cur = 0;
+
+  /* ── DOTS ── */
+  const dotsEl = document.getElementById('dots');
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goSlide(i);
+    dotsEl.appendChild(d);
+  }
+
+  function updateUI() {
+    document.getElementById('ncnt').textContent = `${cur + 1} / ${TOTAL}`;
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').disabled = cur === TOTAL - 1;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+    document.getElementById('pf').style.width = `${((cur + 1) / TOTAL) * 100}%`;
+  }
+
+  function goSlide(idx) {
+    const prev = document.getElementById(`slide-${cur + 1}`);
+    const next = document.getElementById(`slide-${idx + 1}`);
+    if (!next || cur === idx) return;
+    prev.classList.add(idx > cur ? 'exit-up' : 'exit-down');
+    prev.classList.remove('active');
+    setTimeout(() => prev.classList.remove('exit-up', 'exit-down'), 420);
+    next.classList.add('active');
+    next.scrollTop = 0;
+    cur = idx;
+    updateUI();
+  }
+
+  function nav(dir) { goSlide(Math.max(0, Math.min(TOTAL - 1, cur + dir))); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nav(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   nav(-1);
+  });
+
+  /* ── QUIZ REPASO ── */
+  let qAnswered = { 1: false, 2: false, 3: false };
+  let qScore = 0;
+
+  function qz(n, picked, correct) {
+    if (qAnswered[n]) return;
+    qAnswered[n] = true;
+    const opts = document.querySelectorAll(`#r${n}-opts .qopt`);
+    opts.forEach(b => { b.disabled = true; if (b.textContent.startsWith(correct + ')')) b.classList.add('correct'); });
+    const btn = [...opts].find(b => b.textContent.startsWith(picked + ')'));
+    const fb  = document.getElementById(`r${n}-fb`);
+    if (picked === correct) {
+      btn.classList.add('correct'); qScore++;
+      fb.textContent = '✅ ¡Correcto!';
+      fb.className = 'qfb show ok';
+    } else {
+      btn.classList.add('wrong');
+      fb.textContent = '❌ Incorrecto. La respuesta correcta está marcada en verde.';
+      fb.className = 'qfb show err';
+    }
+    if (Object.values(qAnswered).every(Boolean)) {
+      const sc = document.getElementById('rscore');
+      sc.textContent = `Resultado: ${qScore}/3 — ${qScore === 3 ? '🎉 ¡Perfecto!' : qScore >= 2 ? '👍 ¡Muy bien!' : '📖 Repasa la clase anterior'}`;
+      sc.className = 'qscore show';
+    }
+  }
+
+  /* ── HELPERS EJERCICIOS ── */
+  function norm(s) { return s.trim().toUpperCase().replace(/\s+/g,'').replace(/,/g,';'); }
+
+  function fb(id, ok, msg) {
+    const el = document.getElementById(id);
+    el.textContent = ok ? '✅ ' + msg : '❌ ' + msg;
+    el.className = 'exfb show ' + (ok ? 'ok' : 'err');
+  }
+
+  /* ── EJERCICIO 1A ── */
+  function chkE1a() {
+    const v = norm(document.getElementById('e1a-in').value);
+    const ok = v.includes('SI(A2>=90') || v.includes('SI(A2>=90;B2*15%') || v.includes('SI(A2>=90;B2*0.15');
+    const hint = ok
+      ? '¡Excelente! Esa es la estructura correcta del SI anidado para calcular el bono.'
+      : 'Intenta: =SI(A2>=90;B2*15%;SI(A2>=75;B2*10%;SI(A2>=60;B2*5%;0)))';
+    fb('e1a-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 1B ── */
+  function chkE1b() {
+    const v = norm(document.getElementById('e1b-in').value);
+    const ok = v.includes('SI.CONJUNTO(A2>=90') || v.includes('SI.CONJUNTO(A2>=90;B2*15%');
+    const hint = ok
+      ? '¡Perfecto! SI.CONJUNTO es mucho más legible que el SI anidado.'
+      : 'Intenta: =SI.CONJUNTO(A2>=90;B2*15%;A2>=75;B2*10%;A2>=60;B2*5%;VERDADERO;0)';
+    fb('e1b-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 1C ── */
+  function chkE1c() {
+    const v = norm(document.getElementById('e1c-in').value);
+    const ok = v.includes('SI(Y(A2>=90') || v.includes('SI(Y(A2>=90;C2>2') || v.includes('SI(Y(A2>=90;C2>=2');
+    const hint = ok
+      ? '¡Excelente! Combinar SI con Y es la clave para condiciones múltiples.'
+      : 'Intenta: =SI(Y(A2>=90;C2>2);B2*15%;B2*5%)';
+    fb('e1c-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 2A ── */
+  function chkE2a() {
+    const v = norm(document.getElementById('e2a-in').value);
+    const ok = v.includes('BUSCARV(F2') && v.includes('2;FALSO') || v.includes('BUSCARV(F2;$A$2:$D$6;2;FALSO)') || (v.includes('BUSCARV(F2') && v.includes(';2;'));
+    const hint = ok
+      ? '¡Correcto! Siempre especifica el número de columna exacto y usa FALSO para búsqueda exacta.'
+      : 'Intenta: =BUSCARV(F2;$A$2:$D$6;2;FALSO)';
+    fb('e2a-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 2B ── */
+  function chkE2b() {
+    const v = norm(document.getElementById('e2b-in').value);
+    const ok = v.includes('SI.ERROR(BUSCARV(F2') || (v.includes('SI.ERROR') && v.includes('BUSCARV'));
+    const hint = ok
+      ? '¡Perfecto! SI.ERROR siempre debe envolver a BUSCARV en producción.'
+      : 'Intenta: =SI.ERROR(BUSCARV(F2;$A$2:$D$6;4;FALSO);"No encontrado")';
+    fb('e2b-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 3A ── */
+  function chkE3a() {
+    const v = norm(document.getElementById('e3a-in').value);
+    const ok = v.includes('SI(Y(A2>=7') && v.includes('B2>=80');
+    const hint = ok
+      ? '¡Excelente! Así se combinan condiciones múltiples para decisiones más precisas.'
+      : 'Intenta: =SI(Y(A2>=7;B2>=80);"Pasa de año";"Repite")';
+    fb('e3a-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 3B ── */
+  function chkE3b() {
+    const v = norm(document.getElementById('e3b-in').value);
+    const ok = v.includes('NOMPROPIO') && (v.includes('A2&') || v.includes('A2;') || v.includes('CONCATENAR'));
+    const hint = ok
+      ? '¡Correcto! NOMPROPIO garantiza la capitalización correcta sin importar cómo estén los datos.'
+      : 'Intenta: =NOMPROPIO(A2&" "&B2)';
+    fb('e3b-fb', ok, hint);
+  }
+
+  /* ── EJERCICIO 3C ── */
+  function chkE3c() {
+    const v = norm(document.getElementById('e3c-in').value);
+    const ok = (v.includes('AÑO(HOY())') || v.includes('AÑO(HOY())')) && v.includes('AÑO(C2)') && v.includes('-');
+    const hint = ok
+      ? '¡Perfecto! Restar años es la forma más simple de calcular antigüedad.'
+      : 'Intenta: =AÑO(HOY())-AÑO(C2)';
+    fb('e3c-fb', ok, hint);
+  }
+
+  updateUI();
+</script>
+</body>
+</html>

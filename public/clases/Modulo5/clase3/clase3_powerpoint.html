@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 3 — Motion Design: Transiciones y Animaciones | Módulo 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* DESIGN SYSTEM compartido Módulo 5 */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ppt-orange:#D24726;--ppt-orange-dark:#A6371C;--ppt-orange-light:#FF6B3D;--ppt-orange-pale:#FFEDE5;
+  --ai-violet:#7C3AED;--ai-violet-dark:#5B21B6;--ai-violet-light:#A78BFA;--ai-violet-pale:#F3EEFF;
+  --bg-dark:#0B0D14;--bg-light:#FAFAF7;--bg-cream:#F5F1EA;
+  --surface:#FFFFFF;--surface-dark:#131722;
+  --border:#E6E1DA;--border-dark:#1F2433;
+  --text-primary:#0B0D14;--text-secondary:#4B5563;--text-muted:#8B92A1;--text-light:#F5F1EA;--text-on-dark:#E8E6E1;
+  --success:#10B981;--warning:#F59E0B;--error:#EF4444;--info:#3B82F6;
+  --nav-h:76px;--bar-h:5px;--max-w:1200px;
+  --radius-sm:8px;--radius-md:14px;--radius-lg:22px;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-sans:'Inter',-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --shadow-sm:0 2px 8px rgba(11,13,20,0.06);
+  --shadow-md:0 8px 24px rgba(11,13,20,0.10);
+  --shadow-orange:0 12px 40px rgba(210,71,38,0.30);
+  --gradient-brand:linear-gradient(135deg,var(--ppt-orange) 0%,var(--ai-violet) 100%);
+}
+html,body{height:100%;overflow:hidden;font-family:var(--font-sans);background:var(--bg-light);color:var(--text-primary);-webkit-font-smoothing:antialiased;}
+
+.barra-progreso{position:fixed;top:0;left:0;right:0;height:var(--bar-h);background:rgba(210,71,38,0.10);z-index:1000;}
+.barra-fill{height:100%;background:var(--gradient-brand);transition:width 0.6s cubic-bezier(.4,0,.2,1);width:27.27%;box-shadow:0 0 16px rgba(210,71,38,0.5);}
+
+.slides-wrapper{position:fixed;inset:var(--bar-h) 0 var(--nav-h) 0;overflow:hidden;}
+.slide{display:none;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:48px 32px 64px;scrollbar-width:thin;scrollbar-color:var(--ppt-orange) transparent;}
+.slide::-webkit-scrollbar{width:6px;}.slide::-webkit-scrollbar-thumb{background:var(--ppt-orange);border-radius:3px;}
+.slide.active{display:flex;flex-direction:column;align-items:center;animation:slideEnter 0.55s cubic-bezier(.4,0,.2,1) forwards;}
+.slide.exit{display:flex;flex-direction:column;align-items:center;animation:slideExit 0.35s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes slideEnter{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideExit{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-24px);}}
+.slide-inner{width:100%;max-width:var(--max-w);margin:0 auto;}
+
+.nav-bar{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(11,13,20,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border-dark);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:999;}
+.nav-info{display:flex;align-items:center;gap:18px;color:var(--text-on-dark);}
+.nav-title{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-0.01em;}
+.nav-badge{font-family:var(--font-mono);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;background:linear-gradient(135deg,rgba(210,71,38,0.18),rgba(124,58,237,0.18));border:1px solid rgba(210,71,38,0.30);color:var(--ppt-orange-light);text-transform:uppercase;letter-spacing:0.08em;}
+.nav-controls{display:flex;align-items:center;gap:12px;}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-on-dark);font-family:var(--font-sans);font-weight:500;font-size:14px;padding:10px 18px;border-radius:100px;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;}
+.nav-btn:hover:not(:disabled){background:var(--ppt-orange);border-color:var(--ppt-orange);transform:translateY(-1px);}
+.nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.nav-counter{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);min-width:64px;text-align:center;}
+.theme-toggle{background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-on-dark);width:38px;height:38px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.theme-toggle:hover{background:rgba(255,255,255,0.10);}
+
+body.dark{background:var(--bg-dark);color:var(--text-light);}
+body.dark .card,body.dark .stat,body.dark .anim-card,body.dark .timing-widget,body.dark .step-card,body.dark .morph-stage,body.dark .flowchart,body.dark .panel-mock{background:var(--surface-dark);border-color:var(--border-dark);}
+body.dark .lead{color:var(--text-on-dark);opacity:0.82;}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:var(--ppt-orange);padding:6px 14px;background:var(--ppt-orange-pale);border-radius:100px;margin-bottom:22px;}
+body.dark .kicker{background:rgba(210,71,38,0.14);color:var(--ppt-orange-light);}
+
+h1.title-hero{font-family:var(--font-display);font-weight:900;font-size:clamp(48px,7vw,96px);line-height:0.95;letter-spacing:-0.04em;margin-bottom:24px;}
+h1.title-hero em{font-style:italic;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+h2.title-slide{font-family:var(--font-display);font-weight:800;font-size:clamp(36px,4.8vw,60px);line-height:1.02;letter-spacing:-0.03em;margin-bottom:16px;}
+h2.title-slide em{font-style:italic;color:var(--ppt-orange);}
+h3{font-family:var(--font-display);font-weight:700;font-size:26px;letter-spacing:-0.02em;line-height:1.15;margin-bottom:12px;}
+.lead{font-size:20px;line-height:1.55;color:var(--text-secondary);max-width:780px;font-weight:400;}
+.muted{color:var(--text-muted);}
+.section-head{margin-bottom:36px;max-width:880px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:28px;transition:all 0.3s;}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--ppt-orange);}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+
+/* HERO */
+.hero{min-height:calc(100vh - var(--nav-h) - var(--bar-h) - 96px);display:flex;flex-direction:column;justify-content:center;position:relative;}
+.hero-orb{position:absolute;width:620px;height:620px;border-radius:50%;filter:blur(120px);opacity:0.55;pointer-events:none;z-index:0;}
+.hero-orb.one{top:-120px;right:-100px;background:radial-gradient(circle,var(--ppt-orange) 0%,transparent 70%);}
+.hero-orb.two{bottom:-180px;left:-160px;background:radial-gradient(circle,var(--ai-violet) 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;}
+.hero-meta{display:flex;align-items:center;gap:20px;margin-bottom:28px;flex-wrap:wrap;}
+.module-tag{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);}
+.hero-subtitle{font-size:22px;line-height:1.5;color:var(--text-secondary);max-width:720px;margin-bottom:40px;}
+body.dark .hero-subtitle{color:var(--text-on-dark);opacity:0.78;}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:880px;margin-top:32px;}
+.stat{padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);transition:all 0.3s;}
+.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.stat-num{font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.stat-label{font-size:13px;color:var(--text-secondary);line-height:1.45;}
+
+/* CARDINAL RULE BLOCK */
+.cardinal-rule{background:linear-gradient(135deg,var(--bg-dark) 0%,#1E1B4B 100%);color:white;border-radius:var(--radius-lg);padding:48px;text-align:center;position:relative;overflow:hidden;margin-top:32px;}
+.cardinal-rule::before{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,var(--ppt-orange) 0%,transparent 70%);top:-200px;left:50%;transform:translateX(-50%);opacity:0.30;filter:blur(60px);}
+.cardinal-rule h3{font-family:var(--font-display);font-style:italic;font-size:clamp(28px,4vw,48px);font-weight:500;line-height:1.2;max-width:760px;margin:0 auto 18px;position:relative;z-index:1;color:white;}
+.cardinal-rule p{position:relative;z-index:1;font-size:16px;opacity:0.7;}
+
+/* ANIMATION TYPE CARDS (entrada/énfasis/salida/path) */
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:32px;}
+.anim-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:26px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.anim-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--ppt-orange);}
+.anim-card-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px;margin-bottom:14px;}
+.anim-card-tag.entrada{background:rgba(16,185,129,0.15);color:#047857;}
+.anim-card-tag.enfasis{background:rgba(245,158,11,0.15);color:#B45309;}
+.anim-card-tag.salida{background:rgba(239,68,68,0.15);color:#B91C1C;}
+.anim-card-tag.path{background:rgba(124,58,237,0.15);color:var(--ai-violet-dark);}
+.anim-card h4{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;}
+.anim-card p{font-size:14px;line-height:1.55;color:var(--text-secondary);}
+.anim-demo-box{height:80px;margin-top:14px;background:var(--bg-cream);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+body.dark .anim-demo-box{background:rgba(255,255,255,0.04);}
+.anim-dot{width:32px;height:32px;border-radius:8px;background:var(--gradient-brand);box-shadow:var(--shadow-orange);}
+
+/* Animations */
+@keyframes demo-fade{0%{opacity:0;}50%{opacity:1;}100%{opacity:0;}}
+@keyframes demo-slide{0%{transform:translateX(-80px);opacity:0;}25%,75%{transform:translateX(0);opacity:1;}100%{transform:translateX(80px);opacity:0;}}
+@keyframes demo-zoom{0%{transform:scale(0);}50%{transform:scale(1);}100%{transform:scale(0);}}
+@keyframes demo-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+@keyframes demo-spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes demo-path{0%{transform:translate(0,0);}25%{transform:translate(60px,-20px);}50%{transform:translate(0,-40px);}75%{transform:translate(-60px,-20px);}100%{transform:translate(0,0);}}
+.anim-card.entrada .anim-dot{animation:demo-fade 2.2s ease-in-out infinite;}
+.anim-card.entrada2 .anim-dot{animation:demo-slide 2.4s ease-in-out infinite;}
+.anim-card.enfasis .anim-dot{animation:demo-pulse 1.5s ease-in-out infinite;}
+.anim-card.enfasis2 .anim-dot{animation:demo-spin 2s linear infinite;}
+.anim-card.salida .anim-dot{animation:demo-zoom 2s ease-in-out infinite;}
+.anim-card.path .anim-dot{animation:demo-path 3s ease-in-out infinite;}
+
+/* MORPH DEMO */
+.morph-stage{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;margin-top:28px;}
+.morph-stage-bar{padding:16px 22px;background:var(--bg-cream);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+body.dark .morph-stage-bar{background:rgba(255,255,255,0.04);border-color:var(--border-dark);}
+.morph-stage-bar h4{font-family:var(--font-display);font-size:18px;font-weight:700;}
+.morph-trigger{padding:8px 18px;background:var(--gradient-brand);color:white;border:none;border-radius:100px;font-family:var(--font-sans);font-weight:600;font-size:13px;cursor:pointer;transition:transform 0.2s;}
+.morph-trigger:hover{transform:scale(1.05);}
+.morph-viewport{position:relative;aspect-ratio:16/9;background:#0B0D14;overflow:hidden;}
+
+.morph-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8% 10%;opacity:0;transition:opacity 0.4s;}
+.morph-slide.active{opacity:1;}
+.morph-shape{position:absolute;background:var(--gradient-brand);border-radius:14px;transition:all 1.1s cubic-bezier(.65,0,.35,1);box-shadow:var(--shadow-orange);}
+.morph-text{color:white;font-family:var(--font-display);font-weight:800;letter-spacing:-0.03em;transition:all 1.1s cubic-bezier(.65,0,.35,1);}
+
+/* MORPH STATES (controlled by JS data-state) */
+.morph-stage[data-state="1"] .morph-shape{top:60%;left:8%;width:100px;height:100px;border-radius:50%;}
+.morph-stage[data-state="1"] .morph-text{position:absolute;top:18%;left:10%;font-size:32px;color:white;opacity:1;}
+.morph-stage[data-state="1"] .morph-text-2{opacity:0;}
+
+.morph-stage[data-state="2"] .morph-shape{top:18%;left:60%;width:280px;height:160px;border-radius:14px;}
+.morph-stage[data-state="2"] .morph-text{position:absolute;top:65%;left:10%;font-size:48px;color:white;opacity:1;letter-spacing:-0.04em;}
+.morph-stage[data-state="2"] .morph-text-2{opacity:0;}
+
+.morph-stage[data-state="3"] .morph-shape{top:0;left:0;width:100%;height:100%;border-radius:0;opacity:0.3;}
+.morph-stage[data-state="3"] .morph-text{opacity:0;}
+.morph-stage[data-state="3"] .morph-text-2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:64px;color:white;opacity:1;font-style:italic;}
+
+.morph-controls{padding:16px 22px;display:flex;gap:8px;justify-content:center;background:var(--surface);border-top:1px solid var(--border);}
+body.dark .morph-controls{background:var(--surface-dark);border-color:var(--border-dark);}
+.morph-dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;font-family:var(--font-mono);font-weight:600;color:var(--text-muted);transition:all 0.2s;}
+.morph-dot.active{background:var(--ppt-orange);color:white;border-color:var(--ppt-orange);}
+
+/* TRANSITION TYPES TABLE */
+.trans-table{margin-top:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;}
+body.dark .trans-table{background:var(--surface-dark);border-color:var(--border-dark);}
+.trans-row{display:grid;grid-template-columns:140px 1fr 100px;gap:24px;padding:18px 24px;align-items:center;border-bottom:1px solid var(--border);}
+.trans-row:last-child{border-bottom:none;}
+body.dark .trans-row{border-color:var(--border-dark);}
+.trans-name{font-family:var(--font-display);font-size:17px;font-weight:700;}
+.trans-desc{font-size:14px;color:var(--text-secondary);line-height:1.55;}
+.trans-verdict{font-family:var(--font-mono);font-size:11px;font-weight:600;padding:6px 12px;border-radius:100px;text-align:center;letter-spacing:0.06em;}
+.trans-verdict.pro{background:rgba(16,185,129,0.15);color:#047857;}
+.trans-verdict.ok{background:rgba(245,158,11,0.15);color:#B45309;}
+.trans-verdict.no{background:rgba(239,68,68,0.15);color:#B91C1C;}
+
+/* TIMING SLIDER */
+.timing-widget{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:32px;margin-top:24px;}
+.timing-control{display:flex;flex-direction:column;gap:12px;margin-bottom:24px;}
+.timing-control label{font-family:var(--font-mono);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;}
+.timing-control label .val{color:var(--ppt-orange);font-size:14px;}
+.timing-control input[type=range]{width:100%;height:6px;border-radius:100px;background:linear-gradient(90deg,#10B981 0%,#10B981 30%,#F59E0B 30%,#F59E0B 70%,#EF4444 70%,#EF4444 100%);appearance:none;outline:none;}
+.timing-control input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border-radius:50%;background:white;border:3px solid var(--ppt-orange);cursor:pointer;box-shadow:var(--shadow-md);}
+.timing-control input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:white;border:3px solid var(--ppt-orange);cursor:pointer;}
+.timing-zones{display:grid;grid-template-columns:30% 40% 30%;gap:0;margin-top:14px;}
+.timing-zone{padding:10px;text-align:center;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.08em;}
+.timing-zone.green{color:#047857;}
+.timing-zone.yellow{color:#B45309;}
+.timing-zone.red{color:#B91C1C;}
+.timing-feedback{margin-top:20px;padding:18px;background:var(--bg-cream);border-radius:10px;text-align:center;}
+body.dark .timing-feedback{background:rgba(255,255,255,0.04);}
+.timing-feedback h4{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:6px;}
+.timing-feedback p{font-size:14px;color:var(--text-secondary);line-height:1.5;}
+
+/* FLOWCHART */
+.flowchart{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:32px;margin-top:24px;}
+.flow-node{padding:16px 22px;background:var(--bg-cream);border:1px solid var(--border);border-radius:14px;text-align:center;font-size:15px;font-weight:500;line-height:1.4;cursor:pointer;transition:all 0.3s;display:none;}
+.flow-node.active{display:block;animation:fadeIn 0.4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.flow-node.question{background:white;border:2px solid var(--ppt-orange);}
+body.dark .flow-node.question{background:var(--surface-dark);}
+.flow-node.result{font-family:var(--font-display);font-size:24px;font-weight:700;padding:28px;}
+.flow-node.result.yes{background:rgba(16,185,129,0.10);border:2px solid #10B981;color:#047857;}
+.flow-node.result.no{background:rgba(239,68,68,0.10);border:2px solid #EF4444;color:#B91C1C;}
+.flow-buttons{display:flex;gap:12px;justify-content:center;margin-top:18px;}
+.flow-btn{padding:12px 24px;border:1px solid var(--border);background:white;border-radius:100px;font-family:var(--font-sans);font-weight:600;font-size:14px;cursor:pointer;transition:all 0.2s;}
+.flow-btn.yes{background:#10B981;color:white;border-color:#10B981;}
+.flow-btn.no{background:transparent;color:var(--text-primary);}
+.flow-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);}
+.flow-restart{display:block;margin:18px auto 0;padding:10px 20px;background:transparent;border:1px solid var(--border);border-radius:100px;font-family:var(--font-mono);font-size:12px;color:var(--text-muted);cursor:pointer;text-transform:uppercase;letter-spacing:0.08em;}
+
+/* EXERCISE & HOMEWORK (heredados) */
+.exercise-block{background:linear-gradient(135deg,var(--ppt-orange-pale) 0%,var(--ai-violet-pale) 100%);border-radius:var(--radius-lg);padding:48px;position:relative;overflow:hidden;}
+body.dark .exercise-block{background:linear-gradient(135deg,rgba(210,71,38,0.12) 0%,rgba(124,58,237,0.12) 100%);}
+.exercise-block::before{content:'';position:absolute;width:280px;height:280px;background:radial-gradient(circle,var(--ppt-orange) 0%,transparent 70%);top:-100px;right:-100px;opacity:0.18;border-radius:50%;}
+.exercise-badge{display:inline-flex;align-items:center;gap:10px;background:white;padding:8px 16px;border-radius:100px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ppt-orange);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:24px;box-shadow:var(--shadow-sm);}
+body.dark .exercise-badge{background:#0F1320;}
+.exercise-steps{display:grid;gap:16px;margin-top:28px;position:relative;z-index:1;}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:22px;display:grid;grid-template-columns:56px 1fr;gap:20px;align-items:center;transition:all 0.3s;}
+.step-card:hover{transform:translateX(6px);border-color:var(--ppt-orange);}
+.step-num{width:48px;height:48px;border-radius:14px;background:var(--gradient-brand);color:white;font-family:var(--font-display);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-orange);}
+.step-text{font-size:15px;line-height:1.55;}
+
+.homework-card{background:var(--bg-dark);border-radius:var(--radius-lg);padding:48px;color:var(--text-light);position:relative;overflow:hidden;}
+.homework-card::before{content:'';position:absolute;width:400px;height:400px;background:linear-gradient(135deg,var(--ai-violet-light) 0%,var(--ai-violet) 50%,#4338CA 100%);top:-200px;right:-200px;opacity:0.4;filter:blur(80px);border-radius:50%;}
+.homework-content{position:relative;z-index:1;}
+.homework-card .kicker{background:rgba(124,58,237,0.2);color:var(--ai-violet-light);}
+.homework-card h2{color:white;}
+.homework-card .lead{color:rgba(245,241,234,0.85);}
+.homework-tasks{display:grid;gap:14px;margin-top:28px;}
+.homework-task{display:flex;align-items:flex-start;gap:16px;padding:16px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:var(--radius-md);}
+.homework-task-icon{width:32px;height:32px;border-radius:8px;background:rgba(124,58,237,0.20);color:var(--ai-violet-light);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.homework-task-content strong{display:block;color:white;font-weight:600;margin-bottom:4px;}
+.homework-task-content span{font-size:14px;color:rgba(245,241,234,0.7);line-height:1.5;}
+.homework-constraint{margin-top:28px;padding:18px;background:rgba(210,71,38,0.14);border-left:3px solid var(--ppt-orange);border-radius:8px;font-size:14px;color:var(--text-on-dark);}
+.homework-constraint strong{color:var(--ppt-orange-light);}
+
+.closing{text-align:center;padding:60px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - var(--nav-h) - var(--bar-h) - 96px);}
+.closing h2{font-size:clamp(48px,6vw,84px);max-width:920px;}
+.closing-quote{font-family:var(--font-display);font-style:italic;font-size:26px;font-weight:500;line-height:1.4;color:var(--text-secondary);max-width:720px;margin:32px auto;}
+.closing-author{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);margin-bottom:40px;}
+.next-class{display:inline-flex;align-items:center;gap:12px;padding:18px 28px;background:var(--gradient-brand);color:white;border-radius:100px;font-weight:600;text-decoration:none;box-shadow:var(--shadow-orange);transition:all 0.3s;}
+.next-class:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 50px rgba(210,71,38,0.4);}
+
+@media(max-width:880px){
+  .slide{padding:24px 18px 56px;}
+  .nav-bar{padding:0 18px;}
+  .nav-title{font-size:14px;}.nav-badge{display:none;}
+  .trans-row{grid-template-columns:1fr;gap:8px;}
+  .exercise-block,.homework-card,.cardinal-rule{padding:28px;}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-progreso"><div class="barra-fill"></div></div>
+
+<div class="slides-wrapper">
+
+  <!-- SLIDE 1 — PORTADA -->
+  <section class="slide active" data-slide="1">
+    <div class="slide-inner hero">
+      <div class="hero-orb one"></div><div class="hero-orb two"></div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="module-tag">Módulo 5 · PowerPoint + IA</span>
+          <span style="color:var(--text-muted);">·</span>
+          <span class="module-tag">Clase 3 de 5</span>
+        </div>
+        <h1 class="title-hero">Animaciones y <em>transiciones</em></h1>
+        <p class="hero-subtitle">
+          Las animaciones hacen que el texto y las imágenes aparezcan con movimiento.
+          Las transiciones son los efectos cuando cambias de diapositiva. En esta clase
+          vas a aprender a usarlas sin exagerar, como los profesionales.
+        </p>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">0.5s</div><div class="stat-label">Tiempo ideal de una transición: ni muy lento ni muy rápido</div></div>
+          <div class="stat"><div class="stat-num">1</div><div class="stat-label">Tipo de transición para toda la presentación: no cambies en cada diapositiva</div></div>
+          <div class="stat"><div class="stat-num">3</div><div class="stat-label">Animaciones máximo por diapositiva: si pones más, marea</div></div>
+          <div class="stat"><div class="stat-num">0</div><div class="stat-label">Sonidos en las transiciones: nunca uses los pitidos y aplausos</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — PSICOLOGÍA DE LA ANIMACIÓN -->
+  <section class="slide" data-slide="2">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">La regla más importante</span>
+        <h2 class="title-slide">Menos animaciones, <em>mejor</em></h2>
+        <p class="lead">
+          PowerPoint tiene muchísimas animaciones, pero la mayoría se ven mal.
+          Aprende esta regla simple y vas a quedar bien en cualquier presentación.
+        </p>
+      </div>
+
+      <div class="cardinal-rule">
+        <h3>"Si la animación no ayuda a entender algo,<br><strong style="font-style:normal;color:var(--ppt-orange-light);">no la pongas</strong>."</h3>
+        <p>· Regla fácil de recordar ·</p>
+      </div>
+
+      <div class="grid-3" style="margin-top:32px;">
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--success);">✓ Sí cuando ayuda</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">Para resaltar el dato más importante. Algo sencillo, como que aparezca después del resto.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--success);">✓ Sí para mostrar pasos</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">Si tienes 3 puntos, que aparezcan uno por uno con cada clic. Así nadie se adelanta leyendo.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--success);">✓ Sí para mostrar cambios</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">Cuando quieres mostrar un antes y un después de algo. Ayuda a comparar dos ideas.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--error);">✗ No para "verse bonito"</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">Si la pones porque "queda lindo", mejor quítala. Distrae y se ve poco profesional.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--error);">✗ No para llenar tiempo</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">No pongas animaciones largas para alargar la presentación. La gente se aburre.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:18px;color:var(--error);">✗ No para tapar texto pobre</h3>
+          <p class="muted" style="font-size:14px;line-height:1.55;">Una presentación con buen contenido no necesita animaciones llamativas para gustar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — TAXONOMÍA -->
+  <section class="slide" data-slide="3">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Pestaña Animaciones · Tipos</span>
+        <h2 class="title-slide">Tipos de <em>animación</em> que hay</h2>
+        <p class="lead">
+          PowerPoint tiene 4 tipos de animaciones. Te las muestro aquí para que
+          sepas para qué sirve cada una. Pasa el mouse encima para ver cómo se mueven.
+        </p>
+      </div>
+
+      <div class="anim-grid">
+        <div class="anim-card entrada">
+          <span class="anim-card-tag entrada">Entrada · Verde</span>
+          <h4>Aparecer / Difuminar</h4>
+          <p>Hace que algo aparezca en la diapositiva. Es el más común y el más sencillo. Recomendado para empezar.</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+        <div class="anim-card entrada2">
+          <span class="anim-card-tag entrada">Entrada · Verde</span>
+          <h4>Desplazar (entra de un lado)</h4>
+          <p>El texto o imagen entra desde un lado de la pantalla. Útil cuando quieres mostrar algo nuevo de a poco.</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+        <div class="anim-card enfasis">
+          <span class="anim-card-tag enfasis">Énfasis · Naranja</span>
+          <h4>Crecer / Pulsar</h4>
+          <p>El objeto ya está en pantalla y lo haces vibrar o crecer un poquito para que la gente lo mire. Sin exagerar.</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+        <div class="anim-card enfasis2">
+          <span class="anim-card-tag enfasis">Énfasis · Naranja</span>
+          <h4>Cambiar color</h4>
+          <p>Hace que un texto cambie de color. Útil para mostrar que algo pasó de un estado a otro (ej: pendiente a completo).</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+        <div class="anim-card salida">
+          <span class="anim-card-tag salida">Salida · Roja</span>
+          <h4>Desaparecer</h4>
+          <p>Hace que algo se quite de la pantalla. Se usa poco. Solo cuando ya no necesitas que el objeto se vea.</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+        <div class="anim-card path">
+          <span class="anim-card-tag path">Trayectoria · Violeta</span>
+          <h4>Mover por una ruta</h4>
+          <p>El objeto se mueve siguiendo un camino que tú dibujas. Es más avanzado. Por ahora no lo necesitas.</p>
+          <div class="anim-demo-box"><div class="anim-dot"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 — MORPH -->
+  <section class="slide" data-slide="4">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker violet">La transición más usada</span>
+        <h2 class="title-slide">Transformación: <em>movimiento suave</em></h2>
+        <p class="lead">
+          Es la mejor transición para usar. Hace que los objetos de una diapositiva
+          se "muevan" suavemente a la siguiente. Queda muy elegante y es súper fácil
+          de hacer. Se llama "Transformación" en PowerPoint.
+        </p>
+      </div>
+
+      <div class="morph-stage" id="morphStage" data-state="1">
+        <div class="morph-stage-bar">
+          <h4>🎬 Pruébalo: 3 momentos diferentes</h4>
+          <button class="morph-trigger" onclick="autoMorph()">▶ Reproducir</button>
+        </div>
+        <div class="morph-viewport">
+          <div class="morph-shape"></div>
+          <div class="morph-text">Hola.</div>
+          <div class="morph-text morph-text-2">Eso es Transformación.</div>
+        </div>
+        <div class="morph-controls">
+          <button class="morph-dot active" data-s="1" onclick="setMorph(1)">1</button>
+          <button class="morph-dot" data-s="2" onclick="setMorph(2)">2</button>
+          <button class="morph-dot" data-s="3" onclick="setMorph(3)">3</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:32px;">
+        <div class="card">
+          <h3 style="color:var(--ai-violet);">Cómo se usa (paso a paso)</h3>
+          <p class="muted" style="font-size:14px;line-height:1.6;">
+            1) Haz clic derecho en una diapositiva y dale "Duplicar diapositiva".
+            2) En la copia, mueve o cambia el tamaño de algo.
+            3) En la pestaña Transiciones, elige "Transformación". Listo.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--ai-violet);">Cuándo usarla</h3>
+          <p class="muted" style="font-size:14px;line-height:1.6;">
+            Para hacer "zoom" a un detalle. Para comparar dos imágenes. Para que un número
+            pequeño crezca y se vuelva enorme. Cualquier momento donde quieras un cambio suave.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 — TRANSICIONES -->
+  <section class="slide" data-slide="5">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Pestaña Transiciones</span>
+        <h2 class="title-slide">Cuáles <em>sí</em> usar y cuáles <em>no</em></h2>
+        <p class="lead">
+          PowerPoint tiene como 48 transiciones, pero solo unas pocas se ven bien.
+          Aquí tienes una lista clara de las que sí puedes usar y las que es mejor
+          evitar porque se ven anticuadas.
+        </p>
+      </div>
+
+      <div class="trans-table">
+        <div class="trans-row">
+          <span class="trans-name">Transformación</span>
+          <span class="trans-desc">La mejor. Movimiento suave entre diapositivas. Úsala siempre que puedas.</span>
+          <span class="trans-verdict pro">✓ SÍ</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Desvanecer</span>
+          <span class="trans-desc">Una diapositiva se difumina y aparece la otra. Muy elegante y discreta.</span>
+          <span class="trans-verdict pro">✓ SÍ</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Empujar</span>
+          <span class="trans-desc">Una diapositiva empuja a la otra hacia afuera. Sirve para mostrar secuencia.</span>
+          <span class="trans-verdict pro">✓ SÍ</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Ninguna (cortar)</span>
+          <span class="trans-desc">Sin transición, cambio directo. Está bien si quieres ir rápido y sencillo.</span>
+          <span class="trans-verdict pro">✓ SÍ</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Barrido</span>
+          <span class="trans-desc">Una línea pasa y cambia la diapositiva. Se puede usar si la pones igual en todas.</span>
+          <span class="trans-verdict ok">~ MÁS O MENOS</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Disolver</span>
+          <span class="trans-desc">Aparece píxel por píxel. Se ve viejísima, parece de los años 90.</span>
+          <span class="trans-verdict no">✗ NO</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Cuadros</span>
+          <span class="trans-desc">Como un tablero de ajedrez que cambia. Solo la usan en trabajos del colegio.</span>
+          <span class="trans-verdict no">✗ NO</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Origami / Voltear</span>
+          <span class="trans-desc">Efectos 3D exagerados. Se ven muy infantiles. No para nada profesional.</span>
+          <span class="trans-verdict no">✗ NO</span>
+        </div>
+        <div class="trans-row">
+          <span class="trans-name">Rueda</span>
+          <span class="trans-desc">Da vueltas como un reloj. Marea y se ve antigua. Mejor no.</span>
+          <span class="trans-verdict no">✗ NO</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 — TIMING -->
+  <section class="slide" data-slide="6">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Velocidad correcta</span>
+        <h2 class="title-slide">¿Cuánto debe <em>durar</em>?</h2>
+        <p class="lead">
+          La velocidad importa mucho. Si es muy lenta, aburre. Si es muy rápida,
+          ni se nota. Mueve la barra de abajo y mira en cuánto tiempo se ve mejor.
+        </p>
+      </div>
+
+      <div class="timing-widget" id="timingWidget">
+        <div class="timing-control">
+          <label>Duración <span class="val" id="timingVal">0.5s</span></label>
+          <input type="range" id="timingSlider" min="0.1" max="2.5" step="0.1" value="0.5">
+          <div class="timing-zones">
+            <div class="timing-zone green">0.3 — 0.7s · VELOCIDAD IDEAL</div>
+            <div class="timing-zone yellow">0.7 — 1.5s · UN POCO LENTO</div>
+            <div class="timing-zone red">1.5s o más · DEMASIADO LENTO</div>
+          </div>
+        </div>
+
+        <div style="aspect-ratio:16/7;background:var(--bg-cream);border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;" id="timingDemo">
+          <div style="position:absolute;left:8%;width:80px;height:80px;border-radius:50%;background:var(--gradient-brand);box-shadow:var(--shadow-orange);transition:all 0.5s cubic-bezier(.4,0,.2,1);" id="timingBall"></div>
+        </div>
+
+        <div class="timing-feedback" id="timingFeedback">
+          <h4>🎯 Perfecto</h4>
+          <p>Velocidad ideal. Se ve suave pero no aburre.</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card">
+          <h3 style="font-size:17px;color:var(--ppt-orange);">⚡ Cambio de diapositiva</h3>
+          <p class="muted" style="font-size:14px;">Medio segundo (0.5s) es lo ideal</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:17px;color:var(--ppt-orange);">✨ Animaciones de objetos</h3>
+          <p class="muted" style="font-size:14px;">Más rápido aún: 0.3s aproximado</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:17px;color:var(--ppt-orange);">🎬 Si es algo complejo</h3>
+          <p class="muted" style="font-size:14px;">Puedes dejarlo en 0.8s, no más</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 — FLOWCHART DECISIÓN -->
+  <section class="slide" data-slide="7">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Test rápido</span>
+        <h2 class="title-slide">¿Pongo <em>esta animación</em> o no?</h2>
+        <p class="lead">
+          Antes de poner cualquier animación, hazte estas 4 preguntas. Si la
+          respuesta es "no" en cualquiera, mejor no la pongas. En la duda,
+          siempre es mejor sin animación.
+        </p>
+      </div>
+
+      <div class="flowchart">
+        <div class="flow-node question active" data-node="q1">
+          <strong>Pregunta 1 de 4</strong><br>
+          ¿La animación ayuda a mostrar un cambio o comparar dos cosas?
+          <div class="flow-buttons">
+            <button class="flow-btn yes" onclick="flowAnswer('q1','yes')">SÍ</button>
+            <button class="flow-btn no" onclick="flowAnswer('q1','no')">NO</button>
+          </div>
+        </div>
+        <div class="flow-node question" data-node="q2">
+          <strong>Pregunta 2 de 4</strong><br>
+          ¿Quieres que el público vaya leyendo poco a poco, sin adelantarse?
+          <div class="flow-buttons">
+            <button class="flow-btn yes" onclick="flowAnswer('q2','yes')">SÍ</button>
+            <button class="flow-btn no" onclick="flowAnswer('q2','no')">NO</button>
+          </div>
+        </div>
+        <div class="flow-node question" data-node="q3">
+          <strong>Pregunta 3 de 4</strong><br>
+          ¿Sirve para llamar la atención a algo importante que si no, pasaría desapercibido?
+          <div class="flow-buttons">
+            <button class="flow-btn yes" onclick="flowAnswer('q3','yes')">SÍ</button>
+            <button class="flow-btn no" onclick="flowAnswer('q3','no')">NO</button>
+          </div>
+        </div>
+        <div class="flow-node question" data-node="q4">
+          <strong>Pregunta 4 de 4 · Última</strong><br>
+          ¿De verdad la necesitas, o solo es porque "se vería bonito"?
+          <div class="flow-buttons">
+            <button class="flow-btn yes" onclick="flowAnswer('q4','yes')">SÍ LA NECESITO</button>
+            <button class="flow-btn no" onclick="flowAnswer('q4','no')">Solo se vería bonito</button>
+          </div>
+        </div>
+
+        <div class="flow-node result yes" data-node="resultYes">
+          ✓ ÚSALA<br>
+          <span style="font-family:var(--font-sans);font-size:16px;font-weight:400;margin-top:12px;display:block;color:var(--text-secondary);">
+            ¡Bien! Tiene un propósito claro. Ponla con duración corta (medio segundo) y úsala con moderación.
+          </span>
+        </div>
+        <div class="flow-node result no" data-node="resultNo">
+          ✗ MEJOR NO<br>
+          <span style="font-family:var(--font-sans);font-size:16px;font-weight:400;margin-top:12px;display:block;color:var(--text-secondary);">
+            Si no tiene un motivo claro, distrae más que ayuda. Una diapositiva quieta también queda muy bien.
+          </span>
+        </div>
+
+        <button class="flow-restart" onclick="restartFlow()">↻ Volver a empezar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 — ERRORES COMUNES -->
+  <section class="slide" data-slide="8">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Errores muy comunes</span>
+        <h2 class="title-slide">6 cosas que <em>NO debes hacer</em></h2>
+        <p class="lead">
+          Estos son los errores que casi todos cometemos al principio. Si los evitas,
+          tu presentación se va a ver mucho más profesional de inmediato.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-top:32px;">
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">01 · Que cada cosa entre volando</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Si cada texto entra desde un lado distinto, marea al público. Mejor usa una sola animación discreta para todo, como "Desvanecer".</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">02 · Una transición diferente por diapositiva</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Cambiar de transición en cada diapositiva se ve raro. Elige UNA y úsala en todas las diapositivas.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">03 · Animaciones muy lentas</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Si la animación dura más de 1 segundo, aburre. La gente desconecta. Déjalas siempre cortitas.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">04 · Animar para esconder que no hay contenido</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Poner muchas animaciones porque tu diapositiva tiene poco contenido NO funciona. Mejor mejora el contenido.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">05 · No ensayar antes</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Practica tu presentación en modo completo (F5) antes de mostrarla. Vas a ver errores que no se notan al editar.</p>
+        </div>
+        <div class="card" style="border-left:4px solid var(--error);">
+          <h4 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px;">06 · Ponerle sonido a las transiciones</h4>
+          <p class="muted" style="font-size:14px;line-height:1.6;">Esos sonidos de "whoosh", aplausos o campanas que trae PowerPoint NUNCA los uses. Se ve poco serio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 — EJERCICIO -->
+  <section class="slide" data-slide="9">
+    <div class="slide-inner">
+      <div class="exercise-block">
+        <div class="exercise-badge"><span>🎬</span> EJERCICIO EN CLASE · 35 MIN</div>
+        <h2 class="title-slide" style="margin-bottom:16px;">Practica la <em>transformación</em></h2>
+        <p class="lead" style="max-width:720px;">
+          Vamos a crear 4 diapositivas que se "transformen" entre ellas usando la
+          transición "Transformación". Es más fácil de lo que parece.
+        </p>
+
+        <div class="exercise-steps">
+          <div class="step-card"><div class="step-num">1</div><div class="step-text"><strong>Crea una diapositiva</strong> con un círculo o cuadrado de color en una esquina. Solo eso.</div></div>
+          <div class="step-card"><div class="step-num">2</div><div class="step-text"><strong>Haz clic derecho en esa diapositiva</strong> en el panel de la izquierda → "Duplicar diapositiva". Ahora tienes dos iguales.</div></div>
+          <div class="step-card"><div class="step-num">3</div><div class="step-text"><strong>En la diapositiva 2</strong>, mueve el círculo a otra esquina o hazlo más grande. Eso es todo.</div></div>
+          <div class="step-card"><div class="step-num">4</div><div class="step-text"><strong>Repite</strong> para crear las diapositivas 3 y 4 (duplicar y cambiar la posición o tamaño del círculo).</div></div>
+          <div class="step-card"><div class="step-num">5</div><div class="step-text"><strong>Pestaña Transiciones → Transformación</strong>. Aplícala a todas las diapositivas. Duración: 0.5 segundos.</div></div>
+          <div class="step-card"><div class="step-num">6</div><div class="step-text"><strong>Presiona F5</strong> para ver la presentación. Verás cómo el círculo se mueve solo de un lado a otro. ¡Mágico!</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 — TAREA -->
+  <section class="slide" data-slide="10">
+    <div class="slide-inner">
+      <div class="homework-card">
+        <div class="homework-content">
+          <span class="kicker">Tarea para Clase 4</span>
+          <h2 class="title-slide" style="color:white;margin-bottom:16px;">Dale <em>movimiento</em> a tu presentación</h2>
+          <p class="lead" style="color:rgba(245,241,234,0.85);max-width:720px;">
+            Toma tu presentación de 6 diapositivas de la Clase 2 y agrégale
+            transiciones y unas pocas animaciones siguiendo las reglas que viste hoy.
+          </p>
+
+          <div class="homework-tasks">
+            <div class="homework-task"><div class="homework-task-icon">✓</div><div class="homework-task-content"><strong>Una sola transición en todas</strong><span>Aplica "Transformación" o "Desvanecer" en TODAS las diapositivas. Duración 0.5 segundos.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">✓</div><div class="homework-task-content"><strong>Máximo 3 animaciones en toda la presentación</strong><span>Una por diapositiva máximo. Solo para destacar lo más importante. Tipo "Desvanecer".</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">✓</div><div class="homework-task-content"><strong>Una diapositiva con texto que aparece por partes</strong><span>Que tu lista de 3 puntos aparezca uno por uno con cada clic, no todos a la vez.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">✓</div><div class="homework-task-content"><strong>Sin sonidos ni efectos raros</strong><span>Nada de "whoosh", origami, cuadros ni rueda. Solo lo simple y elegante.</span></div></div>
+          </div>
+
+          <div class="homework-constraint">
+            <strong>REGLA DE ORO:</strong>
+            Si tienes más de 6 animaciones en toda la presentación, son demasiadas. Quita la mitad.
+            Lo simple casi siempre se ve mejor.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 — CIERRE -->
+  <section class="slide" data-slide="11">
+    <div class="slide-inner">
+      <div class="closing">
+        <span class="kicker">Fin de la Clase 3 de 5</span>
+        <h2 class="title-slide">La mejor animación<br>es la que <em>casi no se nota</em></h2>
+        <p class="closing-quote">
+          "Una buena animación ayuda a entender. Una mala animación distrae.
+          Cuando dudes, mejor no la pongas."
+        </p>
+        <p class="closing-author">— Para recordar siempre</p>
+
+        <a href="../clase4/clase4_powerpoint.html" class="next-class">
+          <span>Siguiente: Cómo presentar bien</span>
+          <span>→</span>
+        </a>
+
+        <div style="margin-top:64px;display:flex;gap:32px;flex-wrap:wrap;justify-content:center;max-width:880px;">
+          <div style="text-align:left;">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Próxima clase</div>
+            <h4 style="font-family:var(--font-display);font-size:22px;font-weight:700;">Cómo exponer y contar historias</h4>
+            <p style="font-size:14px;color:var(--text-secondary);max-width:320px;margin-top:4px;">Cómo ordenar tu presentación para que enganche y trucos para no ponerte nervioso.</p>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Trae para la próxima</div>
+            <h4 style="font-family:var(--font-display);font-size:22px;font-weight:700;">Tu presentación con animaciones</h4>
+            <p style="font-size:14px;color:var(--text-secondary);max-width:320px;margin-top:4px;">La que hiciste de tarea. La vamos a usar para practicar exponer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav-bar">
+  <div class="nav-info">
+    <span class="nav-badge">Módulo 5</span>
+    <span class="nav-title">Clase 3 — Motion Design: Transiciones y Animaciones</span>
+  </div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()"><span>←</span> Anterior</button>
+    <span class="nav-counter" id="counter">1 / 11</span>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Siguiente <span>→</span></button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+const TOTAL = 11;
+let cur = 1;
+const $bar = document.querySelector('.barra-fill');
+const $count = document.getElementById('counter');
+const $prev = document.getElementById('prevBtn');
+const $next = document.getElementById('nextBtn');
+
+function show(n){
+  const c = document.querySelector('.slide.active');
+  const t = document.querySelector(`.slide[data-slide="${n}"]`);
+  if(!t) return;
+  if(c){ c.classList.add('exit'); setTimeout(()=>c.classList.remove('active','exit'),320); }
+  setTimeout(()=>t.classList.add('active'),50);
+  cur = n;
+  $bar.style.width = (n/TOTAL*100)+'%';
+  $count.textContent = `${n} / ${TOTAL}`;
+  $prev.disabled = (n===1);
+  $next.disabled = (n===TOTAL);
+}
+function nextSlide(){ if(cur<TOTAL) show(cur+1); }
+function prevSlide(){ if(cur>1) show(cur-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}
+  if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}
+  if(e.key==='Home') show(1);
+  if(e.key==='End') show(TOTAL);
+});
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const icon = document.getElementById('themeIcon');
+  if(document.body.classList.contains('dark')){
+    icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  } else {
+    icon.innerHTML='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  }
+}
+
+/* MORPH */
+function setMorph(n){
+  document.getElementById('morphStage').dataset.state = n;
+  document.querySelectorAll('.morph-dot').forEach(d=>d.classList.toggle('active',+d.dataset.s===n));
+}
+function autoMorph(){
+  let n = 1;
+  setMorph(1);
+  const iv = setInterval(()=>{
+    n++;
+    if(n>3){clearInterval(iv);return;}
+    setMorph(n);
+  },1300);
+}
+
+/* TIMING */
+const $slider = document.getElementById('timingSlider');
+const $tball = document.getElementById('timingBall');
+const $tval = document.getElementById('timingVal');
+const $tfb = document.getElementById('timingFeedback');
+
+function animateTiming(dur){
+  $tball.style.transition = `all ${dur}s cubic-bezier(.4,0,.2,1)`;
+  $tball.style.left = '8%';
+  setTimeout(()=>{ $tball.style.left = '78%'; },100);
+}
+function updateTiming(){
+  const v = parseFloat($slider.value);
+  $tval.textContent = v.toFixed(1)+'s';
+  animateTiming(v);
+  let h, p, cls;
+  if(v<=0.7){
+    h='🎯 Profesional'; p='Velocidad equilibrada. La audiencia procesa el cambio sin notar la animación.'; cls='var(--success)';
+  } else if(v<=1.5){
+    h='⚠ Limítrofe'; p='Demasiado lento para audiencia de negocios. Aceptable solo en presentaciones contemplativas.'; cls='var(--warning)';
+  } else {
+    h='✗ Demasiado lento'; p='Tiempo muerto. La audiencia desconecta y pierde el hilo narrativo. Reduce a 0.5s.'; cls='var(--error)';
+  }
+  $tfb.querySelector('h4').textContent = h;
+  $tfb.querySelector('h4').style.color = cls;
+  $tfb.querySelector('p').textContent = p;
+}
+$slider.addEventListener('input', updateTiming);
+setInterval(()=>animateTiming(parseFloat($slider.value)), 2500);
+
+/* FLOWCHART */
+function flowAnswer(node, ans){
+  document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('active'));
+  const map = {
+    q1: { yes:'q2', no:'resultNo' },
+    q2: { yes:'q3', no:'q3' },
+    q3: { yes:'q4', no:'q4' },
+    q4: { yes:'resultYes', no:'resultNo' }
+  };
+  const next = map[node][ans];
+  document.querySelector(`.flow-node[data-node="${next}"]`).classList.add('active');
+}
+function restartFlow(){
+  document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.flow-node[data-node="q1"]').classList.add('active');
+}
+</script>
+</body>
+</html>

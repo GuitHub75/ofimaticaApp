@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Introducción a Microsoft Word</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e2d45;
+  --word-blue: #2b7cd3;
+  --word-dark: #1e5fa8;
+  --yellow: #f5c518;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --muted: #7a8ba0;
+  --border: rgba(43,124,211,0.25);
+  --card: rgba(30,45,69,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--word-blue);border-radius:3px}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--word-blue),var(--yellow));width:0%;z-index:200;transition:width .1s}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(11,17,32,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.logo-header{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem;color:var(--word-blue)}
+.logo-header svg{width:28px;height:28px}
+nav{display:flex;gap:.25rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:600;padding:.35rem .7rem;border-radius:6px;transition:.2s;text-transform:uppercase;letter-spacing:.5px}
+nav a:hover{color:var(--text);background:var(--surface2)}
+
+/* ── SECTIONS ── */
+section{min-height:100vh;padding:100px 2rem 60px;display:flex;align-items:center;justify-content:center}
+.container{max-width:1100px;width:100%;margin:0 auto}
+
+/* ── HERO ── */
+#hero{background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(43,124,211,.18) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:2rem}
+.avanza-logo{margin:0 auto 1rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.4);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;font-weight:600;color:var(--word-blue);margin-bottom:1rem}
+.hero-title{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.hero-title span{color:var(--word-blue)}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:520px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--word-blue);color:#fff;padding:.75rem 1.8rem;border-radius:8px;font-weight:700;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--word-dark);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--word-blue);color:var(--word-blue)}
+.btn-outline:hover{background:var(--word-blue);color:#fff}
+
+/* ── SECTION HEADER ── */
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--word-blue);margin-bottom:.75rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--word-blue)}
+h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:.5rem}
+h2 span{color:var(--word-blue)}
+.lead{font-size:1.05rem;color:var(--muted);max-width:680px;margin-bottom:2rem}
+
+/* ── AGENDA ── */
+#agenda{background:linear-gradient(160deg,rgba(43,124,211,.08) 0%,transparent 60%)}
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.agenda-item{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;transition:.2s}
+.agenda-item:hover{border-color:var(--word-blue);transform:translateX(4px)}
+.agenda-num{width:36px;height:36px;background:var(--word-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:.2s}
+.card:hover{border-color:rgba(43,124,211,.5);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:10px;background:rgba(43,124,211,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.card p{font-size:.9rem;color:var(--muted);line-height:1.6}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.5rem}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.two-col.reverse{direction:rtl}.two-col.reverse>*{direction:ltr}
+
+/* ── WORD INTERFACE MOCKUP ── */
+.word-mockup{background:#f3f3f3;border-radius:10px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mockup-titlebar{background:#2e74b5;padding:.45rem .8rem;display:flex;align-items:center;justify-content:space-between}
+.mockup-titlebar span{color:#fff;font-size:.75rem;font-weight:600}
+.mockup-controls{display:flex;gap:.4rem}
+.mockup-controls i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.c-min{background:#ffd600}.c-max{background:#00c851}.c-cls{background:#ff4444}
+.mockup-menu{background:#2e74b5;display:flex;gap:0}
+.mockup-menu-item{padding:.3rem .7rem;font-size:.65rem;color:rgba(255,255,255,.85);cursor:pointer;font-weight:500}
+.mockup-menu-item.active,.mockup-menu-item:hover{background:#1e5fa8;color:#fff}
+.mockup-ribbon{background:#ddeeff;border-bottom:1px solid #b8d4f0;padding:.5rem .8rem;display:flex;gap:1.5rem;align-items:flex-start}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-right:1px solid #c0d4e8;padding-right:1.2rem}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group-name{font-size:.55rem;color:#2e74b5;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ribbon-btns{display:flex;gap:.25rem}
+.rbtn{background:rgba(43,100,180,.08);border:1px solid rgba(43,100,180,.2);border-radius:4px;padding:.25rem .4rem;font-size:.6rem;color:#1e3a5f;font-weight:600;white-space:nowrap}
+.mockup-doc{background:#fff;padding:1.2rem 2rem;min-height:110px}
+.mockup-doc p{font-size:.65rem;color:#333;margin-bottom:.3rem;line-height:1.5}
+.mockup-statusbar{background:#2e74b5;padding:.2rem .8rem;display:flex;gap:1rem}
+.mockup-statusbar span{font-size:.6rem;color:rgba(255,255,255,.8)}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight{background:rgba(43,124,211,.1);border-left:4px solid var(--word-blue);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1rem 0}
+.highlight p{color:var(--text);font-size:.95rem}
+.highlight strong{color:var(--word-blue)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.step{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+.step-num{width:32px;height:32px;background:var(--word-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.step-content h4{font-size:.95rem;font-weight:700;margin-bottom:.2rem}
+.step-content p{font-size:.85rem;color:var(--muted)}
+.code-pill{display:inline-block;background:#0d1117;border:1px solid #30363d;border-radius:5px;padding:.15rem .5rem;font-family:monospace;font-size:.85rem;color:#7ee787}
+
+/* ── KEYBOARD SHORTCUTS ── */
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:1.5rem}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.shortcut-row:hover{border-color:var(--word-blue)}
+.shortcut-desc{font-size:.88rem;color:var(--text)}
+.keys{display:flex;align-items:center;gap:.2rem}
+.key{background:#1e2d45;border:1px solid #3a4d65;border-bottom:3px solid #3a4d65;border-radius:5px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:var(--yellow);font-family:monospace;white-space:nowrap}
+
+/* ── CLIPBOARD DIAGRAM ── */
+.clipboard-compare{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem}
+.clip-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem;text-align:center}
+.clip-card h3{font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--word-blue)}
+.clip-card.windows h3{color:var(--yellow)}
+.clip-card p{font-size:.85rem;color:var(--muted);line-height:1.6}
+.clip-icon{font-size:2.5rem;margin-bottom:.75rem}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-top:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{background:var(--word-blue);color:#fff;padding:.8rem 1rem;text-align:left;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(43,124,211,.07)}
+tbody td{padding:.85rem 1rem;color:var(--text);line-height:1.5}
+tbody td:first-child{font-weight:600;color:var(--word-blue);width:40%}
+
+/* ── DATA TYPES ── */
+.data-types{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
+.dtype{display:flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-size:.88rem}
+.dtype-icon{font-size:1.2rem}
+
+/* ── EXERCISE SECTION ── */
+#ejercicio{background:linear-gradient(160deg,rgba(16,185,129,.06) 0%,transparent 60%)}
+.exercise-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.exercise-title{font-size:1.2rem;font-weight:700;margin-bottom.5rem;display:flex;align-items:center;gap:.6rem}
+.exercise-intro{font-size:.9rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* Matching game */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1rem}
+.match-col h4{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom.75rem;margin-bottom:.75rem}
+.match-item{background:var(--surface2);border:2px solid var(--border);border-radius:8px;padding:.65rem 1rem;margin-bottom:.5rem;cursor:pointer;transition:.2s;font-size:.88rem;user-select:none}
+.match-item:hover{border-color:var(--word-blue)}
+.match-item.selected{border-color:var(--yellow);background:rgba(245,197,24,.1)}
+.match-item.correct{border-color:var(--green);background:rgba(16,185,129,.1);cursor:default}
+.match-item.wrong{border-color:var(--red);background:rgba(239,68,68,.1)}
+.match-item .key-badge{display:inline-flex;gap:.2rem;margin-right:.4rem}
+#match-feedback{margin-top:1rem;padding:.75rem 1rem;border-radius:8px;font-weight:600;font-size:.9rem;display:none}
+#match-feedback.ok{background:rgba(16,185,129,.15);color:var(--green);border:1px solid var(--green);display:block}
+#match-feedback.fail{background:rgba(239,68,68,.15);color:var(--red);border:1px solid var(--red);display:block}
+#match-score{margin-top:1rem;font-size:1rem;font-weight:700;color:var(--yellow)}
+
+/* ── QUIZ ── */
+#quiz-section{background:linear-gradient(160deg,rgba(245,197,24,.05) 0%,transparent 60%)}
+.quiz-container{margin-top:2rem}
+.quiz-progress-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--word-blue),var(--yellow));border-radius:3px;transition:.3s}
+.quiz-counter{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quiz-question{font-size:1.15rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem}
+.quiz-option{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:.2s;font-size:.92rem}
+.quiz-option:hover:not(.disabled){border-color:var(--word-blue);background:rgba(43,124,211,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.12)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-option.disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:6px;background:rgba(43,124,211,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;color:var(--word-blue)}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{margin-top:1rem;padding:.85rem 1rem;background:rgba(43,124,211,.1);border-left:3px solid var(--word-blue);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text);display:none}
+.quiz-explain.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+#quiz-result{text-align:center;padding:2.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;display:none}
+.result-emoji{font-size:4rem;margin-bottom:1rem}
+.result-score{font-size:3rem;font-weight:800;color:var(--word-blue);margin:.5rem 0}
+.result-msg{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* ── CLOSING ── */
+#cierre{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(43,124,211,.2) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:1rem}
+.quote{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:800;letter-spacing:-0.5px;line-height:1.2}
+.quote em{color:var(--yellow);font-style:normal}
+
+/* ── RIBBON DIAGRAM LABELS ── */
+.ribbon-diagram{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:1.5rem}
+.rd-tabs{display:flex;background:#2e74b5}
+.rd-tab{padding:.35rem .8rem;font-size:.7rem;color:rgba(255,255,255,.7);cursor:pointer;font-weight:500}
+.rd-tab.active{background:#fff;color:#2e74b5;font-weight:700}
+.rd-ribbon{background:#ddeeff;padding:.6rem .8rem;display:flex;gap:1rem;border-bottom:1px solid #b8d4f0;position:relative}
+.rd-group{border-right:1px solid #b8d4f0;padding-right:1rem;display:flex;flex-direction:column;gap:.35rem}
+.rd-group:last-child{border-right:none}
+.rd-group-label{font-size:.55rem;text-align:center;color:#2e74b5;font-weight:700;text-transform:uppercase}
+.rd-btns-row{display:flex;gap:.2rem}
+.rd-btn{background:rgba(46,116,181,.1);border:1px solid rgba(46,116,181,.25);border-radius:3px;padding:.2rem .35rem;font-size:.58rem;color:#1a3a5c;font-weight:600}
+.label-arrow{position:absolute;background:var(--yellow);color:#000;font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:4px;white-space:nowrap}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .two-col,.agenda-grid,.cards-grid,.match-grid,.clipboard-compare{grid-template-columns:1fr}
+  nav{display:none}
+  h2{font-size:1.8rem}
+  .shortcuts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-header">
+    <!-- Avanza SVG logo -->
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5"/>
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5" stroke-dasharray="70 43" stroke-dashoffset="0"/>
+      <path d="M14 20 L20 13 L26 20" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 25 L20 18 L26 25" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+    </svg>
+    AVANZA · Módulo 2
+  </div>
+  <nav>
+    <a href="#hero">Inicio</a>
+    <a href="#que-es">¿Qué es?</a>
+    <a href="#ventajas">Ventajas</a>
+    <a href="#interfaz">Interfaz</a>
+    <a href="#atajos">Atajos</a>
+    <a href="#portapapeles">Portapapeles</a>
+    <a href="#ejercicio">Ejercicio</a>
+    <a href="#quiz-section">Quiz</a>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section id="hero">
+  <div class="container" style="text-align:center">
+    <!-- Avanza logo grande -->
+    <div class="avanza-logo">
+      <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" opacity=".3"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105" stroke-dashoffset="0"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+    </div>
+    <div class="hero-badge">
+      <span>📘</span> Formación Continua · Módulo 2
+    </div>
+    <h1 class="hero-title">Introducción a<br><span>Microsoft Word</span></h1>
+    <p class="hero-sub" style="margin:1rem auto 2rem">Aprende a dominar el procesador de texto más utilizado en el mundo profesional.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#agenda" class="btn">Ver agenda →</a>
+      <a href="#quiz-section" class="btn btn-outline">Ir al quiz</a>
+    </div>
+    <!-- Word icon SVG -->
+    <div style="margin-top:3rem">
+      <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="14" fill="#2b7cd3"/>
+        <path d="M8 12 L44 6 L44 74 L8 68 Z" fill="#1e5fa8"/>
+        <path d="M44 6 L72 12 L72 68 L44 74 Z" fill="#3a8ee6"/>
+        <rect x="46" y="22" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="30" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="38" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="46" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="54" width="14" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <text x="11" y="56" font-family="Arial" font-weight="900" font-size="38" fill="white">W</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     AGENDA
+═══════════════════════════════════════════ -->
+<section id="agenda">
+  <div class="container">
+    <div class="section-tag">Clase 5</div>
+    <h2>Agenda del <span>día</span></h2>
+    <p class="lead">Temas que cubriremos en esta sesión de introducción a Word.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item"><div class="agenda-num">1</div><span>¿Qué es Microsoft Word y para qué sirve?</span></div>
+      <div class="agenda-item"><div class="agenda-num">2</div><span>Ventajas de Microsoft Word</span></div>
+      <div class="agenda-item"><div class="agenda-num">3</div><span>¿Cómo ejecutar / abrir Word?</span></div>
+      <div class="agenda-item"><div class="agenda-num">4</div><span>Primeros pasos: interfaz de Word</span></div>
+      <div class="agenda-item"><div class="agenda-num">5</div><span>Cinta de opciones y grupos de comandos</span></div>
+      <div class="agenda-item"><div class="agenda-num">6</div><span>Combinaciones de teclas esenciales</span></div>
+      <div class="agenda-item"><div class="agenda-num">7</div><span>¿Qué es el portapapeles?</span></div>
+      <div class="agenda-item"><div class="agenda-num">8</div><span>Ejercicio práctico + Cuestionario final</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     QUÉ ES WORD
+═══════════════════════════════════════════ -->
+<section id="que-es">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="section-tag">Módulo 2</div>
+        <h2>¿Qué es <span>Word</span> y para qué sirve?</h2>
+        <div class="highlight">
+          <p><strong>Microsoft Word</strong> es un programa informático que viene integrado de manera predeterminada en el paquete ofimático <strong>Microsoft Office</strong>, aunque también puede adquirirse de forma individual.</p>
+        </div>
+        <p style="margin:.75rem 0;color:var(--muted);font-size:.95rem">Está destinado al <strong style="color:var(--text)">procesamiento de texto</strong> y es uno de los más utilizados en la actualidad para trabajar con documentos digitales.</p>
+        <p style="margin:.75rem 0;color:var(--muted);font-size:.95rem">Nos permite <strong style="color:var(--text)">producir, procesar, editar, guardar, compartir e imprimir</strong> documentos, sencillos o profesionales.</p>
+        <p style="margin:.75rem 0;color:var(--muted);font-size:.95rem">Es sencillo e intuitivo, compatible con múltiples plataformas, y permite agregar texto, imágenes, gráficas y otros elementos.</p>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem">
+          <span style="background:rgba(43,124,211,.15);border:1px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-weight:600">📄 Procesar texto</span>
+          <span style="background:rgba(43,124,211,.15);border:1px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-weight:600">🖼️ Imágenes y gráficos</span>
+          <span style="background:rgba(43,124,211,.15);border:1px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-weight:600">☁️ Compartir</span>
+          <span style="background:rgba(43,124,211,.15);border:1px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-weight:600">🖨️ Imprimir</span>
+        </div>
+      </div>
+      <!-- Word interface mini mockup -->
+      <div>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Documento1 - Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item">Archivo</div>
+            <div class="mockup-menu-item active">Inicio</div>
+            <div class="mockup-menu-item">Insertar</div>
+            <div class="mockup-menu-item">Diseño</div>
+            <div class="mockup-menu-item">Disposición</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns">
+                <div class="rbtn">Pegar</div>
+                <div style="display:flex;flex-direction:column;gap:.15rem">
+                  <div class="rbtn">Cortar</div>
+                  <div class="rbtn">Copiar</div>
+                  <div class="rbtn">Copiar formato</div>
+                </div>
+              </div>
+              <div class="ribbon-group-name">Portapapeles</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns">
+                <div class="rbtn">Calibri 11 ▾</div>
+                <div class="rbtn"><strong>N</strong></div>
+                <div class="rbtn"><em>K</em></div>
+                <div class="rbtn"><u>S</u></div>
+              </div>
+              <div class="ribbon-group-name">Fuente</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns">
+                <div class="rbtn">≡</div>
+                <div class="rbtn">≡</div>
+                <div class="rbtn">≡</div>
+              </div>
+              <div class="ribbon-group-name">Párrafo</div>
+            </div>
+          </div>
+          <div class="mockup-doc">
+            <p style="font-size:.75rem;color:#555;margin-bottom:.6rem">Hola, bienvenido a <strong>Microsoft Word</strong></p>
+            <p>Con este programa puedes crear documentos profesionales con facilidad.</p>
+            <p style="margin-top:.4rem;color:#aaa">|</p>
+          </div>
+          <div class="mockup-statusbar">
+            <span>Página 1 de 1</span><span>12 palabras</span><span>Español (México)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     VENTAJAS
+═══════════════════════════════════════════ -->
+<section id="ventajas" style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Beneficios</div>
+    <h2>Ventajas de <span>Microsoft Word</span></h2>
+    <p class="lead">Con una amplia gama de características, Word se convierte en el procesador de texto preferido de millones de usuarios.</p>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <h3>Interfaz intuitiva</h3>
+        <p>Fácil de usar desde el primer momento, incluso sin experiencia previa en el programa.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>Amplia variedad de plantillas</h3>
+        <p>Cartas, currículums, informes, folletos... plantillas predefinidas listas para usar.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">✏️</div>
+        <h3>Formato avanzado</h3>
+        <p>Cambia tipo de letra, tamaño, color, estilo, alineación y aplica estilos personalizados.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h3>Revisión y corrección</h3>
+        <p>Herramientas integradas de ortografía, gramática, comentarios y seguimiento de cambios.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔗</div>
+        <h3>Compatibilidad con Office</h3>
+        <p>Se integra perfectamente con Excel, PowerPoint y Outlook para importar/exportar datos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CÓMO ABRIR WORD
+═══════════════════════════════════════════ -->
+<section id="abrir">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="section-tag">Primeros pasos</div>
+        <h2>¿Cómo abrir <span>Microsoft Word</span>?</h2>
+        <p class="lead">Existen varias formas de iniciar Word en Windows.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Menú Inicio de Windows</h4>
+              <p>Haz clic en el botón Inicio <strong>⊞</strong> o presiona la tecla <span class="key">Win</span> en el teclado, busca <em>Microsoft Word</em> en la lista de aplicaciones y haz clic.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Acceso directo en el escritorio</h4>
+              <p>Si tienes el ícono de Word en el escritorio, haz doble clic sobre él para abrirlo directamente.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Desde el Símbolo del sistema (CMD)</h4>
+              <p>Abre CMD y escribe el comando:</p>
+              <div style="margin-top:.5rem">
+                <span class="code-pill">start winword</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="highlight" style="margin-top:1.5rem">
+          <p><strong>Consejo:</strong> También puedes buscar <em>"Word"</em> en la barra de búsqueda de Windows (junto al botón Inicio).</p>
+        </div>
+      </div>
+      <!-- CMD mockup -->
+      <div>
+        <div style="background:#0d1117;border-radius:10px;overflow:hidden;border:1px solid #30363d;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+          <div style="background:#21262d;padding:.5rem .8rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid #30363d">
+            <span style="width:12px;height:12px;border-radius:50%;background:#ff5f57;display:inline-block"></span>
+            <span style="width:12px;height:12px;border-radius:50%;background:#ffbd2e;display:inline-block"></span>
+            <span style="width:12px;height:12px;border-radius:50%;background:#28c840;display:inline-block"></span>
+            <span style="font-size:.7rem;color:#8b949e;margin-left:.5rem">Símbolo del sistema</span>
+          </div>
+          <div style="padding:1.2rem 1.5rem;font-family:monospace;font-size:.82rem;line-height:1.9">
+            <p style="color:#8b949e">Microsoft Windows [Versión 10.0.19041.1415]</p>
+            <p style="color:#8b949e">(c) Microsoft Corporation. Todos los derechos reservados.</p>
+            <p style="margin-top:.5rem"><span style="color:#58a6ff">C:\Users\Alumno&gt;</span> <span style="color:#7ee787">start winword</span></p>
+            <p style="color:#e3b341;margin-top:.3rem">▶ Iniciando Microsoft Word...</p>
+            <p style="margin-top:.5rem"><span style="color:#58a6ff">C:\Users\Alumno&gt;</span> <span style="animation:cursor-blink 1s infinite step-end">█</span></p>
+          </div>
+        </div>
+        <style>@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     INTERFAZ / PRIMEROS PASOS
+═══════════════════════════════════════════ -->
+<section id="interfaz" style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Interfaz</div>
+    <h2>Primeros pasos <span>en Word</span></h2>
+    <p class="lead">Al ejecutar Word verás una ventana dividida en dos secciones: menú vertical izquierdo y contenido del menú seleccionado.</p>
+
+    <!-- Word startup mockup -->
+    <div style="background:#f0f0f0;border-radius:12px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.4);margin-bottom:2.5rem">
+      <div style="background:#2e74b5;padding:.4rem .8rem;display:flex;align-items:center;justify-content:space-between">
+        <span style="color:#fff;font-size:.75rem;font-weight:600">Word</span>
+        <div style="display:flex;gap:.4rem"><span style="width:12px;height:12px;border-radius:50%;background:#ffd600;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#ff4444;display:inline-block"></span></div>
+      </div>
+      <div style="display:flex;min-height:180px">
+        <!-- sidebar -->
+        <div style="width:60px;background:#243447;display:flex;flex-direction:column;align-items:center;padding:.5rem 0;gap:.4rem">
+          <div style="background:#2b7cd3;border-radius:4px;width:40px;height:36px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-weight:700">Inicio</div>
+          <div style="background:transparent;border-radius:4px;width:40px;height:36px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#aaa">Nuevo</div>
+          <div style="background:transparent;border-radius:4px;width:40px;height:36px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#aaa">Abrir</div>
+          <div style="margin-top:auto;background:transparent;border-radius:4px;width:40px;height:36px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#aaa">Opc.</div>
+        </div>
+        <!-- content -->
+        <div style="flex:1;background:#f5f5f5;padding:.8rem 1rem">
+          <p style="font-size:.75rem;color:#2e74b5;font-weight:700;margin-bottom:.6rem">Buenas tardes ☀️</p>
+          <p style="font-size:.65rem;color:#555;margin-bottom:.5rem;font-weight:600">Nuevo</p>
+          <div style="display:flex;gap:.5rem;margin-bottom:.7rem">
+            <div style="width:55px;height:65px;background:#fff;border:1px solid #ddd;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#999;flex-direction:column;gap:.2rem"><span style="font-size:.85rem">📄</span>Blanco</div>
+            <div style="width:55px;height:65px;background:#fff;border:1px solid #ddd;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#999;flex-direction:column;gap:.2rem"><span style="font-size:.85rem">📝</span>Currículum</div>
+            <div style="width:55px;height:65px;background:#fff;border:1px solid #ddd;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#999;flex-direction:column;gap:.2rem"><span style="font-size:.85rem">📊</span>Informe</div>
+            <div style="width:55px;height:65px;background:#fff;border:1px solid #ddd;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#999;flex-direction:column;gap:.2rem"><span style="font-size:.85rem">📅</span>Calendario</div>
+          </div>
+          <p style="font-size:.65rem;color:#555;font-weight:600;margin-bottom:.4rem">Recientes</p>
+          <div style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:.3rem .5rem;font-size:.6rem;color:#333;margin-bottom:.2rem">📄 Wordindex3 — Escritorio</div>
+          <div style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:.3rem .5rem;font-size:.6rem;color:#333">📄 Wordindex2 — Escritorio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestaña Inicio de Word + Cinta de opciones + Grupos -->
+    <h3 style="font-size:1.4rem;font-weight:700;margin-bottom:.5rem">Pestaña <span style="color:var(--word-blue)">Inicio</span> de Word</h3>
+    <p style="color:var(--muted);font-size:.92rem;margin-bottom:1.5rem">Las pestañas agrupan herramientas y funciones relacionadas. La pestaña <strong style="color:var(--text)">Inicio</strong> contiene las herramientas de formato más comunes.</p>
+
+    <div class="ribbon-diagram">
+      <!-- tabs -->
+      <div class="rd-tabs">
+        <div class="rd-tab">Archivo</div>
+        <div class="rd-tab active">Inicio</div>
+        <div class="rd-tab">Insertar</div>
+        <div class="rd-tab">Diseño</div>
+        <div class="rd-tab">Disposición</div>
+        <div class="rd-tab">Referencias</div>
+        <div class="rd-tab">Correspondencia</div>
+        <div class="rd-tab">Revisar</div>
+        <div class="rd-tab">Vista</div>
+      </div>
+      <!-- ribbon -->
+      <div class="rd-ribbon">
+        <div class="rd-group">
+          <div class="rd-btns-row">
+            <div class="rd-btn" style="padding:.3rem .5rem;font-size:.7rem">Pegar ▾</div>
+            <div style="display:flex;flex-direction:column;gap:.15rem">
+              <div class="rd-btn">✂ Cortar</div>
+              <div class="rd-btn">📋 Copiar</div>
+              <div class="rd-btn">🖌 Copiar formato</div>
+            </div>
+          </div>
+          <div class="rd-group-label" style="margin-top:.25rem">Portapapeles ↗</div>
+        </div>
+        <div class="rd-group">
+          <div class="rd-btns-row" style="flex-wrap:wrap;gap:.2rem">
+            <div class="rd-btn">Calibri (Cuerpo) ▾</div>
+            <div class="rd-btn">11 ▾</div>
+            <div class="rd-btn"><strong>A↑</strong></div>
+            <div class="rd-btn">A↓</div>
+          </div>
+          <div class="rd-btns-row" style="flex-wrap:wrap;gap:.2rem;margin-top:.2rem">
+            <div class="rd-btn"><strong>N</strong></div>
+            <div class="rd-btn"><em>K</em></div>
+            <div class="rd-btn"><u>S</u></div>
+            <div class="rd-btn">abc</div>
+            <div class="rd-btn">A·</div>
+            <div class="rd-btn">A▾</div>
+          </div>
+          <div class="rd-group-label">Fuente ↗</div>
+        </div>
+        <div class="rd-group">
+          <div class="rd-btns-row" style="flex-wrap:wrap;gap:.2rem">
+            <div class="rd-btn">≡·</div><div class="rd-btn">≡·</div><div class="rd-btn">≡·</div><div class="rd-btn">↕</div>
+          </div>
+          <div class="rd-btns-row" style="flex-wrap:wrap;gap:.2rem;margin-top:.2rem">
+            <div class="rd-btn">⇤</div><div class="rd-btn">≡</div><div class="rd-btn">≡</div><div class="rd-btn">⇥</div>
+          </div>
+          <div class="rd-group-label">Párrafo ↗</div>
+        </div>
+        <div class="rd-group">
+          <div class="rd-btns-row" style="gap:.2rem">
+            <div class="rd-btn">Normal</div>
+            <div class="rd-btn">Sin esp.</div>
+            <div class="rd-btn">Título 1</div>
+            <div class="rd-btn">Título 2</div>
+          </div>
+          <div class="rd-group-label">Estilos ↗</div>
+        </div>
+        <div class="rd-group">
+          <div class="rd-btns-row" style="gap:.2rem;flex-direction:column">
+            <div class="rd-btn">🔍 Buscar ▾</div>
+            <div class="rd-btn">↔ Reemplazar</div>
+            <div class="rd-btn">↗ Seleccionar ▾</div>
+          </div>
+          <div class="rd-group-label">Edición</div>
+        </div>
+      </div>
+      <!-- labels annotation -->
+      <div style="background:var(--bg);padding:1rem 1.2rem;display:flex;gap:2rem;flex-wrap:wrap;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:.5rem"><span style="width:14px;height:14px;background:var(--yellow);border-radius:3px;display:inline-block"></span><span style="font-size:.8rem"><strong style="color:var(--yellow)">Pestañas</strong> → Archivo, Inicio, Insertar...</span></div>
+        <div style="display:flex;align-items:center;gap:.5rem"><span style="width:14px;height:14px;background:var(--word-blue);border-radius:3px;display:inline-block"></span><span style="font-size:.8rem"><strong style="color:var(--word-blue)">Cinta de opciones</strong> → barra horizontal con herramientas</span></div>
+        <div style="display:flex;align-items:center;gap:.5rem"><span style="width:14px;height:14px;background:var(--green);border-radius:3px;display:inline-block"></span><span style="font-size:.8rem"><strong style="color:var(--green)">Grupos de comandos</strong> → Fuente, Párrafo, Estilos...</span></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1.5rem">
+      <div class="highlight">
+        <p><strong>Cinta de opciones:</strong> barra de herramientas principal que se extiende horizontalmente en la parte superior. Contiene todas las pestañas y grupos de comandos.</p>
+      </div>
+      <div class="highlight" style="border-color:var(--green);background:rgba(16,185,129,.08)">
+        <p><strong style="color:var(--green)">Grupos de comandos:</strong> subdivisiones dentro de cada pestaña que agrupan funciones relacionadas. Ej: "Fuente" en la pestaña Inicio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     ATAJOS DE TECLADO
+═══════════════════════════════════════════ -->
+<section id="atajos">
+  <div class="container">
+    <div class="section-tag">Productividad</div>
+    <h2>Combinaciones de <span>teclas esenciales</span></h2>
+    <p class="lead">Dominar los atajos de teclado te permitirá trabajar de forma mucho más rápida y eficiente en Word.</p>
+    <div class="shortcuts-grid">
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Seleccionar todo el documento</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">E</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Negrita al texto seleccionado</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">N</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Cursiva al texto seleccionado</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">K</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Guardar el documento</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">G</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Imprimir</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">P</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Copiar texto</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">C</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Cortar texto seleccionado</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">X</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Pegar texto</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">V</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Deshacer última acción</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Z</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Rehacer acción deshecha</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Y</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Abrir nuevo documento</span>
+        <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">U</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Portapapeles de Windows</span>
+        <div class="keys"><span class="key">Win</span><span style="color:var(--muted)">+</span><span class="key">V</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PORTAPAPELES
+═══════════════════════════════════════════ -->
+<section id="portapapeles" style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Herramienta clave</div>
+    <h2>¿Qué es el <span>Portapapeles</span>?</h2>
+    <p class="lead">El portapapeles de Office es el lugar donde se almacenan temporalmente los elementos copiados o cortados para pegarlos en otro lugar.</p>
+
+    <div class="clipboard-compare">
+      <!-- Word clipboard -->
+      <div class="clip-card">
+        <div class="clip-icon">📋</div>
+        <h3>Portapapeles de Word / Office</h3>
+        <p>Almacena <strong>hasta 24 elementos</strong> copiados o cortados desde cualquier programa de Office. Puedes ver el historial y reutilizar cualquier elemento anterior.</p>
+        <div style="margin-top:1rem;background:var(--surface);border-radius:8px;padding:.8rem;border:1px solid var(--border)">
+          <p style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">Cómo abrirlo:</p>
+          <p style="font-size:.82rem">Pestaña <strong style="color:var(--word-blue)">Inicio</strong> → clic en la flechita ↗ del grupo <strong style="color:var(--word-blue)">Portapapeles</strong></p>
+        </div>
+      </div>
+      <!-- Windows clipboard -->
+      <div class="clip-card windows">
+        <div class="clip-icon">🪟</div>
+        <h3>Portapapeles de Windows</h3>
+        <p>Tiene una interfaz diferente al portapapeles de Office. Guarda el historial de elementos copiados en todo el sistema operativo.</p>
+        <div style="margin-top:1rem;background:var(--surface);border-radius:8px;padding:.8rem;border:1px solid rgba(245,197,24,.2)">
+          <p style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">Cómo abrirlo:</p>
+          <div class="keys" style="justify-content:center"><span class="key">Win</span><span style="color:var(--muted)">+</span><span class="key">V</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What it stores -->
+    <h3 style="font-size:1.2rem;font-weight:700;margin-top:2rem;margin-bottom:1rem">Tipos de datos que almacena</h3>
+    <div class="data-types">
+      <div class="dtype"><span class="dtype-icon">📝</span> Cadenas de texto</div>
+      <div class="dtype"><span class="dtype-icon">🔢</span> Datos numéricos (con o sin formato)</div>
+      <div class="dtype"><span class="dtype-icon">🖼️</span> Imágenes, gráficos y diagramas</div>
+      <div class="dtype"><span class="dtype-icon">🧮</span> Fórmulas</div>
+      <div class="dtype"><span class="dtype-icon">💻</span> Código de macros</div>
+    </div>
+
+    <!-- Options panel mockup -->
+    <h3 style="font-size:1.2rem;font-weight:700;margin-top:2.5rem;margin-bottom:.5rem">¿Dónde están las <span style="color:var(--word-blue)">opciones del portapapeles</span>?</h3>
+    <div class="two-col" style="margin-top:1rem">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Pestaña «INICIO»</h4>
+            <p>Ubícate en la pestaña <strong>Inicio</strong> de cualquier programa de Office (Word, Excel, PowerPoint).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Flecha del grupo Portapapeles</h4>
+            <p>Haz clic en la pequeña flechita diagonal <strong>↗</strong> ubicada en la esquina inferior derecha del grupo Portapapeles.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Ver el historial</h4>
+            <p>Se abre el panel lateral con todos los elementos copiados. Haz clic en cualquiera para pegarlo.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Botón «OPCIONES»</h4>
+            <p>En la parte inferior del panel encontrarás el botón <strong>Opciones</strong> con configuraciones adicionales.</p>
+          </div>
+        </div>
+      </div>
+      <!-- clipboard panel mockup -->
+      <div>
+        <div style="background:#f5f5f5;border-radius:8px;border:2px solid #ccc;overflow:hidden;width:240px;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+          <div style="background:#2e74b5;padding:.4rem .7rem"><span style="color:#fff;font-size:.7rem;font-weight:600">Portapapeles ×</span></div>
+          <div style="padding:.6rem .7rem;border-bottom:1px solid #ddd;display:flex;gap:.4rem">
+            <button style="background:#2e74b5;color:#fff;border:none;border-radius:3px;padding:.3rem .6rem;font-size:.65rem;cursor:pointer">Pegar todo</button>
+            <button style="background:#fff;color:#333;border:1px solid #ccc;border-radius:3px;padding:.3rem .6rem;font-size:.65rem;cursor:pointer">Borrar todo</button>
+          </div>
+          <div style="padding:.5rem .7rem;font-size:.65rem;color:#555">Haga clic en el elemento que desea pegar:</div>
+          <div style="display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;border-bottom:1px solid #eee">
+            <span style="font-size:.9rem">📋</span>
+            <span style="font-size:.65rem;color:#333">Texto copiado recientemente...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;border-bottom:1px solid #eee">
+            <span style="font-size:.9rem">🖼️</span>
+            <span style="font-size:.65rem;color:#333">(vista previa de imagen)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;border-bottom:1px solid #eee">
+            <span style="font-size:.9rem">📝</span>
+            <span style="font-size:.65rem;color:#333">Otro fragmento de texto</span>
+          </div>
+          <div style="padding:.5rem .7rem;background:#f9f9f9">
+            <button style="background:transparent;border:none;color:#2e74b5;font-size:.68rem;cursor:pointer;font-weight:600">▾ Opciones</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options table -->
+    <h3 style="font-size:1.2rem;font-weight:700;margin-top:2.5rem;margin-bottom:.5rem">Opciones disponibles del portapapeles</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Opción</th><th>Descripción</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mostrar automáticamente el Portapapeles de Office</td><td>Muestra el panel del portapapeles cuando copias más de un elemento.</td></tr>
+          <tr><td>Mostrar Portapapeles al presionar Ctrl+C dos veces</td><td>Muestra el panel del portapapeles al presionar Ctrl+C dos veces seguidas.</td></tr>
+          <tr><td>Recopilar sin mostrar el Portapapeles de Office</td><td>Copia automáticamente elementos sin mostrar el panel. Ideal para trabajo silencioso.</td></tr>
+          <tr><td>Mostrar el ícono del Portapapeles en la barra de tareas</td><td>Muestra el ícono del portapapeles en el área de notificación de Windows. Activa por defecto.</td></tr>
+          <tr><td>Mostrar estado cerca de la barra de tareas al copiar</td><td>Muestra el número de elementos recopilados en la esquina inferior derecha de Word. Activa por defecto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     EJERCICIO PRÁCTICO
+═══════════════════════════════════════════ -->
+<section id="ejercicio">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio <span>interactivo</span></h2>
+    <p class="lead">Relaciona cada atajo de teclado con su función correcta. Haz clic en un atajo y luego en su descripción.</p>
+
+    <div class="exercise-box">
+      <p class="exercise-intro">Selecciona un <strong style="color:var(--yellow)">atajo de teclado</strong> de la columna izquierda y luego haz clic en su <strong style="color:var(--word-blue)">función</strong> en la columna derecha.</p>
+      <div class="match-grid">
+        <div>
+          <h4 style="font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem">Atajos de teclado</h4>
+          <div class="match-item" data-key="ctrl-c" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">C</span></span>
+          </div>
+          <div class="match-item" data-key="ctrl-v" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">V</span></span>
+          </div>
+          <div class="match-item" data-key="ctrl-z" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">Z</span></span>
+          </div>
+          <div class="match-item" data-key="ctrl-n" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">N</span></span>
+          </div>
+          <div class="match-item" data-key="ctrl-g" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">G</span></span>
+          </div>
+          <div class="match-item" data-key="ctrl-p" onclick="selectKey(this)">
+            <span class="key-badge"><span class="key">Ctrl</span><span style="margin:0 .2rem;color:var(--muted)">+</span><span class="key">P</span></span>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem">Funciones</h4>
+          <div class="match-item" data-val="ctrl-g" onclick="selectVal(this)">💾 Guardar el documento</div>
+          <div class="match-item" data-val="ctrl-z" onclick="selectVal(this)">↩ Deshacer última acción</div>
+          <div class="match-item" data-val="ctrl-c" onclick="selectVal(this)">📋 Copiar texto seleccionado</div>
+          <div class="match-item" data-val="ctrl-p" onclick="selectVal(this)">🖨️ Imprimir el documento</div>
+          <div class="match-item" data-val="ctrl-n" onclick="selectVal(this)"><strong>N</strong> Aplicar negrita al texto</div>
+          <div class="match-item" data-val="ctrl-v" onclick="selectVal(this)">📌 Pegar texto copiado</div>
+        </div>
+      </div>
+      <div id="match-feedback"></div>
+      <div id="match-score" style="display:none"></div>
+      <button class="btn" onclick="resetMatch()" style="margin-top:1.2rem;background:var(--surface2);color:var(--text)">🔄 Reiniciar ejercicio</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CUESTIONARIO
+═══════════════════════════════════════════ -->
+<section id="quiz-section" style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Evaluación</div>
+    <h2>Cuestionario <span>Final</span></h2>
+    <p class="lead">Pon a prueba lo que aprendiste hoy. 10 preguntas sobre Introducción a Microsoft Word.</p>
+
+    <div class="quiz-container">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpf" style="width:0%"></div></div>
+        <div class="quiz-counter" id="qcounter">1 / 10</div>
+      </div>
+
+      <!-- Quiz questions container -->
+      <div id="quiz-card" class="quiz-card"></div>
+      <div id="quiz-result">
+        <div class="result-emoji" id="res-emoji">🎉</div>
+        <div class="result-score" id="res-score">0/10</div>
+        <div class="result-msg" id="res-msg"></div>
+        <button class="btn" onclick="restartQuiz()">🔄 Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CIERRE
+═══════════════════════════════════════════ -->
+<section id="cierre">
+  <div class="container">
+    <div style="text-align:center">
+      <svg width="70" height="70" viewBox="0 0 90 90" fill="none" style="margin-bottom:1.5rem">
+        <circle cx="45" cy="45" r="42" stroke="rgba(255,255,255,.2)" stroke-width="4"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+      <div style="font-size:.9rem;color:var(--muted);margin-bottom:1rem;letter-spacing:1px;text-transform:uppercase">" "</div>
+      <p class="quote">Solo se crece<br><em>si sigues avanzando</em></p>
+      <div style="font-size:.9rem;color:var(--muted);margin-top:1rem;letter-spacing:1px;text-transform:uppercase">" "</div>
+      <p style="margin-top:2rem;color:var(--muted);font-size:.9rem">Módulo 2 · Clase 5 · Introducción a Microsoft Word</p>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">Avanza Formación Continua</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ── PROGRESS BAR ──
+window.addEventListener('scroll', () => {
+  const scroll = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress-bar').style.width = (scroll / total * 100) + '%';
+});
+
+// ── MATCHING GAME ──
+let selectedKey = null;
+let matchScore = 0;
+let matchTotal = 6;
+let matched = new Set();
+
+function selectKey(el) {
+  if (el.classList.contains('correct')) return;
+  document.querySelectorAll('.match-item[data-key]').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedKey = el.dataset.key;
+}
+
+function selectVal(el) {
+  if (!selectedKey) {
+    showFeedback('Primero selecciona un atajo de teclado de la columna izquierda.', false);
+    return;
+  }
+  if (el.classList.contains('correct')) return;
+
+  const keyEl = document.querySelector(`.match-item[data-key="${selectedKey}"]`);
+
+  if (el.dataset.val === selectedKey) {
+    el.classList.add('correct');
+    if (keyEl) keyEl.classList.add('correct');
+    matchScore++;
+    matched.add(selectedKey);
+    showFeedback('¡Correcto! ✅', true);
+    if (matchScore === matchTotal) {
+      document.getElementById('match-score').style.display = 'block';
+      document.getElementById('match-score').textContent = '🏆 ¡Ejercicio completado! Puntuación: ' + matchScore + '/' + matchTotal;
+    }
+  } else {
+    el.classList.add('wrong');
+    if (keyEl) keyEl.classList.add('wrong');
+    setTimeout(() => {
+      el.classList.remove('wrong');
+      if (keyEl) keyEl.classList.remove('wrong');
+    }, 700);
+    showFeedback('Incorrecto. Intenta de nuevo. ❌', false);
+  }
+  document.querySelectorAll('.match-item[data-key]').forEach(e => e.classList.remove('selected'));
+  selectedKey = null;
+}
+
+function showFeedback(msg, ok) {
+  const fb = document.getElementById('match-feedback');
+  fb.textContent = msg;
+  fb.className = ok ? 'ok' : 'fail';
+  setTimeout(() => { fb.className = ''; fb.style.display = 'none'; fb.style.display = ''; }, 2500);
+}
+
+function resetMatch() {
+  matchScore = 0; selectedKey = null; matched = new Set();
+  document.querySelectorAll('.match-item').forEach(el => {
+    el.classList.remove('correct', 'wrong', 'selected');
+  });
+  const fb = document.getElementById('match-feedback');
+  fb.className = ''; fb.textContent = '';
+  document.getElementById('match-score').style.display = 'none';
+}
+
+// ── QUIZ ──
+const questions = [
+  {
+    q: '¿Qué es Microsoft Word?',
+    opts: ['Un programa de hojas de cálculo', 'Un procesador de texto para crear y editar documentos', 'Un navegador web de Microsoft', 'Un sistema operativo'],
+    ans: 1,
+    exp: 'Microsoft Word es un procesador de texto que permite producir, editar, guardar, compartir e imprimir documentos digitales.'
+  },
+  {
+    q: '¿En qué paquete ofimático viene integrado Microsoft Word de forma predeterminada?',
+    opts: ['Adobe Creative Suite', 'LibreOffice', 'Microsoft Office', 'Google Workspace'],
+    ans: 2,
+    exp: 'Word viene integrado de manera predeterminada en el paquete ofimático Microsoft Office.'
+  },
+  {
+    q: '¿Cuántos elementos puede almacenar el Portapapeles de Office?',
+    opts: ['10 elementos', '15 elementos', '30 elementos', '24 elementos'],
+    ans: 3,
+    exp: 'El Portapapeles de Office permite copiar hasta 24 elementos de documentos de Office u otros programas.'
+  },
+  {
+    q: '¿Qué combinación de teclas se usa para COPIAR texto en Word?',
+    opts: ['Ctrl + X', 'Ctrl + V', 'Ctrl + C', 'Ctrl + N'],
+    ans: 2,
+    exp: 'Ctrl + C es el atajo para copiar texto o elementos seleccionados.'
+  },
+  {
+    q: '¿Qué combinación de teclas abre el Portapapeles de WINDOWS?',
+    opts: ['Ctrl + V', 'Win + V', 'Ctrl + C dos veces', 'Alt + F4'],
+    ans: 1,
+    exp: 'La tecla Windows + V abre el portapapeles del sistema operativo Windows.'
+  },
+  {
+    q: '¿Qué es la "Cinta de opciones" en Word?',
+    opts: ['El menú de archivo del programa', 'La barra de herramientas principal que se extiende horizontalmente en la parte superior', 'La barra de estado en la parte inferior', 'El panel de navegación lateral'],
+    ans: 1,
+    exp: 'La cinta de opciones es la barra de herramientas principal que se extiende horizontalmente en la parte superior de la ventana de Word.'
+  },
+  {
+    q: '¿Para qué sirve el atajo Ctrl + Z en Word?',
+    opts: ['Guardar el documento', 'Rehacer una acción', 'Deshacer la última acción', 'Cerrar el documento'],
+    ans: 2,
+    exp: 'Ctrl + Z deshace la última acción realizada en el documento.'
+  },
+  {
+    q: '¿Qué comando de CMD se usa para abrir Microsoft Word?',
+    opts: ['open word', 'start winword', 'run word.exe', 'launch msword'],
+    ans: 1,
+    exp: 'Desde el Símbolo del sistema (CMD) se puede abrir Word usando el comando: start winword'
+  },
+  {
+    q: '¿Qué tipo de información agrupan los "Grupos de comandos" en Word?',
+    opts: ['Son documentos relacionados', 'Subdivisiones de cada pestaña que agrupan herramientas relacionadas', 'Son los archivos recientes del programa', 'Son los idiomas disponibles'],
+    ans: 1,
+    exp: 'Los grupos de comandos son subdivisiones de cada pestaña que agrupan herramientas y funciones relacionadas de manera específica.'
+  },
+  {
+    q: '¿Qué atajo de teclado aplica NEGRITA al texto seleccionado en Word?',
+    opts: ['Ctrl + K', 'Ctrl + B', 'Ctrl + N', 'Ctrl + S'],
+    ans: 2,
+    exp: 'En Word en español, Ctrl + N aplica negrita. (En Word en inglés es Ctrl + B de Bold).'
+  }
+];
+
+let currentQ = 0;
+let quizScore = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = (currentQ / questions.length) * 100;
+  document.getElementById('qpf').style.width = pct + '%';
+  document.getElementById('qcounter').textContent = (currentQ + 1) + ' / ' + questions.length;
+
+  const letters = ['A','B','C','D'];
+  let html = `<div class="quiz-question">${q.q}</div><div class="quiz-options">`;
+  q.opts.forEach((opt, i) => {
+    html += `<div class="quiz-option" onclick="answerQ(${i})" id="qopt-${i}">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </div>`;
+  });
+  html += `</div>
+  <div class="quiz-explain" id="qexplain">💡 ${q.exp}</div>
+  <div class="quiz-nav">
+    <span style="font-size:.85rem;color:var(--muted)">Puntuación: <strong style="color:var(--text)">${quizScore}</strong></span>
+    <button class="btn" id="qnext" onclick="nextQ()" style="display:none">Siguiente →</button>
+  </div>`;
+  document.getElementById('quiz-card').innerHTML = html;
+  answered = false;
+}
+
+function answerQ(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  if (idx === q.ans) {
+    opts[idx].classList.add('correct');
+    quizScore++;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+  }
+  document.getElementById('qexplain').classList.add('show');
+  document.getElementById('qnext').style.display = 'inline-flex';
+}
+
+function nextQ() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('qpf').style.width = '100%';
+  document.getElementById('qcounter').textContent = '10 / 10';
+  const res = document.getElementById('quiz-result');
+  res.style.display = 'block';
+  const pct = Math.round(quizScore / questions.length * 100);
+  let emoji = '😟', msg = '';
+  if (pct >= 90) { emoji = '🏆'; msg = '¡Excelente! Dominas perfectamente los conceptos de Word.'; }
+  else if (pct >= 70) { emoji = '🎉'; msg = '¡Muy bien! Tienes un buen manejo de los conceptos. Repasa los que fallaste.'; }
+  else if (pct >= 50) { emoji = '📚'; msg = 'Vas bien, pero necesitas repasar algunos conceptos. ¡Inténtalo de nuevo!'; }
+  else { emoji = '💪'; msg = 'No te desanimes. Revisa el material y vuelve a intentarlo.'; }
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-score').textContent = quizScore + '/10 (' + pct + '%)';
+  document.getElementById('res-msg').textContent = msg;
+}
+
+function restartQuiz() {
+  currentQ = 0; quizScore = 0; answered = false;
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

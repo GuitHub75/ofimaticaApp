@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Clase 2: Documentos Profesionales en Word</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e2d45;
+  --word-blue: #2b7cd3;
+  --word-dark: #1e5fa8;
+  --yellow: #f5c518;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --orange: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #7a8ba0;
+  --border: rgba(43,124,211,0.25);
+  --card: rgba(30,45,69,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--word-blue);border-radius:3px}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--word-blue),var(--yellow));width:0%;z-index:200;transition:width .1s}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(11,17,32,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.logo-header{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem;color:var(--word-blue)}
+.logo-header svg{width:28px;height:28px}
+nav{display:flex;gap:.25rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.73rem;font-weight:600;padding:.35rem .65rem;border-radius:6px;transition:.2s;text-transform:uppercase;letter-spacing:.5px}
+nav a:hover{color:var(--text);background:var(--surface2)}
+
+/* ── SECTIONS ── */
+section{min-height:100vh;padding:100px 2rem 60px;display:flex;align-items:center;justify-content:center}
+.container{max-width:1100px;width:100%;margin:0 auto}
+
+/* ── HERO ── */
+#hero{background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(43,124,211,.18) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.4);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;font-weight:600;color:var(--word-blue);margin-bottom:1rem}
+.hero-title{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.hero-title span{color:var(--word-blue)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--word-blue);color:#fff;padding:.75rem 1.8rem;border-radius:8px;font-weight:700;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--word-dark);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--word-blue);color:var(--word-blue)}
+.btn-outline:hover{background:var(--word-blue);color:#fff}
+
+/* ── SECTION HEADER ── */
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--word-blue);margin-bottom:.75rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--word-blue)}
+h2{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:.5rem}
+h2 span{color:var(--word-blue)}
+.lead{font-size:1rem;color:var(--muted);max-width:700px;margin-bottom:2rem}
+
+/* ── AGENDA ── */
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.agenda-item{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.3rem;transition:.2s}
+.agenda-item:hover{border-color:var(--word-blue);transform:translateX(4px)}
+.agenda-num{width:36px;height:36px;background:var(--word-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:.2s}
+.card:hover{border-color:rgba(43,124,211,.5);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:10px;background:rgba(43,124,211,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.5rem}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.two-col.reverse{direction:rtl}.two-col.reverse>*{direction:ltr}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight{background:rgba(43,124,211,.1);border-left:4px solid var(--word-blue);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1rem 0}
+.highlight p{color:var(--text);font-size:.93rem}
+.highlight strong{color:var(--word-blue)}
+.highlight.green{background:rgba(16,185,129,.08);border-color:var(--green)}
+.highlight.green strong{color:var(--green)}
+.highlight.yellow{background:rgba(245,197,24,.08);border-color:var(--yellow)}
+.highlight.yellow strong{color:var(--yellow)}
+.highlight.purple{background:rgba(139,92,246,.08);border-color:var(--purple)}
+.highlight.purple strong{color:var(--purple)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.step{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+.step-num{width:32px;height:32px;background:var(--word-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;color:#fff}
+.step-content h4{font-size:.95rem;font-weight:700;margin-bottom:.25rem}
+.step-content p{font-size:.85rem;color:var(--muted)}
+
+/* ── KEY BADGES ── */
+.key{background:#1e2d45;border:1px solid #3a4d65;border-bottom:3px solid #3a4d65;border-radius:5px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:var(--yellow);font-family:monospace;white-space:nowrap}
+.keys{display:flex;align-items:center;gap:.2rem}
+
+/* ── WORD MOCKUP ── */
+.word-mockup{background:#f3f3f3;border-radius:10px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mockup-titlebar{background:#2e74b5;padding:.45rem .8rem;display:flex;align-items:center;justify-content:space-between}
+.mockup-titlebar span{color:#fff;font-size:.75rem;font-weight:600}
+.mockup-controls{display:flex;gap:.4rem}
+.mockup-controls i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.c-min{background:#ffd600}.c-max{background:#00c851}.c-cls{background:#ff4444}
+.mockup-menu{background:#2e74b5;display:flex;gap:0}
+.mockup-menu-item{padding:.3rem .7rem;font-size:.65rem;color:rgba(255,255,255,.85);cursor:pointer;font-weight:500}
+.mockup-menu-item.active,.mockup-menu-item:hover{background:#1e5fa8;color:#fff}
+.mockup-ribbon{background:#ddeeff;border-bottom:1px solid #b8d4f0;padding:.5rem .8rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-right:1px solid #c0d4e8;padding-right:1rem}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group-name{font-size:.55rem;color:#2e74b5;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ribbon-btns{display:flex;gap:.25rem}
+.rbtn{background:rgba(43,100,180,.08);border:1px solid rgba(43,100,180,.2);border-radius:4px;padding:.25rem .4rem;font-size:.6rem;color:#1e3a5f;font-weight:600;white-space:nowrap}
+.rbtn.active{background:rgba(43,100,180,.25);border-color:#2e74b5}
+.mockup-doc{background:#fff;padding:1.2rem 2rem;min-height:120px}
+.mockup-doc p{font-size:.65rem;color:#333;margin-bottom:.3rem;line-height:1.5}
+.mockup-statusbar{background:#2e74b5;padding:.2rem .8rem;display:flex;gap:1rem}
+.mockup-statusbar span{font-size:.6rem;color:rgba(255,255,255,.8)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-top:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{background:var(--word-blue);color:#fff;padding:.8rem 1rem;text-align:left;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(43,124,211,.07)}
+tbody td{padding:.85rem 1rem;color:var(--text);line-height:1.5}
+tbody td:first-child{font-weight:600;color:var(--word-blue)}
+
+/* ── SHORTCUTS ── */
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:1.5rem}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.shortcut-row:hover{border-color:var(--word-blue)}
+.shortcut-desc{font-size:.88rem;color:var(--text)}
+
+/* ── ESTILOS DEMO ── */
+.style-palette{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.style-pill{padding:.5rem 1.1rem;border-radius:8px;font-size:.82rem;font-weight:600;border:2px solid transparent;cursor:default;transition:.2s}
+.style-pill:hover{transform:scale(1.04)}
+.sp-normal{background:rgba(122,139,160,.15);border-color:rgba(122,139,160,.3);color:var(--text)}
+.sp-t1{background:rgba(43,124,211,.2);border-color:var(--word-blue);color:#fff;font-size:1rem;font-weight:800}
+.sp-t2{background:rgba(43,124,211,.12);border-color:rgba(43,124,211,.4);color:#a8c9f5;font-weight:700}
+.sp-t3{background:rgba(43,124,211,.07);border-color:rgba(43,124,211,.25);color:var(--muted);font-size:.8rem;font-weight:600}
+.sp-cita{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3);color:#c4b5fd;font-style:italic}
+
+/* ── DOCUMENT ANATOMY ── */
+.doc-anatomy{background:#f8f9fa;border-radius:12px;border:2px solid #e0e0e0;overflow:hidden;margin-top:1.5rem}
+.da-header{background:#e8f0fe;border-bottom:2px dashed #b8d0f5;padding:.6rem 1.2rem;text-align:center}
+.da-header span{font-size:.7rem;font-weight:700;color:#1a56c4;text-transform:uppercase;letter-spacing:1px}
+.da-body{padding:.8rem 1.5rem}
+.da-t1{font-size:.8rem;font-weight:800;color:#1a1a2e;margin:.3rem 0 .15rem;border-bottom:2px solid #2b7cd3;padding-bottom:.15rem}
+.da-t2{font-size:.72rem;font-weight:700;color:#1e5fa8;margin:.3rem 0 .1rem;padding-left:.5rem}
+.da-t3{font-size:.67rem;font-weight:600;color:#2b7cd3;margin:.2rem 0 .1rem;padding-left:1rem}
+.da-p{font-size:.6rem;color:#555;line-height:1.6;margin:.15rem 0 .15rem 1.5rem}
+.da-footer{background:#e8f0fe;border-top:2px dashed #b8d0f5;padding:.45rem 1.2rem;text-align:center}
+.da-footer span{font-size:.65rem;color:#1a56c4;font-weight:600}
+.da-page-num{text-align:center;font-size:.6rem;color:#888;margin-top:.3rem}
+
+/* ── SECTION DIAGRAM ── */
+.section-diagram{display:flex;flex-direction:column;gap:.5rem;margin-top:1.5rem}
+.sec-block{border-radius:10px;padding:1rem 1.3rem;border:2px solid transparent;position:relative}
+.sec-block-label{position:absolute;top:-10px;left:1rem;font-size:.65rem;font-weight:700;padding:.1rem .5rem;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.sb-portada{background:rgba(43,124,211,.1);border-color:var(--word-blue)}
+.sb-portada .sec-block-label{background:var(--word-blue);color:#fff}
+.sb-indices{background:rgba(16,185,129,.08);border-color:var(--green)}
+.sb-indices .sec-block-label{background:var(--green);color:#fff}
+.sb-contenido{background:rgba(245,197,24,.07);border-color:var(--yellow)}
+.sb-contenido .sec-block-label{background:var(--yellow);color:#000}
+.sec-block p{font-size:.85rem;color:var(--muted);margin-top:.4rem}
+.sec-block strong{color:var(--text)}
+.sec-badge{display:inline-block;background:rgba(43,124,211,.15);border:1px solid var(--border);border-radius:6px;padding:.2rem .6rem;font-size:.72rem;font-weight:600;margin-top:.4rem;color:var(--word-blue)}
+
+/* ── EXERCISE BOX ── */
+.exercise-section{background:linear-gradient(160deg,rgba(16,185,129,.06) 0%,transparent 60%)}
+.exercise-box{background:var(--card);border:2px solid rgba(16,185,129,.3);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.exercise-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.exercise-header .ex-icon{width:44px;height:44px;background:rgba(16,185,129,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.exercise-header h3{font-size:1.1rem;font-weight:700;color:var(--green)}
+.exercise-header p{font-size:.85rem;color:var(--muted)}
+.ex-steps{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+.ex-step{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.ex-step-num{width:26px;height:26px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;color:#fff}
+.ex-step p{font-size:.88rem;color:var(--text)}
+.ex-step p strong{color:var(--green)}
+
+/* ── QUIZ ── */
+.quiz-container{margin-top:2rem}
+.quiz-progress-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--word-blue),var(--yellow));border-radius:3px;transition:.3s}
+.quiz-counter{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quiz-question{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem}
+.quiz-option{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:.2s;font-size:.92rem}
+.quiz-option:hover:not(.disabled){border-color:var(--word-blue);background:rgba(43,124,211,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.12)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-option.disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:6px;background:rgba(43,124,211,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;color:var(--word-blue)}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{margin-top:1rem;padding:.85rem 1rem;background:rgba(43,124,211,.1);border-left:3px solid var(--word-blue);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text);display:none}
+.quiz-explain.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+#quiz-result{text-align:center;padding:2.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;display:none}
+.result-emoji{font-size:4rem;margin-bottom:1rem}
+.result-score{font-size:3rem;font-weight:800;color:var(--word-blue);margin:.5rem 0}
+.result-msg{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* ── COMPARISON TABLE ── */
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.compare-col{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem}
+.compare-col h4{font-size:.9rem;font-weight:700;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid var(--border)}
+.compare-col ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.compare-col ul li{font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative}
+.compare-col ul li::before{content:'→';position:absolute;left:0;color:var(--word-blue);font-weight:700}
+.compare-col.bad ul li::before{color:var(--red)}
+.compare-col.bad{border-color:rgba(239,68,68,.25)}
+.compare-col.bad h4{color:var(--red)}
+.compare-col.good{border-color:rgba(16,185,129,.25)}
+.compare-col.good h4{color:var(--green)}
+
+/* ── TIPS ── */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.tip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.tip-icon{font-size:1.3rem}
+.tip p{font-size:.84rem;color:var(--muted)}
+.tip strong{color:var(--text);display:block;margin-bottom:.1rem}
+
+/* ── CIERRE ── */
+#cierre{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(43,124,211,.2) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:1rem}
+.quote{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;letter-spacing:-0.5px;line-height:1.25}
+.quote em{color:var(--yellow);font-style:normal}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .two-col,.agenda-grid,.compare-row{grid-template-columns:1fr}
+  nav{display:none}
+  h2{font-size:1.8rem}
+  .shortcuts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<header>
+  <div class="logo-header">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5" stroke-dasharray="70 43"/>
+      <path d="M14 20 L20 13 L26 20" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 25 L20 18 L26 25" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+    </svg>
+    AVANZA · Módulo 2
+  </div>
+  <nav>
+    <a href="#hero">Inicio</a>
+    <a href="#estructura">Estructura</a>
+    <a href="#estilos">Estilos</a>
+    <a href="#secciones">Secciones</a>
+    <a href="#numeracion">Numeración</a>
+    <a href="#ejercicio1">Ejercicio 1</a>
+    <a href="#ejercicio2">Ejercicio 2</a>
+    <a href="#quiz-section">Quiz</a>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════
+     HERO  — Diapositiva 1
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="container" style="text-align:center">
+    <div style="margin:0 auto 1.5rem">
+      <svg width="80" height="80" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" opacity=".3"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+    </div>
+    <div class="hero-badge">📘 Formación Continua · Módulo 2 · Clase 2</div>
+    <h1 class="hero-title">Documentos <span>Profesionales</span><br>en Word</h1>
+    <p class="hero-sub" style="margin:1rem auto 2rem">Estructura, estilos, secciones y numeración de páginas: las bases de cualquier documento bien construido.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#agenda" class="btn">Ver agenda →</a>
+      <a href="#quiz-section" class="btn btn-outline">Ir al quiz</a>
+    </div>
+    <div style="margin-top:2.5rem">
+      <svg width="72" height="72" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="14" fill="#2b7cd3"/>
+        <path d="M8 12 L44 6 L44 74 L8 68 Z" fill="#1e5fa8"/>
+        <path d="M44 6 L72 12 L72 68 L44 74 Z" fill="#3a8ee6"/>
+        <rect x="46" y="22" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="30" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="38" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="46" width="22" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <rect x="46" y="54" width="14" height="3" rx="1.5" fill="white" opacity=".9"/>
+        <text x="11" y="56" font-family="Arial" font-weight="900" font-size="38" fill="white">W</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     AGENDA  — Diapositiva 2
+══════════════════════════════════ -->
+<section id="agenda" style="background:linear-gradient(160deg,rgba(43,124,211,.08) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Clase 2</div>
+    <h2>Agenda del <span>día</span></h2>
+    <p class="lead">Construiremos el conocimiento de forma progresiva: primero el qué, luego el cómo.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item"><div class="agenda-num">1</div><span>¿Qué es un documento profesional?</span></div>
+      <div class="agenda-item"><div class="agenda-num">2</div><span>Estructura y anatomía del documento</span></div>
+      <div class="agenda-item"><div class="agenda-num">3</div><span>Estilos en Word: qué son y para qué sirven</span></div>
+      <div class="agenda-item"><div class="agenda-num">4</div><span>Aplicar y personalizar estilos</span></div>
+      <div class="agenda-item"><div class="agenda-num">5</div><span>Secciones: dividir el documento inteligentemente</span></div>
+      <div class="agenda-item"><div class="agenda-num">6</div><span>Numeración de páginas paso a paso</span></div>
+      <div class="agenda-item"><div class="agenda-num">7</div><span>Ejercicios prácticos</span></div>
+      <div class="agenda-item"><div class="agenda-num">8</div><span>Quiz de repaso</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     DOCUMENTO PROFESIONAL  — Diapositiva 3
+══════════════════════════════════ -->
+<section id="estructura">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="section-tag">Punto de partida</div>
+        <h2>¿Qué es un <span>documento profesional</span>?</h2>
+        <p class="lead">Antes de usar las herramientas, entendamos el objetivo.</p>
+        <div class="highlight">
+          <p>Un documento profesional es aquel que comunica información de forma <strong>clara, ordenada y visualmente coherente</strong>, siguiendo convenciones que facilitan su lectura y comprensión.</p>
+        </div>
+        <div class="highlight green" style="margin-top:.75rem">
+          <p><strong>Analogía:</strong> piensa en un edificio. Sin planos ni estructura, solo hay ladrillos amontonados. El documento es igual: sin estructura, solo hay texto desordenado.</p>
+        </div>
+        <p style="margin-top:1rem;color:var(--muted);font-size:.92rem">Un documento bien estructurado permite al lector:</p>
+        <ul style="margin-top:.5rem;list-style:none;display:flex;flex-direction:column;gap:.4rem">
+          <li style="display:flex;gap:.6rem;align-items:center;font-size:.9rem"><span style="color:var(--green);font-weight:700">✓</span> Navegar rápidamente entre secciones</li>
+          <li style="display:flex;gap:.6rem;align-items:center;font-size:.9rem"><span style="color:var(--green);font-weight:700">✓</span> Encontrar información sin leer todo el texto</li>
+          <li style="display:flex;gap:.6rem;align-items:center;font-size:.9rem"><span style="color:var(--green);font-weight:700">✓</span> Percibir profesionalismo desde el primer vistazo</li>
+          <li style="display:flex;gap:.6rem;align-items:center;font-size:.9rem"><span style="color:var(--green);font-weight:700">✓</span> Generar tabla de contenido automáticamente</li>
+        </ul>
+      </div>
+      <!-- Comparación sin/con estructura -->
+      <div>
+        <div class="compare-row" style="margin-top:0">
+          <div class="compare-col bad">
+            <h4>Sin estructura ✗</h4>
+            <div style="background:#1a1a1a;border-radius:8px;padding:1rem;font-size:.7rem;color:#aaa;line-height:1.8;font-family:monospace">
+              <p>INTRODUCCION el proposito de este informe es analizar los resultados del trimestre. ventas totales fueron de 120,000 pesos. conclusiones: se recomienda aumentar la inversion. metodologia: se recopilaron datos de tres fuentes...</p>
+            </div>
+            <p style="font-size:.75rem;color:var(--red);margin-top:.5rem">Sin jerarquía ni orden visual</p>
+          </div>
+          <div class="compare-col good">
+            <h4>Con estructura ✓</h4>
+            <div class="doc-anatomy" style="margin-top:.5rem">
+              <div class="da-header"><span>Encabezado</span></div>
+              <div class="da-body">
+                <p class="da-t1">1. Introducción</p>
+                <p class="da-p">Propósito del informe trimestral...</p>
+                <p class="da-t2">1.1 Metodología</p>
+                <p class="da-p">Datos de tres fuentes validadas...</p>
+                <p class="da-t1">2. Resultados</p>
+                <p class="da-p">Ventas totales: $120,000</p>
+                <p class="da-t1">3. Conclusiones</p>
+                <p class="da-p">Se recomienda mayor inversión...</p>
+              </div>
+              <div class="da-footer"><span>Pie de página</span></div>
+              <p class="da-page-num">— 1 —</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     ANATOMIA DEL DOCUMENTO  — Diapositiva 4
+══════════════════════════════════ -->
+<section style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Estructura</div>
+    <h2>Anatomía de un <span>documento profesional</span></h2>
+    <p class="lead">Todo documento bien construido sigue una estructura lógica de partes reconocibles.</p>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🏷️</div>
+        <h3>Portada</h3>
+        <p>Título, autor, fecha, institución o empresa. Primera impresión del lector.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>Tabla de contenido</h3>
+        <p>Índice automático que Word genera a partir de los títulos del documento.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📝</div>
+        <h3>Cuerpo principal</h3>
+        <p>Capítulos o secciones con Título 1, Título 2, Título 3 y párrafos de contenido.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <h3>Pie de página</h3>
+        <p>Número de página, nombre del autor o información de referencia en cada hoja.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📚</div>
+        <h3>Referencias / Bibliografía</h3>
+        <p>Fuentes consultadas al final del documento, con formato consistente.</p>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:1.5rem">
+      <p><strong>Dato clave:</strong> Word puede generar la tabla de contenido de forma automática si usas correctamente los estilos de Título 1, Título 2 y Título 3. Aprenderemos esto hoy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     ESTILOS — QUÉ SON  — Diapositiva 5
+══════════════════════════════════ -->
+<section id="estilos">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="section-tag">Estilos en Word</div>
+        <h2>¿Qué son los <span>Estilos</span>?</h2>
+        <p class="lead">La herramienta más poderosa para dar formato consistente a tu documento.</p>
+        <div class="highlight">
+          <p>Un <strong>estilo</strong> es un conjunto predefinido de formato (fuente, tamaño, color, espaciado) que puedes aplicar a texto con un solo clic.</p>
+        </div>
+        <div class="highlight yellow" style="margin-top:.75rem">
+          <p><strong>Analogía:</strong> imagina que tienes un sello de goma. En vez de pintar a mano cada letra, estampas el sello y el resultado es siempre idéntico. Los estilos son ese sello.</p>
+        </div>
+        <div class="highlight green" style="margin-top:.75rem">
+          <p><strong>Ventaja clave:</strong> si cambias el estilo, <strong>todos los textos que lo usan se actualizan solos</strong>. No tienes que cambiar cada párrafo manualmente.</p>
+        </div>
+      </div>
+      <!-- Mockup estilos en cinta -->
+      <div>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Informe Trimestral.docx - Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item active">Inicio</div>
+            <div class="mockup-menu-item">Insertar</div>
+            <div class="mockup-menu-item">Referencias</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns" style="gap:.3rem">
+                <div class="rbtn active" style="background:rgba(43,100,180,.25);border-color:#2e74b5;font-weight:800">Normal</div>
+                <div class="rbtn">Sin esp.</div>
+                <div class="rbtn" style="font-weight:800;font-size:.7rem">Título 1</div>
+                <div class="rbtn" style="font-weight:700;font-size:.65rem">Título 2</div>
+                <div class="rbtn" style="font-size:.6rem">Título 3</div>
+                <div class="rbtn" style="font-style:italic;font-size:.6rem">Cita</div>
+              </div>
+              <div class="ribbon-group-name">Estilos ↗</div>
+            </div>
+          </div>
+          <div class="mockup-doc">
+            <p style="font-size:.85rem;font-weight:900;color:#1a1a2e;margin-bottom:.4rem">1. Resultados del Trimestre</p>
+            <p style="font-size:.7rem;font-weight:700;color:#1e5fa8;margin-bottom:.25rem">1.1 Ventas por región</p>
+            <p style="font-size:.63rem;font-weight:600;color:#2b7cd3;margin-bottom:.25rem">1.1.1 Zona Norte</p>
+            <p style="font-size:.6rem;color:#555;line-height:1.5">Durante el trimestre se registraron ventas por un total de $120,000 MXN, superando la meta establecida por un 15%...</p>
+          </div>
+          <div class="mockup-statusbar">
+            <span>Página 1 de 4</span><span>Estilo: Normal</span>
+          </div>
+        </div>
+        <p style="text-align:center;font-size:.78rem;color:var(--muted);margin-top:.75rem">Los estilos se aplican desde la galería en la pestaña <strong style="color:var(--text)">Inicio</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     TIPOS DE ESTILOS  — Diapositiva 6
+══════════════════════════════════ -->
+<section style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Galería de estilos</div>
+    <h2>Estilos más usados <span>en documentos profesionales</span></h2>
+    <p class="lead">Word trae estilos predefinidos listos para usar. Estos son los más importantes:</p>
+
+    <div class="style-palette">
+      <div class="style-pill sp-t1">Título 1</div>
+      <div class="style-pill sp-t2">Título 2</div>
+      <div class="style-pill sp-t3">Título 3</div>
+      <div class="style-pill sp-normal">Normal</div>
+      <div class="style-pill sp-cita">Cita destacada</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Estilo</th>
+            <th>¿Para qué se usa?</th>
+            <th>Nivel jerárquico</th>
+            <th>¿Genera índice?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Título 1</td>
+            <td>Capítulos o secciones principales del documento</td>
+            <td>Nivel 1 (el más alto)</td>
+            <td style="color:var(--green);font-weight:700">✓ Sí</td>
+          </tr>
+          <tr>
+            <td>Título 2</td>
+            <td>Subsecciones dentro de un capítulo</td>
+            <td>Nivel 2</td>
+            <td style="color:var(--green);font-weight:700">✓ Sí</td>
+          </tr>
+          <tr>
+            <td>Título 3</td>
+            <td>Sub-subsecciones o puntos específicos</td>
+            <td>Nivel 3</td>
+            <td style="color:var(--green);font-weight:700">✓ Sí</td>
+          </tr>
+          <tr>
+            <td>Normal</td>
+            <td>Párrafos de contenido regular</td>
+            <td>Cuerpo del texto</td>
+            <td style="color:var(--muted)">— No</td>
+          </tr>
+          <tr>
+            <td>Cita destacada</td>
+            <td>Citas, definiciones o fragmentos a resaltar</td>
+            <td>Énfasis especial</td>
+            <td style="color:var(--muted)">— No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CÓMO APLICAR ESTILOS  — Diapositiva 7
+══════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="section-tag">Paso a paso</div>
+        <h2>¿Cómo aplicar un <span>estilo</span>?</h2>
+        <p class="lead">Es más sencillo de lo que parece. Solo 3 pasos.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Selecciona el texto</h4>
+              <p>Haz clic en el párrafo o selecciona el texto al que quieres aplicar el estilo.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Ve a la pestaña Inicio</h4>
+              <p>En la cinta de opciones, localiza el grupo <strong style="color:var(--text)">Estilos</strong> (a la derecha de la sección Párrafo).</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Haz clic en el estilo deseado</h4>
+              <p>Elige <em>Título 1</em>, <em>Título 2</em>, <em>Normal</em>, etc. El formato se aplica al instante.</p>
+            </div>
+          </div>
+        </div>
+        <div class="highlight" style="margin-top:1rem">
+          <p><strong>Consejo pro:</strong> si pasas el cursor sobre un estilo (sin hacer clic), Word te muestra una <em>vista previa en vivo</em> de cómo quedará el texto.</p>
+        </div>
+      </div>
+      <!-- Tips de estilos -->
+      <div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--yellow)">Tips para usar estilos correctamente</h3>
+        <div class="tip-grid" style="grid-template-columns:1fr">
+          <div class="tip">
+            <div class="tip-icon">🎯</div>
+            <div>
+              <strong>Usa Título 1 solo para capítulos</strong>
+              <p>No uses Título 1 para cada párrafo que quieras resaltar. Es el nivel más alto de jerarquía.</p>
+            </div>
+          </div>
+          <div class="tip">
+            <div class="tip-icon">🔗</div>
+            <div>
+              <strong>Sé consistente</strong>
+              <p>Si una sección usa Título 2, todas las del mismo nivel deben usar Título 2. La consistencia da profesionalismo.</p>
+            </div>
+          </div>
+          <div class="tip">
+            <div class="tip-icon">✏️</div>
+            <div>
+              <strong>Personaliza sin romper la jerarquía</strong>
+              <p>Puedes modificar el color o fuente de un estilo. Clic derecho → "Modificar estilo" y todos los usos se actualizarán.</p>
+            </div>
+          </div>
+          <div class="tip">
+            <div class="tip-icon">🚫</div>
+            <div>
+              <strong>Evita el formato manual excesivo</strong>
+              <p>No des formato con Ctrl+N, cambios de tamaño y color para cada título. Usa estilos para mantener el control.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     EJERCICIO 1  — Diapositiva 8
+══════════════════════════════════ -->
+<section id="ejercicio1" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Aprendizaje activo</div>
+    <h2>Ejercicio 1: <span>Aplicar estilos</span></h2>
+    <p class="lead">Pongamos en práctica lo aprendido sobre estilos.</p>
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">✏️</div>
+        <div>
+          <h3>Dar estructura a un documento desordenado</h3>
+          <p>Abre Word y crea un documento en blanco. Escribe el siguiente contenido y aplica los estilos indicados.</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step">
+          <div class="ex-step-num">1</div>
+          <p>Escribe: <strong>"Mi Primer Informe"</strong> → aplica el estilo <strong>Título 1</strong></p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">2</div>
+          <p>Escribe: <strong>"1. Introducción"</strong> → aplica el estilo <strong>Título 1</strong></p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">3</div>
+          <p>Escribe: <strong>"1.1 Antecedentes"</strong> → aplica el estilo <strong>Título 2</strong></p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">4</div>
+          <p>Escribe un párrafo de contenido inventado → aplica el estilo <strong>Normal</strong></p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">5</div>
+          <p>Escribe: <strong>"2. Conclusiones"</strong> → aplica el estilo <strong>Título 1</strong></p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">6</div>
+          <p><strong>Verifica:</strong> ve a <em>Referencias → Tabla de contenido → Tabla automática 1</em> y observa cómo Word genera el índice a partir de tus títulos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIONES  — Diapositiva 9
+══════════════════════════════════ -->
+<section id="secciones">
+  <div class="container">
+    <div class="section-tag">Organización avanzada</div>
+    <h2>Secciones en <span>Word</span></h2>
+    <p class="lead">Una sección es una parte independiente del documento que puede tener su propio formato de página, orientación y numeración.</p>
+
+    <div class="two-col" style="margin-top:1.5rem;align-items:start">
+      <div>
+        <div class="highlight">
+          <p><strong>Analogía:</strong> si tu documento fuera una casa, las secciones serían las habitaciones. Cada habitación puede tener su propia decoración, aunque forman parte del mismo edificio.</p>
+        </div>
+
+        <h3 style="font-size:1rem;font-weight:700;margin:1.5rem 0 .75rem">¿Por qué usar secciones?</h3>
+        <div class="section-diagram">
+          <div class="sec-block sb-portada">
+            <div class="sec-block-label">Sección 1</div>
+            <strong>Portada e índice</strong>
+            <p>Sin número de página visible. Orientación vertical.</p>
+            <span class="sec-badge">Sin numeración</span>
+          </div>
+          <div class="sec-block sb-indices">
+            <div class="sec-block-label">Sección 2</div>
+            <strong>Cuerpo del documento</strong>
+            <p>Numeración romana (i, ii, iii) o desde página 1. Orientación vertical.</p>
+            <span class="sec-badge">Numeración propia</span>
+          </div>
+          <div class="sec-block sb-contenido">
+            <div class="sec-block-label">Sección 3</div>
+            <strong>Anexos con tablas grandes</strong>
+            <p>Puede tener orientación horizontal (apaisada) solo en esta sección.</p>
+            <span class="sec-badge">Orientación diferente</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem">Tipos de saltos de sección</h3>
+        <div class="table-wrap" style="margin-top:0">
+          <table>
+            <thead>
+              <tr><th>Tipo</th><th>¿Qué hace?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Página siguiente</td>
+                <td>Inicia la nueva sección en una página en blanco</td>
+              </tr>
+              <tr>
+                <td>Continuo</td>
+                <td>Inicia la sección en la misma página (útil para columnas)</td>
+              </tr>
+              <tr>
+                <td>Página par</td>
+                <td>La siguiente sección empieza en la próxima página par</td>
+              </tr>
+              <tr>
+                <td>Página impar</td>
+                <td>La siguiente sección empieza en la próxima página impar</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="highlight green" style="margin-top:1rem">
+          <p><strong>Dónde encontrarlo:</strong> pestaña <em>Disposición</em> (o <em>Diseño de página</em>) → grupo <em>Configurar página</em> → botón <em>Saltos</em> → sección <em>Saltos de sección</em>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CÓMO INSERTAR SECCIÓN  — Diapositiva 10
+══════════════════════════════════ -->
+<section style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Paso a paso</div>
+    <h2>¿Cómo insertar un <span>salto de sección</span>?</h2>
+    <p class="lead">Solo toma unos segundos. Aquí el procedimiento completo.</p>
+    <div class="two-col" style="align-items:start">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Coloca el cursor en el punto de corte</h4>
+            <p>Haz clic al inicio de la página o párrafo donde quieres que empiece la nueva sección.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Ve a la pestaña "Disposición"</h4>
+            <p>En versiones anteriores de Word se llama "Diseño de página". Busca el grupo <strong style="color:var(--text)">Configurar página</strong>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Haz clic en "Saltos"</h4>
+            <p>Se desplegará un menú con opciones de saltos de página y saltos de sección.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Elige "Saltos de sección → Página siguiente"</h4>
+            <p>Esta es la opción más común. La nueva sección comienza en una página limpia.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Verifica en la barra de estado</h4>
+            <p>En la parte inferior de Word verás: <em>"Página X de Y · Sección Z"</em>. Confirma que el número de sección cambia.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Tip panel -->
+      <div>
+        <div class="highlight yellow">
+          <p><strong>Mostrar marcas de formato:</strong> para ver dónde está el salto de sección, activa las marcas de formato con <span class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">*</span></span> o el botón ¶ en la cinta.</p>
+        </div>
+        <div style="background:#1a1a1a;border-radius:10px;padding:1.2rem;margin-top:1rem;font-family:monospace;font-size:.75rem;line-height:2;color:#aaa">
+          <p>Esto es el final del capítulo 1.¶</p>
+          <p style="text-align:center;background:rgba(43,124,211,.15);border:1px dashed rgba(43,124,211,.4);border-radius:4px;padding:.2rem;color:var(--word-blue);font-style:italic;font-size:.7rem">... Salto de sección (Página siguiente) ...</p>
+          <p style="margin-top:.5rem">Aquí empieza el capítulo 2 en su propia página.¶</p>
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:.75rem">Así se ve un salto de sección con las marcas visibles activadas.</p>
+
+        <div class="highlight purple" style="margin-top:1rem">
+          <p><strong>Para eliminar una sección:</strong> coloca el cursor justo antes del salto de sección y presiona <span class="key">Supr</span> (Delete). Ten cuidado: al eliminar una sección, el contenido adopta el formato de la sección siguiente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     NUMERACIÓN DE PÁGINAS  — Diapositiva 11
+══════════════════════════════════ -->
+<section id="numeracion">
+  <div class="container">
+    <div class="section-tag">Numeración de páginas</div>
+    <h2>Numeración de <span>páginas en Word</span></h2>
+    <p class="lead">La numeración de páginas es esencial en documentos largos para facilitar la navegación y las referencias.</p>
+
+    <div class="two-col" style="align-items:start">
+      <div>
+        <div class="highlight">
+          <p>Word permite insertar números de página en el <strong>encabezado</strong>, el <strong>pie de página</strong>, en los <strong>márgenes</strong> o en la <strong>posición actual</strong> del cursor.</p>
+        </div>
+        <h3 style="font-size:1rem;font-weight:700;margin:1.2rem 0 .75rem">Opciones de posición</h3>
+        <div class="cards-grid" style="grid-template-columns:1fr 1fr;gap:.6rem;margin-top:0">
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="width:36px;height:36px;font-size:1rem;margin-bottom:.6rem">⬆️</div>
+            <h3 style="font-size:.9rem">Principio de página</h3>
+            <p style="font-size:.8rem">El número aparece en la parte superior de cada hoja (encabezado).</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="width:36px;height:36px;font-size:1rem;margin-bottom:.6rem">⬇️</div>
+            <h3 style="font-size:.9rem">Final de página</h3>
+            <p style="font-size:.8rem">El número aparece en la parte inferior (pie de página). Posición más común.</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="width:36px;height:36px;font-size:1rem;margin-bottom:.6rem">↔️</div>
+            <h3 style="font-size:.9rem">Márgenes de página</h3>
+            <p style="font-size:.8rem">En el margen izquierdo o derecho, vertical. Útil en documentos de libro.</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="width:36px;height:36px;font-size:1rem;margin-bottom:.6rem">🔤</div>
+            <h3 style="font-size:.9rem">Posición actual</h3>
+            <p style="font-size:.8rem">Inserta el número justo donde está el cursor, dentro del texto.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem">Pasos para insertar numeración</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Ve a la pestaña "Insertar"</h4>
+              <p>En la cinta de opciones, haz clic en la pestaña <strong style="color:var(--text)">Insertar</strong>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Busca el grupo "Encabezado y pie de página"</h4>
+              <p>Localiza el botón <strong style="color:var(--text)">Número de página</strong>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Elige posición y diseño</h4>
+              <p>Selecciona <em>Final de página → Número sin formato 2</em> (centrado) para la posición más estándar.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Cierra el encabezado/pie</h4>
+              <p>Haz doble clic en el área del documento o presiona <span class="key">Esc</span> para salir del modo edición del pie.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     NUMERACIÓN AVANZADA  — Diapositiva 12
+══════════════════════════════════ -->
+<section style="background:linear-gradient(160deg,rgba(43,124,211,.06) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Nivel avanzado</div>
+    <h2>Controlar la <span>numeración por secciones</span></h2>
+    <p class="lead">¿Recuerdas las secciones? Aquí es donde combinamos todo: usar secciones para controlar exactamente qué páginas se numeran y cómo.</p>
+
+    <div class="highlight yellow" style="margin-bottom:1.5rem">
+      <p><strong>Caso real:</strong> en un informe formal, la portada y el índice NO llevan número de página visible. El contenido empieza desde la página 1. Esto se logra con secciones.</p>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem">Cómo omitir el número en la portada</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Inserta un salto de sección</h4>
+              <p>Entre la portada y el cuerpo: <em>Disposición → Saltos → Página siguiente</em>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Ve al pie de la Sección 2</h4>
+              <p>Haz doble clic en el pie de página del cuerpo del documento.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Desactiva "Vincular al anterior"</h4>
+              <p>En el panel <em>Diseño</em> (del encabezado/pie), desactiva el botón <strong style="color:var(--text)">"Vincular al anterior"</strong>. Esto desconecta la sección 2 de la 1.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Inserta el número de página</h4>
+              <p>Ahora inserta <em>Insertar → Número de página</em> solo en la Sección 2.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Configura el inicio en "1"</h4>
+              <p><em>Insertar → Número de página → Formato del número de página → Iniciar en: 1</em>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- Visual preview del resultado -->
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div style="background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid var(--border)">
+            <p style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px">Sección 1 — Portada</p>
+            <div style="background:#fff;border-radius:6px;padding:.8rem 1.2rem;min-height:80px;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="text-align:center">
+                <p style="font-size:.75rem;font-weight:800;color:#1a1a2e">MI INFORME PROFESIONAL</p>
+                <p style="font-size:.6rem;color:#888">Erick Escobar · Abril 2026</p>
+              </div>
+              <div style="border-top:1px dashed #ddd;padding-top:.3rem;text-align:center">
+                <p style="font-size:.55rem;color:#ccc">(pie de página vacío — sin número)</p>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:.7rem;color:var(--word-blue)">↕ Salto de sección ↕</div>
+          <div style="background:var(--surface2);border-radius:10px;padding:1rem;border:1px solid rgba(16,185,129,.3)">
+            <p style="font-size:.7rem;font-weight:700;color:var(--green);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px">Sección 2 — Contenido</p>
+            <div style="background:#fff;border-radius:6px;padding:.8rem 1.2rem;min-height:80px;display:flex;flex-direction:column;justify-content:space-between">
+              <div>
+                <p style="font-size:.75rem;font-weight:800;color:#1a1a2e">1. Introducción</p>
+                <p style="font-size:.6rem;color:#555;line-height:1.5">El presente informe tiene como objetivo...</p>
+              </div>
+              <div style="border-top:1px dashed #ddd;padding-top:.3rem;text-align:center">
+                <p style="font-size:.65rem;color:#333;font-weight:700">— 1 —</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="highlight green" style="margin-top:1rem">
+          <p><strong>Resultado:</strong> la portada no muestra número. El cuerpo empieza desde la página 1. Exactamente como exigen los documentos formales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     EJERCICIO 2  — Diapositiva 13
+══════════════════════════════════ -->
+<section id="ejercicio2" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Aprendizaje activo</div>
+    <h2>Ejercicio 2: <span>Secciones y numeración</span></h2>
+    <p class="lead">Aplicaremos secciones y numeración de páginas en un documento real.</p>
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">🗂️</div>
+        <div>
+          <h3>Construir un documento con secciones independientes</h3>
+          <p>Continúa con el documento del Ejercicio 1 o crea uno nuevo de al menos 3 páginas.</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step">
+          <div class="ex-step-num">1</div>
+          <p>En la <strong>página 1</strong>, escribe una portada: título del documento, tu nombre y la fecha de hoy.</p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">2</div>
+          <p>Al final de la portada, inserta un <strong>salto de sección → Página siguiente</strong> (Disposición → Saltos).</p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">3</div>
+          <p>En la <strong>página 2</strong>, escribe al menos dos capítulos con Título 1 y párrafos de contenido (Normal). Presiona Ctrl+Enter para agregar páginas adicionales.</p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">4</div>
+          <p>Haz doble clic en el <strong>pie de página de la página 2</strong>. Desactiva <strong>"Vincular al anterior"</strong>.</p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">5</div>
+          <p>Inserta el número de página centrado: <strong>Insertar → Número de página → Final de página → Número sin formato 2</strong>.</p>
+        </div>
+        <div class="ex-step">
+          <div class="ex-step-num">6</div>
+          <p><strong>Verifica:</strong> la portada no debe mostrar número. El contenido debe iniciar en la página 1.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     RESUMEN Y CONEXIÓN  — Diapositiva 14
+══════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-tag">Cierre de contenidos</div>
+    <h2>Todo lo aprendido <span>conectado</span></h2>
+    <p class="lead">Estructura, estilos, secciones y numeración no son herramientas separadas: forman un sistema integrado.</p>
+
+    <div class="cards-grid" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem;margin-top:1.5rem">
+      <div class="card" style="border-color:rgba(43,124,211,.4)">
+        <div class="card-icon" style="background:rgba(43,124,211,.2)">🏗️</div>
+        <h3>1. Estructura</h3>
+        <p>Defines el esqueleto: portada, índice, capítulos, conclusiones, bibliografía.</p>
+      </div>
+      <div class="card" style="border-color:rgba(245,197,24,.4)">
+        <div class="card-icon" style="background:rgba(245,197,24,.1)">🎨</div>
+        <h3>2. Estilos</h3>
+        <p>Aplicas jerarquía visual con Título 1, Título 2 y Normal. Consistencia automática.</p>
+      </div>
+      <div class="card" style="border-color:rgba(16,185,129,.4)">
+        <div class="card-icon" style="background:rgba(16,185,129,.1)">📐</div>
+        <h3>3. Secciones</h3>
+        <p>Divides el documento para que cada parte tenga su propio formato independiente.</p>
+      </div>
+      <div class="card" style="border-color:rgba(139,92,246,.4)">
+        <div class="card-icon" style="background:rgba(139,92,246,.1)">🔢</div>
+        <h3>4. Numeración</h3>
+        <p>Controlas dónde aparece el número de página y desde qué número inicia cada sección.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--yellow)">Atajos clave de esta clase</h3>
+      <div class="shortcuts-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Mostrar/ocultar marcas de formato</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">*</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Abrir panel de estilos</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Alt</span><span style="color:var(--muted)">+</span><span class="key">Mayús</span><span style="color:var(--muted)">+</span><span class="key">S</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Aplicar Título 1 rápido</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Alt</span><span style="color:var(--muted)">+</span><span class="key">1</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Aplicar Título 2 rápido</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Alt</span><span style="color:var(--muted)">+</span><span class="key">2</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Aplicar Título 3 rápido</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Alt</span><span style="color:var(--muted)">+</span><span class="key">3</span></div>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-desc">Salto de página manual</span>
+          <div class="keys"><span class="key">Ctrl</span><span style="color:var(--muted)">+</span><span class="key">Enter</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     QUIZ  — Diapositiva 15
+══════════════════════════════════ -->
+<section id="quiz-section" style="background:linear-gradient(160deg,rgba(245,197,24,.05) 0%,transparent 60%)">
+  <div class="container">
+    <div class="section-tag">Evaluación</div>
+    <h2>Quiz de <span>repaso</span></h2>
+    <p class="lead">Comprueba cuánto aprendiste hoy. 7 preguntas sobre los temas de la clase.</p>
+
+    <div class="quiz-container">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpfill" style="width:0%"></div></div>
+        <div class="quiz-counter" id="qcounter">1 / 7</div>
+      </div>
+
+      <!-- PREGUNTAS -->
+      <div id="quiz-card" class="quiz-card">
+        <p class="quiz-question" id="q-text"></p>
+        <div class="quiz-options" id="q-opts"></div>
+        <div class="quiz-explain" id="q-explain"></div>
+        <div class="quiz-nav">
+          <span id="q-status" style="font-size:.85rem;color:var(--muted)"></span>
+          <button class="btn" id="q-next" style="display:none" onclick="nextQuestion()">Siguiente →</button>
+        </div>
+      </div>
+
+      <div id="quiz-result">
+        <div class="result-emoji" id="r-emoji"></div>
+        <div class="result-score" id="r-score"></div>
+        <p class="result-msg" id="r-msg"></p>
+        <button class="btn" onclick="restartQuiz()">Reintentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CIERRE  — Final
+══════════════════════════════════ -->
+<section id="cierre">
+  <div class="container">
+    <div style="font-size:3rem;margin-bottom:1rem">🎓</div>
+    <p class="quote">Un documento bien estructurado<br><em>habla por ti</em> antes de que lo lean.</p>
+    <p style="color:var(--muted);margin-top:1.5rem;font-size:.95rem;max-width:500px;margin-left:auto;margin-right:auto">Practica aplicando estilos y secciones en documentos reales. La consistencia visual es una habilidad profesional valiosa.</p>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#hero" class="btn btn-outline">↑ Volver al inicio</a>
+      <a href="MO-Word-Introduccion-clase-5.html" class="btn">Clase 1: Introducción →</a>
+    </div>
+    <p style="margin-top:2rem;font-size:.75rem;color:var(--muted)">Módulo 2 · Microsoft Word · Clase 2 · AVANZA Formación Continua</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SCRIPTS
+══════════════════════════════════ -->
+<script>
+/* ── PROGRESS BAR ── */
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress-bar').style.width = (scrolled / total * 100) + '%';
+});
+
+/* ── QUIZ DATA ── */
+const questions = [
+  {
+    q: '¿Cuál es la principal ventaja de usar estilos en Word en lugar de formato manual?',
+    opts: [
+      'Los estilos se ven más bonitos que el formato manual',
+      'Si cambias el estilo, todos los textos que lo usan se actualizan automáticamente',
+      'Los estilos permiten escribir más rápido',
+      'El formato manual no funciona en Word'
+    ],
+    ans: 1,
+    exp: 'La ventaja clave de los estilos es la consistencia automática: modificar un estilo actualiza todos los textos que lo usan en el documento al mismo tiempo.'
+  },
+  {
+    q: '¿Qué estilo de Word debes aplicar a los capítulos principales de un documento para que aparezcan en la tabla de contenido automática?',
+    opts: [
+      'Normal',
+      'Sin espaciado',
+      'Título 1',
+      'Cita destacada'
+    ],
+    ans: 2,
+    exp: 'Los estilos Título 1, Título 2 y Título 3 son los que Word utiliza para generar automáticamente la tabla de contenido. El estilo Normal no aparece en el índice.'
+  },
+  {
+    q: '¿Qué es una sección en Microsoft Word?',
+    opts: [
+      'Un tipo especial de párrafo con sangría diferente',
+      'Una parte del documento que puede tener su propio formato de página, orientación y numeración',
+      'Un grupo de hojas guardadas como archivo separado',
+      'Una pestaña de la cinta de opciones'
+    ],
+    ans: 1,
+    exp: 'Una sección es una división del documento que puede tener configuraciones propias de formato de página: márgenes, orientación, columnas y numeración independiente.'
+  },
+  {
+    q: '¿En qué pestaña de Word se encuentran los saltos de sección?',
+    opts: [
+      'Inicio',
+      'Insertar',
+      'Disposición (o Diseño de página)',
+      'Referencias'
+    ],
+    ans: 2,
+    exp: 'Los saltos de sección se insertan desde la pestaña "Disposición" (llamada "Diseño de página" en versiones anteriores), en el grupo "Configurar página", botón "Saltos".'
+  },
+  {
+    q: '¿Qué botón debes desactivar en el pie de página para que la numeración de una sección NO se herede de la anterior?',
+    opts: [
+      'Primera página diferente',
+      'Vincular al anterior',
+      'Páginas pares e impares diferentes',
+      'Mostrar texto del documento'
+    ],
+    ans: 1,
+    exp: '"Vincular al anterior" conecta el encabezado/pie de una sección con el de la sección anterior. Al desactivarlo, cada sección puede tener su propia numeración independiente.'
+  },
+  {
+    q: 'Quieres que la portada de tu informe NO muestre número de página, pero el contenido empiece desde la página 1. ¿Qué debes usar?',
+    opts: [
+      'Borrar el pie de página de la portada manualmente en cada impresión',
+      'Insertar un salto de sección y desactivar "Vincular al anterior" en la sección del contenido',
+      'Cambiar el tamaño de fuente del número a 0 en la portada',
+      'Usar un documento separado para la portada'
+    ],
+    ans: 1,
+    exp: 'La solución profesional es insertar un salto de sección entre la portada y el contenido, luego desactivar "Vincular al anterior" en la sección de contenido, e insertar el número de página solo ahí, configurándolo para iniciar en 1.'
+  },
+  {
+    q: '¿Cuál de los siguientes atajos de teclado aplica el estilo Título 1 directamente en Word?',
+    opts: [
+      'Ctrl + T',
+      'Ctrl + Alt + 1',
+      'Alt + T + 1',
+      'Ctrl + Mayús + T'
+    ],
+    ans: 1,
+    exp: 'Ctrl + Alt + 1 aplica el estilo Título 1. De manera similar, Ctrl + Alt + 2 aplica Título 2 y Ctrl + Alt + 3 aplica Título 3.'
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-explain').textContent = q.exp;
+  document.getElementById('q-explain').className = 'quiz-explain';
+  document.getElementById('q-next').style.display = 'none';
+  document.getElementById('q-status').textContent = '';
+  const optsEl = document.getElementById('q-opts');
+  optsEl.innerHTML = '';
+  answered = false;
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-option';
+    div.innerHTML = `<div class="opt-letter">${['A','B','C','D'][i]}</div><span>${opt}</span>`;
+    div.addEventListener('click', () => selectAnswer(i));
+    optsEl.appendChild(div);
+  });
+  const fill = ((current) / questions.length) * 100;
+  document.getElementById('qpfill').style.width = fill + '%';
+  document.getElementById('qcounter').textContent = (current + 1) + ' / ' + questions.length;
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === q.ans) o.classList.add('correct');
+    if (i === chosen && chosen !== q.ans) o.classList.add('wrong');
+  });
+  document.getElementById('q-explain').classList.add('show');
+  if (chosen === q.ans) {
+    score++;
+    document.getElementById('q-status').textContent = '✓ ¡Correcto!';
+    document.getElementById('q-status').style.color = 'var(--green)';
+  } else {
+    document.getElementById('q-status').textContent = '✗ Incorrecto';
+    document.getElementById('q-status').style.color = 'var(--red)';
+  }
+  document.getElementById('q-next').style.display = 'inline-flex';
+  if (current === questions.length - 1) document.getElementById('q-next').textContent = 'Ver resultado →';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+  document.getElementById('qpfill').style.width = '100%';
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById('r-score').textContent = score + ' / ' + questions.length;
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = '¡Perfecto! Dominaste todos los temas de la clase.'; }
+  else if (pct >= 70) { emoji = '🎉'; msg = '¡Muy bien! Tienes una buena comprensión del tema.'; }
+  else if (pct >= 50) { emoji = '📚'; msg = 'Buen intento. Repasa las secciones donde tuviste dudas.'; }
+  else { emoji = '💪'; msg = 'Sigue practicando. Revisa el contenido de la clase y vuelve a intentarlo.'; }
+  document.getElementById('r-emoji').textContent = emoji;
+  document.getElementById('r-msg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('quiz-result').style.display = 'none';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>

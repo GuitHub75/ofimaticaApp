@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Clase 3: Tablas, Imágenes, Títulos y Referencias Cruzadas en Word</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e2d45;
+  --word-blue: #2b7cd3;
+  --word-dark: #1e5fa8;
+  --yellow: #f5c518;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --orange: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #7a8ba0;
+  --border: rgba(43,124,211,0.25);
+  --card: rgba(30,45,69,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--word-blue);border-radius:3px}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--word-blue),var(--yellow));width:0%;z-index:200;transition:width .1s}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(11,17,32,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.logo-header{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem;color:var(--word-blue)}
+.logo-header svg{width:28px;height:28px}
+nav{display:flex;gap:.25rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.73rem;font-weight:600;padding:.35rem .65rem;border-radius:6px;transition:.2s;text-transform:uppercase;letter-spacing:.5px}
+nav a:hover{color:var(--text);background:var(--surface2)}
+
+/* ── SECTIONS ── */
+section{min-height:100vh;padding:100px 2rem 60px;display:flex;align-items:center;justify-content:center}
+.container{max-width:1100px;width:100%;margin:0 auto}
+
+/* ── HERO ── */
+#hero{background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(43,124,211,.18) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.4);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;font-weight:600;color:var(--word-blue);margin-bottom:1rem}
+.hero-title{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.hero-title span{color:var(--word-blue)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--word-blue);color:#fff;padding:.75rem 1.8rem;border-radius:8px;font-weight:700;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--word-dark);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--word-blue);color:var(--word-blue)}
+.btn-outline:hover{background:var(--word-blue);color:#fff}
+
+/* ── SECTION HEADER ── */
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--word-blue);margin-bottom:.75rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--word-blue)}
+h2{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:.5rem}
+h2 span{color:var(--word-blue)}
+.lead{font-size:1rem;color:var(--muted);max-width:700px;margin-bottom:2rem}
+
+/* ── AGENDA ── */
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.agenda-item{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.3rem;transition:.2s}
+.agenda-item:hover{border-color:var(--word-blue);transform:translateX(4px)}
+.agenda-num{width:36px;height:36px;background:var(--word-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:.2s}
+.card:hover{border-color:rgba(43,124,211,.5);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:10px;background:rgba(43,124,211,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.5rem}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.two-col.reverse{direction:rtl}.two-col.reverse>*{direction:ltr}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight{background:rgba(43,124,211,.1);border-left:4px solid var(--word-blue);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1rem 0}
+.highlight p{color:var(--text);font-size:.93rem}
+.highlight strong{color:var(--word-blue)}
+.highlight.green{background:rgba(16,185,129,.08);border-color:var(--green)}
+.highlight.green strong{color:var(--green)}
+.highlight.yellow{background:rgba(245,197,24,.08);border-color:var(--yellow)}
+.highlight.yellow strong{color:var(--yellow)}
+.highlight.purple{background:rgba(139,92,246,.08);border-color:var(--purple)}
+.highlight.purple strong{color:var(--purple)}
+.highlight.orange{background:rgba(245,158,11,.08);border-color:var(--orange)}
+.highlight.orange strong{color:var(--orange)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.step{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+.step-num{width:32px;height:32px;background:var(--word-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;color:#fff}
+.step-content h4{font-size:.95rem;font-weight:700;margin-bottom:.25rem}
+.step-content p{font-size:.85rem;color:var(--muted)}
+
+/* ── KEY BADGES ── */
+.key{background:#1e2d45;border:1px solid #3a4d65;border-bottom:3px solid #3a4d65;border-radius:5px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:var(--yellow);font-family:monospace;white-space:nowrap}
+.keys{display:flex;align-items:center;gap:.2rem}
+
+/* ── WORD MOCKUP ── */
+.word-mockup{background:#f3f3f3;border-radius:10px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mockup-titlebar{background:#2e74b5;padding:.45rem .8rem;display:flex;align-items:center;justify-content:space-between}
+.mockup-titlebar span{color:#fff;font-size:.75rem;font-weight:600}
+.mockup-controls{display:flex;gap:.4rem}
+.mockup-controls i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.c-min{background:#ffd600}.c-max{background:#00c851}.c-cls{background:#ff4444}
+.mockup-menu{background:#2e74b5;display:flex;gap:0}
+.mockup-menu-item{padding:.3rem .7rem;font-size:.65rem;color:rgba(255,255,255,.85);cursor:pointer;font-weight:500}
+.mockup-menu-item.active,.mockup-menu-item:hover{background:#1e5fa8;color:#fff}
+.mockup-ribbon{background:#ddeeff;border-bottom:1px solid #b8d4f0;padding:.5rem .8rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-right:1px solid #c0d4e8;padding-right:1rem}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group-name{font-size:.55rem;color:#2e74b5;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ribbon-btns{display:flex;gap:.25rem}
+.rbtn{background:rgba(43,100,180,.08);border:1px solid rgba(43,100,180,.2);border-radius:4px;padding:.25rem .4rem;font-size:.6rem;color:#1e3a5f;font-weight:600;white-space:nowrap}
+.rbtn.active{background:rgba(43,100,180,.25);border-color:#2e74b5}
+.mockup-doc{background:#fff;padding:1.2rem 2rem;min-height:120px}
+.mockup-doc p{font-size:.65rem;color:#333;margin-bottom:.3rem;line-height:1.5}
+.mockup-statusbar{background:#2e74b5;padding:.2rem .8rem;display:flex;gap:1rem}
+.mockup-statusbar span{font-size:.6rem;color:rgba(255,255,255,.8)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-top:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{background:var(--word-blue);color:#fff;padding:.8rem 1rem;text-align:left;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(43,124,211,.07)}
+tbody td{padding:.85rem 1rem;color:var(--text);line-height:1.5}
+tbody td:first-child{font-weight:600;color:var(--word-blue)}
+
+/* ── SHORTCUTS ── */
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:1.5rem}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.shortcut-row:hover{border-color:var(--word-blue)}
+.shortcut-desc{font-size:.88rem;color:var(--text)}
+
+/* ── COMPARISON TABLE ── */
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.compare-col{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem}
+.compare-col h4{font-size:.9rem;font-weight:700;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid var(--border)}
+.compare-col ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.compare-col ul li{font-size:.85rem;color:var(--muted);padding-left:1.2rem;position:relative}
+.compare-col ul li::before{content:'→';position:absolute;left:0;color:var(--word-blue);font-weight:700}
+.compare-col.bad ul li::before{color:var(--red)}
+.compare-col.bad{border-color:rgba(239,68,68,.25)}
+.compare-col.bad h4{color:var(--red)}
+.compare-col.good{border-color:rgba(16,185,129,.25)}
+.compare-col.good h4{color:var(--green)}
+
+/* ── TIPS ── */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.tip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.tip-icon{font-size:1.3rem}
+.tip p{font-size:.84rem;color:var(--muted)}
+.tip strong{color:var(--text);display:block;margin-bottom:.1rem}
+
+/* ── EXERCISE BOX ── */
+.exercise-section{background:linear-gradient(160deg,rgba(16,185,129,.06) 0%,transparent 60%)}
+.exercise-box{background:var(--card);border:2px solid rgba(16,185,129,.3);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.exercise-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.exercise-header .ex-icon{width:44px;height:44px;background:rgba(16,185,129,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.exercise-header h3{font-size:1.1rem;font-weight:700;color:var(--green)}
+.exercise-header p{font-size:.85rem;color:var(--muted)}
+.ex-steps{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+.ex-step{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.ex-step-num{width:26px;height:26px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;color:#fff}
+.ex-step p{font-size:.88rem;color:var(--text)}
+.ex-step p strong{color:var(--green)}
+
+/* ── TABLE DEMO (visual mockup of a Word table) ── */
+.word-table-demo{background:#fff;border-radius:8px;overflow:hidden;border:1px solid #ccc;margin-top:1rem}
+.wt-header{background:#2e74b5;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0}
+.wt-header div{padding:.4rem .6rem;font-size:.62rem;font-weight:700;color:#fff;border-right:1px solid rgba(255,255,255,.3)}
+.wt-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-bottom:1px solid #ddd}
+.wt-row:last-child{border-bottom:none}
+.wt-row:hover{background:#eef4ff}
+.wt-row div{padding:.35rem .6rem;font-size:.6rem;color:#333;border-right:1px solid #e0e0e0}
+.wt-row div:last-child{border-right:none}
+.wt-total{background:#e8f0fe;display:grid;grid-template-columns:2fr 1fr 1fr 1fr}
+.wt-total div{padding:.4rem .6rem;font-size:.62rem;font-weight:700;color:#1a56c4;border-right:1px solid #b8d0f5}
+
+/* ── IMAGE WRAP DEMO ── */
+.wrap-demo{background:#fff;border-radius:8px;padding:1rem;border:1px solid #ccc;margin-top:1rem;min-height:110px;position:relative}
+.wrap-demo-img{width:70px;height:70px;background:linear-gradient(135deg,#2b7cd3,#8b5cf6);border-radius:6px;position:absolute;top:12px;left:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.wrap-demo-text{margin-left:90px;font-size:.6rem;color:#555;line-height:1.6}
+.wrap-demo-text p{margin-bottom:.3rem}
+.wrap-label{font-size:.65rem;font-weight:700;color:#2e74b5;margin-bottom:.4rem}
+
+/* ── INSERTION TYPE CARDS ── */
+.insert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:1.2rem}
+.insert-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;text-align:center;transition:.2s}
+.insert-card:hover{border-color:var(--word-blue);transform:translateY(-2px)}
+.insert-card .ic-icon{font-size:1.8rem;margin-bottom:.5rem}
+.insert-card h4{font-size:.9rem;font-weight:700;margin-bottom:.3rem}
+.insert-card p{font-size:.78rem;color:var(--muted)}
+
+/* ── QUIZ ── */
+.quiz-container{margin-top:2rem}
+.quiz-progress-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--word-blue),var(--yellow));border-radius:3px;transition:.3s}
+.quiz-counter{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quiz-question{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem}
+.quiz-option{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:.2s;font-size:.92rem}
+.quiz-option:hover:not(.disabled){border-color:var(--word-blue);background:rgba(43,124,211,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.12)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-option.disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:6px;background:rgba(43,124,211,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;color:var(--word-blue)}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{margin-top:1rem;padding:.85rem 1rem;background:rgba(43,124,211,.1);border-left:3px solid var(--word-blue);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text);display:none}
+.quiz-explain.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+#quiz-result{text-align:center;padding:2.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;display:none}
+.result-emoji{font-size:4rem;margin-bottom:1rem}
+.result-score{font-size:3rem;font-weight:800;color:var(--word-blue);margin:.5rem 0}
+.result-msg{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* ── CIERRE ── */
+#cierre{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(43,124,211,.2) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:1rem}
+.quote{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;letter-spacing:-0.5px;line-height:1.25}
+.quote em{color:var(--yellow);font-style:normal}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .two-col,.agenda-grid,.compare-row{grid-template-columns:1fr}
+  nav{display:none}
+  h2{font-size:1.8rem}
+  .shortcuts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<header>
+  <div class="logo-header">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5" stroke-dasharray="70 43"/>
+      <path d="M14 20 L20 13 L26 20" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 25 L20 18 L26 25" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+    </svg>
+    AVANZA · Módulo 2
+  </div>
+  <nav>
+    <a href="#hero">Inicio</a>
+    <a href="#tablas">Tablas</a>
+    <a href="#formato-tabla">Formato</a>
+    <a href="#imagenes">Imágenes</a>
+    <a href="#ajuste">Ajuste</a>
+    <a href="#titulos-ilustraciones">Títulos</a>
+    <a href="#referencias-cruzadas">Referencias</a>
+    <a href="#ejercicio1">Ejercicio 1</a>
+    <a href="#ejercicio2">Ejercicio 2</a>
+    <a href="#ejercicio3">Ejercicio 3</a>
+    <a href="#quiz-section">Quiz</a>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="container" style="text-align:center">
+    <div style="margin:0 auto 1.5rem">
+      <svg width="80" height="80" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" opacity=".3"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+    </div>
+    <div class="hero-badge">📘 Formación Continua · Módulo 2 · Clase 3</div>
+    <h1 class="hero-title">Tablas, Imágenes,<br>Títulos y <span>Referencias</span><br>Cruzadas en Word</h1>
+    <p class="hero-sub" style="margin:1rem auto 2rem">Aprende a organizar datos en tablas, integrar imágenes, etiquetar ilustraciones con numeración automática y crear referencias cruzadas dinámicas en tus documentos profesionales.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#agenda" class="btn">Ver agenda →</a>
+      <a href="#quiz-section" class="btn btn-outline">Ir al quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     AGENDA
+══════════════════════════════════ -->
+<section id="agenda">
+  <div class="container">
+    <div class="section-tag">Agenda</div>
+    <h2>¿Qué aprenderemos <span>hoy</span>?</h2>
+    <p class="lead">En esta clase dominarás cuatro herramientas esenciales para crear documentos profesionales en Word: tablas, imágenes, títulos de ilustraciones y referencias cruzadas.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item"><div class="agenda-num">1</div><div><strong>¿Qué es una tabla y para qué sirve?</strong><br><span style="font-size:.82rem;color:var(--muted)">Organizar información de forma clara</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">2</div><div><strong>Insertar y dimensionar tablas</strong><br><span style="font-size:.82rem;color:var(--muted)">Desde el menú y desde la cuadrícula</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">3</div><div><strong>Dar formato a una tabla</strong><br><span style="font-size:.82rem;color:var(--muted)">Estilos, bordes, sombreado y alineación</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">4</div><div><strong>Combinar y dividir celdas</strong><br><span style="font-size:.82rem;color:var(--muted)">Estructuras complejas sin complicaciones</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">5</div><div><strong>Insertar imágenes en Word</strong><br><span style="font-size:.82rem;color:var(--muted)">Desde archivo, en línea y capturas</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">6</div><div><strong>Ajuste de texto alrededor de imágenes</strong><br><span style="font-size:.82rem;color:var(--muted)">Cuadrado, estrecho, detrás del texto y más</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">7</div><div><strong>Títulos de ilustraciones y tablas</strong><br><span style="font-size:.82rem;color:var(--muted)">Insertar título, numeración automática, etiquetas</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">8</div><div><strong>Referencias cruzadas en Word</strong><br><span style="font-size:.82rem;color:var(--muted)">Vincular texto a figuras, tablas y encabezados</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">9</div><div><strong>Ejercicios prácticos</strong><br><span style="font-size:.82rem;color:var(--muted)">Tabla de inventario · Informe con imagen · Informe con títulos y referencias</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">10</div><div><strong>Quiz de repaso</strong><br><span style="font-size:.82rem;color:var(--muted)">12 preguntas para consolidar lo aprendido</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 1 — ¿QUÉ ES UNA TABLA?
+══════════════════════════════════ -->
+<section id="tablas">
+  <div class="container">
+    <div class="section-tag">Tablas · Parte 1</div>
+    <h2>¿Qué es una <span>tabla</span> y para qué sirve?</h2>
+    <p class="lead">Una tabla es una cuadrícula de filas y columnas que organiza información de manera visual y ordenada, facilitando la comparación y lectura de datos.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="highlight">
+          <p><strong>Analogía:</strong> Piensa en una tabla como una hoja de cálculo incrustada dentro de tu documento. Cada casilla se llama <strong>celda</strong>, las líneas horizontales son <strong>filas</strong> y las verticales son <strong>columnas</strong>.</p>
+        </div>
+
+        <div style="margin-top:1.5rem">
+          <p style="font-weight:700;margin-bottom:.75rem">¿Cuándo usar una tabla en Word?</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">✓</div>
+              <div class="step-content">
+                <h4>Comparar información</h4>
+                <p>Planes de precios, características de productos, horarios de trabajo</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">✓</div>
+              <div class="step-content">
+                <h4>Presentar datos numéricos</h4>
+                <p>Presupuestos, listas de calificaciones, inventarios, reportes</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">✓</div>
+              <div class="step-content">
+                <h4>Crear formularios</h4>
+                <p>Hojas de registro, fichas de datos, formatos con campos</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">✓</div>
+              <div class="step-content">
+                <h4>Organizar contenido en columnas</h4>
+                <p>Currículum vitae, catálogos, listas estructuradas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Ejemplo: Tabla de presupuesto en Word</p>
+        <div class="word-table-demo">
+          <div class="wt-header">
+            <div>Concepto</div><div>Cantidad</div><div>Precio unit.</div><div>Total</div>
+          </div>
+          <div class="wt-row"><div>Laptop Dell Inspiron</div><div>2</div><div>$8,500</div><div>$17,000</div></div>
+          <div class="wt-row"><div>Mouse inalámbrico</div><div>5</div><div>$350</div><div>$1,750</div></div>
+          <div class="wt-row"><div>Teclado mecánico</div><div>3</div><div>$1,200</div><div>$3,600</div></div>
+          <div class="wt-row"><div>Monitor 24"</div><div>2</div><div>$4,900</div><div>$9,800</div></div>
+          <div class="wt-total">
+            <div style="grid-column:1/4">Total general</div><div>$32,150</div>
+          </div>
+        </div>
+        <div class="highlight green" style="margin-top:.8rem">
+          <p><strong>Nota:</strong> A diferencia de Excel, las tablas en Word están pensadas para <strong>presentación visual</strong>, no para cálculos complejos. Para cálculos avanzados, usa Excel e inserta el archivo en Word.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 2 — INSERTAR TABLAS
+══════════════════════════════════ -->
+<section id="insertar-tabla" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Tablas · Parte 2</div>
+    <h2>Insertar y <span>dimensionar</span> una tabla</h2>
+    <p class="lead">Word ofrece tres formas de insertar una tabla. Elige la que mejor se adapte a tu situación.</p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🟦</div>
+        <h3>Cuadrícula visual</h3>
+        <p>Insertar → Tabla → arrastra sobre la cuadrícula para elegir filas y columnas. Ideal para tablas pequeñas (hasta 10×8). Rápida e intuitiva.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <h3>Insertar tabla (exacta)</h3>
+        <p>Insertar → Tabla → <strong>Insertar tabla…</strong> → escribe el número exacto de columnas y filas. Útil cuando necesitas más de 10 columnas o dimensiones precisas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">✏️</div>
+        <h3>Dibujar tabla</h3>
+        <p>Insertar → Tabla → <strong>Dibujar tabla</strong>. El cursor se convierte en un lápiz. Dibuja el contorno y luego las divisiones internas. Para estructuras muy personalizadas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h3>Convertir texto a tabla</h3>
+        <p>Selecciona texto separado por comas, tabulaciones o punto y coma → Insertar → Tabla → <strong>Convertir texto en tabla</strong>. Word genera la tabla automáticamente.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">Pasos para insertar una tabla básica (método cuadrícula)</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Coloca el cursor en el documento</h4>
+            <p>Haz clic en el lugar donde deseas insertar la tabla</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Ve a la pestaña Insertar</h4>
+            <p>En la cinta de opciones, haz clic en la pestaña <span class="key">Insertar</span></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Haz clic en el botón "Tabla"</h4>
+            <p>Se despliega la cuadrícula y el menú de opciones de tabla</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Arrastra sobre la cuadrícula</h4>
+            <p>Mueve el cursor sobre las celdas resaltadas: por ejemplo, 4 columnas × 5 filas</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Haz clic para confirmar</h4>
+            <p>La tabla se inserta en el documento. El cursor queda en la primera celda, listo para escribir</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight yellow" style="margin-top:1.5rem">
+      <p><strong>Tip — Navegar en la tabla:</strong> Usa <span class="key">Tab</span> para avanzar de celda en celda (de izquierda a derecha). Al llegar a la última celda y presionar <span class="key">Tab</span>, Word agrega automáticamente una nueva fila.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 3 — FORMATO DE TABLA
+══════════════════════════════════ -->
+<section id="formato-tabla">
+  <div class="container">
+    <div class="section-tag">Tablas · Parte 3</div>
+    <h2>Dar <span>formato</span> a una tabla</h2>
+    <p class="lead">Una tabla bien formateada comunica profesionalismo. Word tiene una pestaña contextual "Diseño de tabla" que aparece al hacer clic dentro de cualquier tabla.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Documento1 — Microsoft Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item">Archivo</div>
+            <div class="mockup-menu-item">Inicio</div>
+            <div class="mockup-menu-item">Insertar</div>
+            <div class="mockup-menu-item">Diseño</div>
+            <div class="mockup-menu-item active" style="background:#1a4a8a">Diseño de tabla ★</div>
+            <div class="mockup-menu-item active" style="background:#1a4a8a">Presentación ★</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn active">✓ Fila encabezado</div></div>
+              <div class="ribbon-btns"><div class="rbtn">Fila totales</div></div>
+              <div class="ribbon-btns"><div class="rbtn">✓ Filas con bandas</div></div>
+              <div class="ribbon-group-name">Opciones de estilo</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns">
+                <div class="rbtn active" style="background:#2b7cd3;color:#fff">■</div>
+                <div class="rbtn">■</div><div class="rbtn">■</div><div class="rbtn">■</div>
+              </div>
+              <div class="ribbon-group-name">Estilos de tabla</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">Sombreado ▾</div></div>
+              <div class="ribbon-btns"><div class="rbtn">Bordes ▾</div></div>
+              <div class="ribbon-group-name">Bordes</div>
+            </div>
+          </div>
+          <div class="mockup-doc" style="padding:.6rem 1rem">
+            <div class="word-table-demo" style="margin-top:0">
+              <div class="wt-header"><div>Producto</div><div>Stock</div><div>Precio</div><div>Estado</div></div>
+              <div class="wt-row"><div>Laptop</div><div>12</div><div>$8,500</div><div style="color:green">✓ Activo</div></div>
+              <div class="wt-row" style="background:#f0f4ff"><div>Monitor</div><div>5</div><div>$4,900</div><div style="color:green">✓ Activo</div></div>
+              <div class="wt-row"><div>Teclado</div><div>0</div><div>$1,200</div><div style="color:red">✗ Sin stock</div></div>
+            </div>
+          </div>
+          <div class="mockup-statusbar"><span>Página 1</span><span>Tabla: Fila 2, Col 3</span></div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:1rem">Herramientas de formato disponibles</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Herramienta</th><th>Dónde encontrarla</th><th>Para qué sirve</th></tr></thead>
+            <tbody>
+              <tr><td>Estilos de tabla</td><td>Diseño de tabla → galería</td><td>Aplica colores y bordes predefinidos con un clic</td></tr>
+              <tr><td>Sombreado</td><td>Diseño de tabla → Sombreado</td><td>Cambia el color de fondo de celdas seleccionadas</td></tr>
+              <tr><td>Bordes</td><td>Diseño de tabla → Bordes</td><td>Define qué líneas son visibles y su grosor</td></tr>
+              <tr><td>Alineación de celda</td><td>Presentación → Alineación</td><td>Centra o alinea el texto dentro de cada celda</td></tr>
+              <tr><td>Alto de fila / Ancho de col.</td><td>Presentación → Tamaño de celda</td><td>Define dimensiones exactas en centímetros</td></tr>
+              <tr><td>Fila de encabezado</td><td>Diseño de tabla → Opciones</td><td>Resalta la primera fila como título con formato especial</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="highlight" style="margin-top:1rem">
+          <p><strong>Acceso rápido:</strong> Haz clic derecho sobre cualquier celda → <strong>Propiedades de tabla</strong> para acceder a todas las opciones en un solo cuadro de diálogo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 4 — COMBINAR / DIVIDIR
+══════════════════════════════════ -->
+<section id="combinar" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Tablas · Parte 4</div>
+    <h2>Combinar y <span>dividir</span> celdas</h2>
+    <p class="lead">Combinar celdas une dos o más celdas en una sola — ideal para encabezados que abarcan varias columnas. Dividir hace lo contrario.</p>
+
+    <div class="compare-row">
+      <div class="compare-col good">
+        <h4>Combinar celdas</h4>
+        <ul>
+          <li>Selecciona las celdas a unir (clic + arrastre)</li>
+          <li>Clic derecho → <strong>Combinar celdas</strong></li>
+          <li>O: Presentación → Combinar → Combinar celdas</li>
+          <li>Ideal para títulos que ocupan toda una fila</li>
+          <li>También para unir columnas en encabezados dobles</li>
+        </ul>
+      </div>
+      <div class="compare-col" style="border-color:rgba(139,92,246,.3)">
+        <h4 style="color:var(--purple)">Dividir celdas</h4>
+        <ul>
+          <li>Haz clic en la celda que deseas dividir</li>
+          <li>Presentación → Combinar → <strong>Dividir celdas</strong></li>
+          <li>Indica cuántas columnas y filas quieres crear</li>
+          <li>Útil para subdividir un campo en partes menores</li>
+          <li>También puedes dividir toda la tabla: Dividir tabla</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+      <p style="font-weight:700;margin-bottom:.5rem">Caso práctico — Encabezado combinado</p>
+      <div class="word-table-demo">
+        <div style="display:grid;grid-template-columns:1fr;background:#2e74b5">
+          <div style="padding:.4rem .6rem;font-size:.62rem;font-weight:700;color:#fff;text-align:center">REPORTE DE VENTAS — PRIMER TRIMESTRE 2025</div>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;background:#4a90d9">
+          <div style="padding:.35rem .6rem;font-size:.6rem;color:#fff;font-weight:600;border-right:1px solid rgba(255,255,255,.3)">Vendedor</div>
+          <div style="padding:.35rem .6rem;font-size:.6rem;color:#fff;font-weight:600;border-right:1px solid rgba(255,255,255,.3)">Enero</div>
+          <div style="padding:.35rem .6rem;font-size:.6rem;color:#fff;font-weight:600;border-right:1px solid rgba(255,255,255,.3)">Febrero</div>
+          <div style="padding:.35rem .6rem;font-size:.6rem;color:#fff;font-weight:600">Marzo</div>
+        </div>
+        <div class="wt-row"><div>Ana García</div><div>$45,000</div><div>$52,000</div><div>$48,500</div></div>
+        <div class="wt-row" style="background:#f0f4ff"><div>Luis Pérez</div><div>$38,000</div><div>$41,000</div><div>$55,200</div></div>
+        <div class="wt-total"><div style="grid-column:1/4">Total trimestre</div><div>$279,700</div></div>
+      </div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.4rem">↑ La primera fila es una celda combinada que abarca las 4 columnas — se logra seleccionando toda la fila y eligiendo "Combinar celdas"</p>
+    </div>
+
+    <div class="highlight yellow" style="margin-top:1rem">
+      <p><strong>Eliminar filas o columnas:</strong> Haz clic derecho sobre la fila o columna seleccionada → <strong>Eliminar filas</strong> o <strong>Eliminar columnas</strong>. Para agregar: clic derecho → Insertar → Insertar filas arriba/abajo o Insertar columnas a la izquierda/derecha.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 5 — IMÁGENES
+══════════════════════════════════ -->
+<section id="imagenes">
+  <div class="container">
+    <div class="section-tag">Imágenes · Parte 1</div>
+    <h2>Insertar <span>imágenes</span> en Word</h2>
+    <p class="lead">Word permite insertar imágenes desde diferentes fuentes. Cada opción tiene su caso de uso según el origen de la imagen que necesitas.</p>
+
+    <div class="insert-grid">
+      <div class="insert-card">
+        <div class="ic-icon">🖼️</div>
+        <h4>Desde este dispositivo</h4>
+        <p>Abre el explorador de archivos para seleccionar una imagen guardada en tu computadora (JPG, PNG, GIF, BMP, SVG…)</p>
+      </div>
+      <div class="insert-card">
+        <div class="ic-icon">🌐</div>
+        <h4>Imágenes en línea</h4>
+        <p>Busca imágenes de Bing directamente desde Word. Útil si no tienes la imagen guardada localmente.</p>
+      </div>
+      <div class="insert-card">
+        <div class="ic-icon">📋</div>
+        <h4>Captura de pantalla</h4>
+        <p>Insertar → Captura de pantalla. Word toma una captura de cualquier ventana abierta en tu escritorio.</p>
+      </div>
+      <div class="insert-card">
+        <div class="ic-icon">🎨</div>
+        <h4>Imágenes de archivo</h4>
+        <p>Colección de iconos, ilustraciones y fotografías de stock incluidas con Microsoft 365.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">Pasos para insertar una imagen desde tu computadora</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Coloca el cursor donde quieres la imagen</h4>
+            <p>Haz clic en el punto del documento donde deseas insertar la imagen</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Ve a Insertar → Imágenes</h4>
+            <p>En la cinta, haz clic en <span class="key">Insertar</span> y luego en el botón <strong>Imágenes</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Selecciona "Desde este dispositivo…"</h4>
+            <p>Se abre el explorador de archivos de Windows</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Navega hasta la imagen y selecciónala</h4>
+            <p>Haz doble clic en el archivo o selecciónalo y haz clic en <strong>Insertar</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Ajusta el tamaño si es necesario</h4>
+            <p>Arrastra los controladores de esquina (manteniendo proporciones) o usa <span class="key">Formato de imagen</span> → Alto/Ancho exacto</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-top:1.5rem">
+      <p><strong>Tip — Mantener proporciones:</strong> Al redimensionar una imagen, siempre arrastra desde las <strong>esquinas</strong> (no desde los lados). También puedes marcar la casilla "Bloquear relación de aspecto" en Formato de imagen → Tamaño para evitar deformaciones.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 6 — AJUSTE DE TEXTO
+══════════════════════════════════ -->
+<section id="ajuste">
+  <div class="container">
+    <div class="section-tag">Imágenes · Parte 2</div>
+    <h2>Ajuste de texto <span>alrededor</span> de imágenes</h2>
+    <p class="lead">El ajuste de texto define cómo se relaciona la imagen con el texto que la rodea. Es uno de los conceptos más importantes para lograr un diseño profesional.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tipo de ajuste</th><th>Comportamiento</th><th>Cuándo usarlo</th></tr></thead>
+            <tbody>
+              <tr><td>En línea con el texto</td><td>La imagen se comporta como un carácter del texto</td><td>Íconos pequeños dentro de un párrafo</td></tr>
+              <tr><td>Cuadrado</td><td>El texto rodea el borde rectangular de la imagen</td><td>Fotos en columnas con texto al lado</td></tr>
+              <tr><td>Estrecho</td><td>El texto sigue el contorno real de la imagen</td><td>Imágenes con forma irregular (PNG transparente)</td></tr>
+              <tr><td>Transparente</td><td>Igual que estrecho pero más preciso (sigue la silueta)</td><td>Logos o ilustraciones con fondo transparente</td></tr>
+              <tr><td>Detrás del texto</td><td>La imagen queda bajo el texto (marca de agua)</td><td>Fondos, marcas de agua, papelería</td></tr>
+              <tr><td>Delante del texto</td><td>La imagen tapa el texto que queda debajo</td><td>Superposición decorativa intencional</td></tr>
+              <tr><td>Arriba y abajo</td><td>El texto se interrumpe arriba y debajo de la imagen</td><td>Imágenes centradas que ocupan el ancho completo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">¿Cómo cambiar el ajuste?</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Haz clic en la imagen</h4>
+              <p>Aparece la pestaña contextual <strong>Formato de imagen</strong> en la cinta</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Haz clic en "Ajustar texto"</h4>
+              <p>En el grupo Organizar, o usa el ícono <strong>☰</strong> que aparece al lado de la imagen al seleccionarla</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Elige el tipo de ajuste</h4>
+              <p>Selecciona la opción deseada del menú desplegable</p>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-weight:700;margin:1.2rem 0 .5rem">Vista previa — Ajuste "Cuadrado"</p>
+        <div class="wrap-demo">
+          <div class="wrap-demo-img">🖼️</div>
+          <div class="wrap-demo-text">
+            <div class="wrap-label">Ajuste: Cuadrado</div>
+            <p>El texto fluye alrededor del borde rectangu­lar de la imagen, creando un espacio uniforme en todos los lados. Es el ajuste más utilizado en documentos con fotos e ilustraciones.</p>
+            <p>Puedes mover la imagen libremente arrastrándola y el texto se reaco­moda de forma automática.</p>
+          </div>
+        </div>
+
+        <div class="highlight green" style="margin-top:.8rem">
+          <p><strong>Acceso rápido:</strong> Al seleccionar una imagen, aparece el ícono <strong>☰</strong> (Opciones de diseño) flotante justo a su lado derecho. Haz clic para cambiar el ajuste sin ir a la cinta.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-grid" style="margin-top:2rem">
+      <div class="tip">
+        <div class="tip-icon">📐</div>
+        <strong>Alinear imágenes</strong>
+        <p>Formato de imagen → Organizar → Alinear → Centrar horizontalmente / Centrar verticalmente</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔲</div>
+        <strong>Recortar imagen</strong>
+        <p>Selecciona la imagen → Formato de imagen → Recortar. Arrastra los bordes para eliminar partes no deseadas.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🎨</div>
+        <strong>Estilos de imagen</strong>
+        <p>Formato de imagen → galería de estilos. Aplica sombras, reflejos, bordes redondeados y marcos con un clic.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">♻️</div>
+        <strong>Comprimir imágenes</strong>
+        <p>Formato de imagen → Comprimir imágenes. Reduce el tamaño del archivo cuando el documento tiene muchas fotos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 7 — TÍTULOS DE ILUSTRACIONES
+══════════════════════════════════ -->
+<section id="titulos-ilustraciones" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Imágenes · Parte 3</div>
+    <h2>Títulos de <span>ilustraciones</span> y tablas</h2>
+    <p class="lead">Un título (o pie de figura) es una etiqueta numerada automáticamente que Word agrega debajo de una imagen, tabla o ecuación. Es la base para crear referencias cruzadas y un índice de figuras profesional.</p>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">¿Cómo insertar un título?</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Selecciona la imagen o tabla</h4>
+              <p>Haz clic sobre la imagen o dentro de la tabla a la que quieres agregar el título</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Accede a "Insertar título" — dos rutas</h4>
+              <p><strong>Ruta 1:</strong> Clic derecho sobre la imagen → <strong>Insertar título…</strong><br>
+              <strong>Ruta 2:</strong> Pestaña <span class="key">Referencias</span> → grupo Títulos → <strong>Insertar título</strong></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Elige la etiqueta y escribe la descripción</h4>
+              <p>Selecciona la etiqueta (<strong>Figura</strong>, <strong>Tabla</strong> o <strong>Ecuación</strong>) y escribe el texto descriptivo después del número generado automáticamente</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Confirma con Aceptar</h4>
+              <p>Word inserta el texto <strong>"Figura 1. Descripción"</strong> debajo de la imagen. El número es automático: la siguiente figura será Figura 2, etc.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Cuadro de diálogo — Insertar título</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Insertar título</span>
+            <div class="mockup-controls"><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-doc" style="padding:1rem 1.2rem;min-height:auto">
+            <p style="font-size:.65rem;color:#444;margin-bottom:.4rem"><strong>Título:</strong></p>
+            <div style="background:#fff;border:1px solid #999;border-radius:3px;padding:.3rem .5rem;font-size:.65rem;color:#222;margin-bottom:.7rem">Figura 1. Diagrama de red del área de TI</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.6rem">
+              <div>
+                <p style="font-size:.6rem;color:#555;margin-bottom:.2rem"><strong>Etiqueta:</strong></p>
+                <div style="background:#fff;border:1px solid #999;border-radius:3px;padding:.25rem .4rem;font-size:.6rem;color:#222">Figura ▾</div>
+              </div>
+              <div>
+                <p style="font-size:.6rem;color:#555;margin-bottom:.2rem"><strong>Posición:</strong></p>
+                <div style="background:#fff;border:1px solid #999;border-radius:3px;padding:.25rem .4rem;font-size:.6rem;color:#222">Debajo del elemento ▾</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:.4rem;margin-bottom:.5rem">
+              <div style="background:#e0e0e0;border:1px solid #bbb;border-radius:3px;padding:.2rem .5rem;font-size:.6rem;color:#333">Nueva etiqueta…</div>
+              <div style="background:#e0e0e0;border:1px solid #bbb;border-radius:3px;padding:.2rem .5rem;font-size:.6rem;color:#333">Numeración…</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:.4rem">
+              <div style="background:#2e74b5;color:#fff;border-radius:3px;padding:.25rem .7rem;font-size:.6rem;font-weight:700">Aceptar</div>
+              <div style="background:#e0e0e0;border:1px solid #bbb;border-radius:3px;padding:.25rem .6rem;font-size:.6rem;color:#333">Cancelar</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:.8rem;background:#fff;border-radius:8px;padding:.8rem 1rem;border:1px solid #ccc">
+          <div style="width:100%;height:60px;background:linear-gradient(135deg,#2b7cd3,#8b5cf6);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:.4rem">🖼️</div>
+          <p style="font-size:.62rem;color:#555;text-align:center;font-style:italic">Figura 1. Diagrama de red del área de TI</p>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.4rem">↑ Así se ve el título insertado debajo de la imagen en Word</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">Etiquetas disponibles y cuándo usarlas</p>
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">🖼️</div>
+          <h3>Figura</h3>
+          <p>Para imágenes, fotografías, diagramas, mapas y capturas de pantalla. Es la etiqueta más común en informes y trabajos académicos.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>Tabla</h3>
+          <p>Para tablas de datos. El título suele colocarse <strong>encima</strong> de la tabla (a diferencia de las figuras, cuyo título va debajo). Cambia la posición en el diálogo.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">➗</div>
+          <h3>Ecuación</h3>
+          <p>Para fórmulas matemáticas. Word numera las ecuaciones automáticamente igual que las figuras. Muy usado en documentos técnicos y científicos.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">✏️</div>
+          <h3>Etiqueta personalizada</h3>
+          <p>Haz clic en <strong>"Nueva etiqueta…"</strong> dentro del diálogo para crear tu propia etiqueta: "Gráfico", "Mapa", "Anexo", etc.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight yellow" style="margin-top:1.5rem">
+      <p><strong>Numeración automática:</strong> Si eliminas o reordenas figuras, los números pueden quedar desactualizados. Selecciona todo el documento (<span class="key">Ctrl</span>+<span class="key">A</span>) y presiona <span class="key">F9</span> para actualizar todos los campos de numeración en un solo paso.</p>
+    </div>
+    <div class="highlight purple" style="margin-top:1rem">
+      <p><strong>Índice de figuras:</strong> Una vez que tienes títulos insertados, puedes generar un índice automático: <strong>Referencias → Insertar tabla de ilustraciones</strong>. Word lista todas las figuras o tablas numeradas con su página correspondiente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 8 — REFERENCIAS CRUZADAS
+══════════════════════════════════ -->
+<section id="referencias-cruzadas" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Imágenes · Parte 4</div>
+    <h2>Referencias <span>cruzadas</span> en Word</h2>
+    <p class="lead">Una referencia cruzada es un vínculo activo dentro del mismo documento que apunta a otro elemento: una figura, una tabla, un encabezado o un marcador. Cuando el elemento referenciado cambia de número o de página, la referencia se actualiza automáticamente.</p>
+
+    <div class="highlight green" style="margin-bottom:1.5rem">
+      <p><strong>Ejemplo real:</strong> En un informe escribes "como se muestra en la <strong>Figura 3</strong>" y ese "Figura 3" es un enlace que actualiza su número si agregas o quitas figuras antes. No tienes que corregir manualmente 20 referencias en un documento de 40 páginas.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Pasos para insertar una referencia cruzada</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Coloca el cursor en el texto</h4>
+              <p>Escribe la oración hasta el punto donde quieres insertar la referencia, ej: <em>"…como se muestra en la "</em></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Ve a Referencias → Referencia cruzada</h4>
+              <p>Pestaña <span class="key">Referencias</span> → grupo Títulos → botón <strong>Referencia cruzada</strong>. Se abre el cuadro de diálogo.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Selecciona el tipo de referencia</h4>
+              <p>En "Tipo de referencia" elige: <strong>Figura</strong>, <strong>Tabla</strong>, <strong>Encabezado</strong>, <strong>Marcador</strong> o <strong>Nota al pie</strong></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Elige qué insertar</h4>
+              <p>En "Insertar referencia a" selecciona qué texto aparecerá: <strong>Solo etiqueta y número</strong> (ej: "Figura 3"), <strong>Número de página</strong> (ej: "página 12"), o <strong>Texto completo del título</strong></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Selecciona el elemento destino</h4>
+              <p>En la lista inferior, haz clic en la figura, tabla o encabezado específico al que quieres apuntar</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-content">
+              <h4>Haz clic en Insertar</h4>
+              <p>Word inserta la referencia como un campo activo (con fondo gris al editar). El cuadro permanece abierto para insertar más referencias si necesitas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Cuadro de diálogo — Referencia cruzada</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Referencia cruzada</span>
+            <div class="mockup-controls"><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-doc" style="padding:.9rem 1rem;min-height:auto">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.6rem">
+              <div>
+                <p style="font-size:.6rem;color:#555;margin-bottom:.2rem"><strong>Tipo de referencia:</strong></p>
+                <div style="background:#e8f0fe;border:1px solid #2b7cd3;border-radius:3px;padding:.25rem .4rem;font-size:.6rem;color:#1a3a6e;font-weight:700">Figura ▾</div>
+              </div>
+              <div>
+                <p style="font-size:.6rem;color:#555;margin-bottom:.2rem"><strong>Insertar referencia a:</strong></p>
+                <div style="background:#fff;border:1px solid #999;border-radius:3px;padding:.25rem .4rem;font-size:.6rem;color:#222">Solo etiqueta y número ▾</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+              <input type="checkbox" checked readonly style="accent-color:#2b7cd3">
+              <span style="font-size:.6rem;color:#333">Insertar como hipervínculo</span>
+            </div>
+            <p style="font-size:.6rem;color:#555;margin-bottom:.3rem"><strong>Para qué título:</strong></p>
+            <div style="background:#fff;border:1px solid #bbb;border-radius:4px;padding:.3rem;min-height:60px">
+              <div style="font-size:.58rem;color:#333;padding:.2rem .4rem;margin-bottom:.2rem">Figura 1. Organigrama del departamento</div>
+              <div style="font-size:.58rem;color:#333;padding:.2rem .4rem;margin-bottom:.2rem">Figura 2. Flujo del proceso de compras</div>
+              <div style="font-size:.58rem;color:#1a56c4;background:#e8f0fe;padding:.2rem .4rem;border-radius:2px;font-weight:700">Figura 3. Diagrama de red del área de TI ← seleccionada</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:.4rem;margin-top:.6rem">
+              <div style="background:#2e74b5;color:#fff;border-radius:3px;padding:.25rem .7rem;font-size:.6rem;font-weight:700">Insertar</div>
+              <div style="background:#e0e0e0;border:1px solid #bbb;border-radius:3px;padding:.25rem .6rem;font-size:.6rem;color:#333">Cerrar</div>
+            </div>
+          </div>
+        </div>
+        <div class="highlight" style="margin-top:.8rem">
+          <p><strong>Hipervínculo activo:</strong> Deja marcada la casilla <strong>"Insertar como hipervínculo"</strong>. En el documento el lector puede hacer <span class="key">Ctrl</span>+clic sobre "Figura 3" para saltar directamente a esa figura.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">Tipos de referencia y sus usos</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tipo de referencia</th><th>Requisito previo</th><th>Texto que inserta (ejemplo)</th><th>Cuándo usarlo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Figura</td><td>Título insertado con etiqueta "Figura"</td><td>"Figura 3" / "página 15"</td><td>Mencionar una imagen en el texto del informe</td></tr>
+            <tr><td>Tabla</td><td>Título insertado con etiqueta "Tabla"</td><td>"Tabla 2" / "véase Tabla 2"</td><td>Referirse a una tabla de datos desde otro párrafo</td></tr>
+            <tr><td>Encabezado</td><td>Texto con estilo Título 1 / Título 2 aplicado</td><td>"3. Resultados" / "página 8"</td><td>Indicar "ver la sección X" con el nombre real del encabezado</td></tr>
+            <tr><td>Marcador</td><td>Marcador creado en Insertar → Marcador</td><td>Texto del marcador o número de página</td><td>Referenciar cualquier punto específico del documento</td></tr>
+            <tr><td>Nota al pie</td><td>Nota al pie insertada en el documento</td><td>"nota 5"</td><td>Cruzar notas al pie entre sí en textos académicos</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">¿Cómo se actualizan las referencias?</p>
+      <div class="compare-row">
+        <div class="compare-col good">
+          <h4>Actualizar un campo individual</h4>
+          <ul>
+            <li>Haz clic derecho sobre la referencia cruzada en el texto</li>
+            <li>Elige <strong>"Actualizar campo"</strong> del menú contextual</li>
+            <li>El número o la página se recalcula instantáneamente</li>
+            <li>Útil cuando solo cambió un elemento específico</li>
+          </ul>
+        </div>
+        <div class="compare-col" style="border-color:rgba(245,197,24,.3)">
+          <h4 style="color:var(--yellow)">Actualizar todo el documento</h4>
+          <ul>
+            <li>Selecciona todo con <span class="key">Ctrl</span>+<span class="key">A</span></li>
+            <li>Presiona <span class="key">F9</span> para actualizar todos los campos</li>
+            <li>Word recalcula numeración y páginas de todas las referencias</li>
+            <li>Hazlo siempre antes de imprimir o entregar el documento</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-grid" style="margin-top:2rem">
+      <div class="tip">
+        <div class="tip-icon">🔗</div>
+        <strong>Flujo recomendado</strong>
+        <p>Primero inserta las imágenes y tablas. Luego agrega los títulos. Por último, inserta las referencias cruzadas en el texto.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔢</div>
+        <strong>Referencia rota</strong>
+        <p>Si ves "Error: referencia no encontrada", el elemento al que apuntabas fue eliminado. Borra esa referencia cruzada y crea una nueva.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">📑</div>
+        <strong>Al exportar a PDF</strong>
+        <p>Antes de exportar, actualiza todos los campos con <span class="key">Ctrl</span>+<span class="key">A</span> + <span class="key">F9</span>. En PDF las referencias son texto fijo, ya no se actualizan.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🏷️</div>
+        <strong>Ver el código del campo</strong>
+        <p>Presiona <span class="key">Alt</span>+<span class="key">F9</span> para alternar entre ver el valor del campo y ver el código interno (ej: { REF _Ref123456 }).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     ATAJOS DE TECLADO
+══════════════════════════════════ -->
+<section id="atajos" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Referencia rápida</div>
+    <h2>Atajos de teclado <span>esenciales</span></h2>
+    <p class="lead">Combinaciones clave para trabajar más rápido con tablas, imágenes, títulos y referencias cruzadas.</p>
+    <div class="shortcuts-grid">
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Avanzar a la siguiente celda</span>
+        <div class="keys"><span class="key">Tab</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Retroceder a la celda anterior</span>
+        <div class="keys"><span class="key">Shift</span>+<span class="key">Tab</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Agregar fila al final de la tabla</span>
+        <div class="keys"><span class="key">Tab</span> (en última celda)</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Seleccionar toda la tabla</span>
+        <div class="keys"><span class="key">Alt</span>+<span class="key">5</span> (teclado numérico)</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Seleccionar columna completa</span>
+        <div class="keys">Clic en el borde superior de la columna</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Eliminar contenido de celda</span>
+        <div class="keys"><span class="key">Supr</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Mover imagen (ajuste libre)</span>
+        <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">↑</span><span class="key">↓</span> (flechas)</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Abrir formato de imagen</span>
+        <div class="keys">Doble clic en la imagen</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Copiar formato de celda</span>
+        <div class="keys"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">C</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Pegar formato en celda</span>
+        <div class="keys"><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">V</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Insertar título a imagen/tabla</span>
+        <div class="keys">Clic derecho → Insertar título…</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Actualizar todos los campos (numeración y refs.)</span>
+        <div class="keys"><span class="key">Ctrl</span>+<span class="key">A</span> → <span class="key">F9</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Actualizar un campo individual</span>
+        <div class="keys"><span class="key">F9</span> (con campo seleccionado)</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Ver / ocultar código de campo</span>
+        <div class="keys"><span class="key">Alt</span>+<span class="key">F9</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Saltar a destino de referencia cruzada</span>
+        <div class="keys"><span class="key">Ctrl</span>+clic sobre la referencia</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     EJERCICIO 1 — TABLA
+══════════════════════════════════ -->
+<section id="ejercicio1" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio 1: <span>Tabla de inventario</span></h2>
+    <p class="lead">Construirás una tabla de inventario profesional aplicando formato, combinación de celdas y estilos.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">📊</div>
+        <div>
+          <h3>Tabla de inventario de equipo de cómputo</h3>
+          <p>Objetivo: dominar la inserción, edición y formato de tablas en Word</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre un documento nuevo en Word. En la primera línea, escribe <strong>"INVENTARIO DE EQUIPO — ÁREA DE SISTEMAS"</strong> y aplica el estilo <strong>Título 1</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>Presiona <span class="key">Enter</span> para bajar una línea. Ve a <strong>Insertar → Tabla → cuadrícula</strong> y crea una tabla de <strong>5 columnas × 6 filas</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>En la <strong>primera fila</strong> (encabezados), escribe en cada celda: <strong>N°</strong> / <strong>Equipo</strong> / <strong>Marca</strong> / <strong>Estado</strong> / <strong>Responsable</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Rellena las <strong>5 filas siguientes</strong> con datos de equipos inventados (ej: 1 · Laptop · HP · En uso · Ana García).</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Selecciona la <strong>primera fila entera</strong>. Ve a <strong>Diseño de tabla</strong> y aplica un <strong>estilo de tabla</strong> con color de la galería (elige uno con encabezado azul). Activa "Fila de encabezado".</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Agrega una fila al final (presiona <span class="key">Tab</span> en la última celda). Combina las primeras 4 celdas de esta fila (selecciónalas → clic derecho → <strong>Combinar celdas</strong>) y escribe "Total de equipos:".</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>En la última celda escribe el número total. Aplica <strong>sombreado verde claro</strong> a esa celda: Diseño de tabla → Sombreado → elige el color.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Centra el texto de todas las celdas numéricas: selecciona la columna "N°" y ve a <strong>Presentación → Alinear en el centro</strong>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     EJERCICIO 2 — IMAGEN
+══════════════════════════════════ -->
+<section id="ejercicio2" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio 2: <span>Informe con imagen</span></h2>
+    <p class="lead">Crearás un mini-informe de una página que combina texto estructurado con una imagen correctamente ajustada.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">🖼️</div>
+        <div>
+          <h3>Portada + descripción con imagen incrustada</h3>
+          <p>Objetivo: insertar, redimensionar y ajustar el texto alrededor de una imagen</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>En un documento nuevo, escribe el título <strong>"Reporte de Actividades — Departamento de TI"</strong> con estilo <strong>Título 1</strong>. Debajo, escribe una fecha y nombre con estilo <strong>Normal</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>Escribe un párrafo de al menos 5 líneas describiendo actividades ficticias del departamento de TI. Usa estilo <strong>Normal</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Haz clic al inicio del párrafo. Ve a <strong>Insertar → Imágenes → Desde este dispositivo</strong> y selecciona cualquier imagen de tu computadora (puede ser una foto, un logo, cualquier imagen).</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Con la imagen seleccionada, haz clic en el ícono <strong>☰</strong> que aparece a su lado derecho y elige el ajuste <strong>"Cuadrado"</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Redimensiona la imagen a aproximadamente <strong>5 cm de ancho</strong>: Formato de imagen → Tamaño → Alto/Ancho. Asegúrate de que "Bloquear relación de aspecto" esté marcada.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Arrastra la imagen para que quede a la <strong>derecha del párrafo</strong>. Verifica que el texto fluye a la izquierda de la imagen.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>Con la imagen seleccionada, en <strong>Formato de imagen → Estilos de imagen</strong>, aplica un estilo con borde o sombra de la galería para darle un aspecto más profesional.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Guarda el documento con <span class="key">Ctrl</span>+<span class="key">G</span>. Compara tu resultado con el del compañero de al lado.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     EJERCICIO 3 — TÍTULOS Y REFERENCIAS
+══════════════════════════════════ -->
+<section id="ejercicio3" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio 3: <span>Informe con títulos y referencias cruzadas</span></h2>
+    <p class="lead">Crearás un informe técnico de dos páginas con una tabla y una imagen, ambas etiquetadas con títulos automáticos y referenciadas desde el texto.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">🔗</div>
+        <div>
+          <h3>Informe técnico con títulos de ilustraciones y referencias cruzadas</h3>
+          <p>Objetivo: insertar títulos automáticos y crear referencias cruzadas dinámicas en un documento real</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre un documento nuevo. Escribe el título <strong>"Informe de Equipos — Área de Sistemas"</strong> con estilo <strong>Título 1</strong>. Agrega un párrafo de introducción con al menos 3 líneas usando estilo <strong>Normal</strong>. En ese párrafo escribe la frase: <em>"…como se detalla en la "</em> (déjala incompleta por ahora).</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>Presiona <span class="key">Enter</span> dos veces. Inserta una tabla de <strong>4 columnas × 4 filas</strong> con datos de equipos (N°, Equipo, Estado, Responsable). Aplica un estilo con encabezado azul.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Haz clic dentro de la tabla. Ve a <strong>Referencias → Insertar título</strong>. Selecciona la etiqueta <strong>"Tabla"</strong>, cambia la posición a <strong>"Encima del elemento seleccionado"</strong> y escribe el texto descriptivo: <em>"Inventario de equipos de cómputo"</em>. Haz clic en <strong>Aceptar</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Debajo de la tabla, escribe un párrafo de análisis. Luego inserta una imagen desde tu computadora (<strong>Insertar → Imágenes → Desde este dispositivo</strong>). Aplica ajuste de texto <strong>"Cuadrado"</strong> y redimensiónala a unos 6 cm de ancho.</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Con la imagen seleccionada, haz clic derecho → <strong>Insertar título…</strong>. Selecciona la etiqueta <strong>"Figura"</strong>, posición <strong>"Debajo del elemento seleccionado"</strong> y escribe: <em>"Fotografía del equipo representativo"</em>. Acepta.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Vuelve al párrafo de introducción, coloca el cursor al final de la frase <em>"…como se detalla en la "</em>. Ve a <strong>Referencias → Referencia cruzada</strong>. Elige tipo <strong>"Tabla"</strong>, referencia a <strong>"Solo etiqueta y número"</strong>, selecciona la Tabla 1 y haz clic en <strong>Insertar</strong>. Cierra el cuadro.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>En el párrafo de análisis debajo de la tabla, escribe: <em>"En la "</em> y coloca el cursor al final. Abre <strong>Referencias → Referencia cruzada</strong>, elige tipo <strong>"Figura"</strong> y selecciona la Figura 1. Inserta y cierra.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Para verificar que todo funciona: selecciona todo con <span class="key">Ctrl</span>+<span class="key">A</span> y presiona <span class="key">F9</span>. Confirma que los números se muestran correctamente. Guarda con <span class="key">Ctrl</span>+<span class="key">G</span>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     QUIZ
+══════════════════════════════════ -->
+<section id="quiz-section" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Evaluación</div>
+    <h2>Quiz de <span>repaso</span></h2>
+    <p class="lead">12 preguntas para verificar que dominaste todos los temas de esta clase: tablas, imágenes, títulos de ilustraciones y referencias cruzadas.</p>
+
+    <div class="quiz-container">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpfill" style="width:0%"></div></div>
+        <div class="quiz-counter" id="qcounter">Pregunta 1 de 12</div>
+      </div>
+
+      <div id="quiz-box">
+        <div class="quiz-card" id="qcard"></div>
+        <div class="quiz-nav">
+          <span id="quiz-score-label" style="font-size:.85rem;color:var(--muted)">Correctas: 0</span>
+          <button class="btn" id="quiz-next" onclick="nextQ()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+
+      <div id="quiz-result">
+        <div class="result-emoji" id="res-emoji"></div>
+        <div class="result-score" id="res-score"></div>
+        <div class="result-msg" id="res-msg"></div>
+        <button class="btn" onclick="restartQuiz()">Reintentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CIERRE
+══════════════════════════════════ -->
+<section id="cierre">
+  <div class="container">
+    <div class="hero-badge" style="margin-bottom:1.5rem">✅ Clase 3 completada</div>
+    <div class="quote">Un documento con tablas claras,<br>imágenes bien colocadas y referencias<br>que se actualizan solas <em>habla por sí mismo</em>.</div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:500px;margin:1.5rem auto">
+      En la próxima clase aprenderemos a crear cartas y documentos personalizados para múltiples destinatarios usando la <strong>Combinación de correspondencia</strong>.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+      <a href="#hero" class="btn btn-outline">Volver al inicio ↑</a>
+    </div>
+    <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:center;gap:2rem;flex-wrap:wrap">
+      <span style="font-size:.8rem;color:var(--muted)">Módulo 2 · Clase 3</span>
+      <span style="font-size:.8rem;color:var(--muted)">Tablas e Imágenes en Word</span>
+      <span style="font-size:.8rem;color:var(--muted)">Formación Continua AVANZA</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ── PROGRESS BAR ── */
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+});
+
+/* ── QUIZ DATA ── */
+const questions=[
+  {
+    q:"¿Cuál es la forma más rápida de insertar una tabla pequeña (4×3) en Word?",
+    opts:["Insertar → Tabla → Insertar tabla... → escribir dimensiones","Insertar → Tabla → arrastrar sobre la cuadrícula visual","Dibujar tabla con el lápiz en el área del documento","Pegar una tabla copiada de Excel"],
+    correct:1,
+    explain:"La cuadrícula visual es la forma más rápida para tablas de hasta 10×8. Solo arrastra el cursor sobre las celdas resaltadas y haz clic para confirmar."
+  },
+  {
+    q:"¿Qué tecla usas para avanzar de celda en celda dentro de una tabla?",
+    opts:["Enter","Flecha derecha →","Tab","Ctrl + →"],
+    correct:2,
+    explain:"Tab avanza a la siguiente celda. Shift+Tab retrocede. Al presionar Tab en la última celda de la tabla, Word agrega automáticamente una nueva fila."
+  },
+  {
+    q:"Necesitas que una fila de encabezado ocupe todas las columnas de tu tabla. ¿Qué función de Word usas?",
+    opts:["Dividir celdas","Combinar celdas","Insertar fila arriba","Estilo de tabla encabezado"],
+    correct:1,
+    explain:"Combinar celdas une dos o más celdas seleccionadas en una sola. Selecciona todas las celdas de la fila → clic derecho → Combinar celdas."
+  },
+  {
+    q:"¿En qué pestaña aparecen las herramientas de formato de tabla (estilos, bordes, sombreado)?",
+    opts:["Insertar","Inicio","Diseño de tabla (pestaña contextual)","Disposición"],
+    correct:2,
+    explain:"'Diseño de tabla' es una pestaña contextual que SOLO aparece cuando tienes el cursor dentro de una tabla. Desde ahí accedes a estilos, bordes y sombreado."
+  },
+  {
+    q:"¿Cuál es la ruta correcta para insertar una imagen guardada en tu computadora?",
+    opts:["Inicio → Imagen → Desde archivo","Insertar → Imágenes → Desde este dispositivo","Diseño → Imagen → Explorador","Vista → Insertar → Imagen local"],
+    correct:1,
+    explain:"La ruta es: Insertar → Imágenes → Desde este dispositivo. Se abre el explorador de Windows para navegar hasta la imagen."
+  },
+  {
+    q:"¿Qué tipo de ajuste de texto debes usar si quieres que la imagen quede detrás del texto, como una marca de agua?",
+    opts:["Cuadrado","En línea con el texto","Detrás del texto","Estrecho"],
+    correct:2,
+    explain:"'Detrás del texto' coloca la imagen en una capa inferior al texto, de modo que el texto se escribe sobre ella. Se usa para marcas de agua, fondos y papelería corporativa."
+  },
+  {
+    q:"¿Cómo se accede de forma rápida al menú de ajuste de texto de una imagen sin ir a la cinta de opciones?",
+    opts:["Doble clic en la imagen → menú Ajuste","Clic derecho → Ajustar texto","Al seleccionar la imagen, usar el ícono ☰ (Opciones de diseño) que aparece flotante","Ctrl + T sobre la imagen"],
+    correct:2,
+    explain:"Al seleccionar una imagen, aparece el ícono ☰ (Opciones de diseño) justo a la derecha de la imagen. Es el acceso más rápido para cambiar el ajuste de texto."
+  },
+  {
+    q:"¿Qué debes hacer para redimensionar una imagen sin deformarla (manteniendo sus proporciones)?",
+    opts:["Arrastrar desde cualquier borde lateral","Arrastrar desde las esquinas o activar 'Bloquear relación de aspecto'","Usar Ctrl + Flecha para cambiar el tamaño","Cambiar el alto y ancho de forma independiente en Formato de imagen"],
+    correct:1,
+    explain:"Siempre arrastra desde las esquinas al redimensionar. También puedes ir a Formato de imagen → Tamaño y marcar 'Bloquear relación de aspecto' para que Word mantenga las proporciones automáticamente."
+  },
+  {
+    q:"¿Cuál es la ruta correcta para insertar un título (pie de figura) a una imagen en Word?",
+    opts:["Insertar → Texto → Pie de página","Clic derecho sobre la imagen → Insertar título… (o Referencias → Insertar título)","Formato de imagen → Agregar descripción","Diseño de página → Título de figura"],
+    correct:1,
+    explain:"Hay dos rutas equivalentes: clic derecho sobre la imagen → 'Insertar título…', o la pestaña Referencias → grupo Títulos → botón 'Insertar título'. Ambas abren el mismo cuadro de diálogo."
+  },
+  {
+    q:"Insertaste 5 figuras con título en tu documento, pero luego eliminaste la Figura 2. ¿Cómo corriges la numeración de las figuras restantes?",
+    opts:["Editar cada número a mano en el texto del título","Eliminar todos los títulos y volver a insertarlos","Seleccionar todo con Ctrl+A y presionar F9 para actualizar todos los campos","Word actualiza la numeración automáticamente al guardar, no se necesita hacer nada"],
+    correct:2,
+    explain:"Al presionar F9 con todo seleccionado (Ctrl+A), Word recalcula todos los campos del documento, incluyendo la numeración de títulos de figuras, tablas y referencias cruzadas."
+  },
+  {
+    q:"En un informe escribes 'ver Figura 4' usando una referencia cruzada. ¿Qué ventaja tiene esto sobre escribir 'Figura 4' directamente como texto?",
+    opts:["El texto aparece en negrita automáticamente","Si agregas o quitas figuras, el número '4' se actualiza solo para seguir apuntando a la figura correcta","Crea un hipervínculo a una página web externa","Word valida que la Figura 4 exista antes de insertar el texto"],
+    correct:1,
+    explain:"La referencia cruzada es un campo dinámico. Si insertas una figura antes de la actual 'Figura 4', esta pasa a ser 'Figura 5' y la referencia en el texto se actualiza a 'Figura 5' al presionar F9, sin corregir manualmente."
+  },
+  {
+    q:"¿En qué pestaña de Word se encuentra el botón 'Referencia cruzada'?",
+    opts:["Insertar","Inicio","Vista","Referencias"],
+    correct:3,
+    explain:"El botón 'Referencia cruzada' está en la pestaña Referencias, dentro del grupo Títulos, junto al botón 'Insertar título'. La misma pestaña que contiene la tabla de contenido y las notas al pie."
+  }
+];
+
+let current=0,score=0,answered=false;
+
+function renderQ(){
+  answered=false;
+  const q=questions[current];
+  const pct=((current)/questions.length)*100;
+  document.getElementById('qpfill').style.width=pct+'%';
+  document.getElementById('qcounter').textContent=`Pregunta ${current+1} de ${questions.length}`;
+  document.getElementById('quiz-next').style.display='none';
+  document.getElementById('qcard').innerHTML=`
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`
+        <div class="quiz-option" onclick="selectOpt(this,${i})" data-i="${i}">
+          <div class="opt-letter">${['A','B','C','D'][i]}</div>
+          <span>${o}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-explain" id="qexplain">${q.explain}</div>
+  `;
+}
+
+function selectOpt(el,i){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  if(i===q.correct){
+    el.classList.add('correct');
+    score++;
+    document.getElementById('quiz-score-label').textContent=`Correctas: ${score}`;
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');
+  }
+  document.getElementById('qexplain').classList.add('show');
+  const nextBtn=document.getElementById('quiz-next');
+  nextBtn.style.display='inline-flex';
+  nextBtn.textContent=current<questions.length-1?'Siguiente →':'Ver resultado';
+}
+
+function nextQ(){
+  current++;
+  if(current<questions.length){renderQ();}
+  else{showResult();}
+}
+
+function showResult(){
+  document.getElementById('quiz-box').style.display='none';
+  const r=document.getElementById('quiz-result');
+  r.style.display='block';
+  const pct=score/questions.length;
+  document.getElementById('res-score').textContent=`${score} / ${questions.length}`;
+  if(pct>=0.833){
+    document.getElementById('res-emoji').textContent='🏆';
+    document.getElementById('res-msg').textContent='¡Excelente! Dominaste tablas, imágenes, títulos y referencias cruzadas en Word.';
+  } else if(pct>=0.583){
+    document.getElementById('res-emoji').textContent='👍';
+    document.getElementById('res-msg').textContent='¡Bien! Repasa los temas donde tuviste dudas.';
+  } else {
+    document.getElementById('res-emoji').textContent='📖';
+    document.getElementById('res-msg').textContent='Repasa la clase y vuelve a intentarlo. ¡Tú puedes!';
+  }
+}
+
+function restartQuiz(){
+  current=0;score=0;answered=false;
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-box').style.display='block';
+  document.getElementById('quiz-score-label').textContent='Correctas: 0';
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>

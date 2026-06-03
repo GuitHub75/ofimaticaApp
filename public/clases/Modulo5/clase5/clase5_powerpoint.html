@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 5 — IA + PowerPoint: Workflow 2026 | Módulo 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ppt-orange:#D24726;--ppt-orange-dark:#A6371C;--ppt-orange-light:#FF6B3D;--ppt-orange-pale:#FFEDE5;
+  --ai-violet:#7C3AED;--ai-violet-dark:#5B21B6;--ai-violet-light:#A78BFA;--ai-violet-pale:#F3EEFF;
+  --bg-dark:#0B0D14;--bg-light:#FAFAF7;--bg-cream:#F5F1EA;
+  --surface:#FFFFFF;--surface-dark:#131722;--surface-darker:#0F1320;
+  --border:#E6E1DA;--border-dark:#1F2433;
+  --text-primary:#0B0D14;--text-secondary:#4B5563;--text-muted:#8B92A1;--text-light:#F5F1EA;--text-on-dark:#E8E6E1;
+  --success:#10B981;--warning:#F59E0B;--error:#EF4444;
+  --nav-h:76px;--bar-h:5px;--max-w:1200px;
+  --radius-md:14px;--radius-lg:22px;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-sans:'Inter',-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --shadow-md:0 8px 24px rgba(11,13,20,0.10);
+  --shadow-orange:0 12px 40px rgba(210,71,38,0.30);
+  --shadow-violet:0 12px 40px rgba(124,58,237,0.30);
+  --gradient-brand:linear-gradient(135deg,var(--ppt-orange) 0%,var(--ai-violet) 100%);
+  --gradient-ai:linear-gradient(135deg,var(--ai-violet) 0%,#4338CA 50%,var(--ai-violet-light) 100%);
+}
+html,body{height:100%;overflow:hidden;font-family:var(--font-sans);background:var(--bg-light);color:var(--text-primary);-webkit-font-smoothing:antialiased;}
+
+.barra-progreso{position:fixed;top:0;left:0;right:0;height:var(--bar-h);background:rgba(124,58,237,0.10);z-index:1000;}
+.barra-fill{height:100%;background:var(--gradient-brand);transition:width 0.6s cubic-bezier(.4,0,.2,1);width:45.45%;box-shadow:0 0 16px rgba(124,58,237,0.5);}
+
+.slides-wrapper{position:fixed;inset:var(--bar-h) 0 var(--nav-h) 0;overflow:hidden;}
+.slide{display:none;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:48px 32px 64px;scrollbar-width:thin;scrollbar-color:var(--ai-violet) transparent;}
+.slide::-webkit-scrollbar{width:6px;}.slide::-webkit-scrollbar-thumb{background:var(--ai-violet);border-radius:3px;}
+.slide.active{display:flex;flex-direction:column;align-items:center;animation:slideEnter 0.55s cubic-bezier(.4,0,.2,1) forwards;}
+.slide.exit{display:flex;flex-direction:column;align-items:center;animation:slideExit 0.35s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes slideEnter{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideExit{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-24px);}}
+.slide-inner{width:100%;max-width:var(--max-w);margin:0 auto;}
+
+.nav-bar{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(11,13,20,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border-dark);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:999;}
+.nav-info{display:flex;align-items:center;gap:18px;color:var(--text-on-dark);}
+.nav-title{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-0.01em;}
+.nav-badge{font-family:var(--font-mono);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;background:linear-gradient(135deg,rgba(124,58,237,0.18),rgba(210,71,38,0.18));border:1px solid rgba(124,58,237,0.30);color:var(--ai-violet-light);text-transform:uppercase;letter-spacing:0.08em;}
+.nav-controls{display:flex;align-items:center;gap:12px;}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-on-dark);font-family:var(--font-sans);font-weight:500;font-size:14px;padding:10px 18px;border-radius:100px;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;}
+.nav-btn:hover:not(:disabled){background:var(--ai-violet);border-color:var(--ai-violet);transform:translateY(-1px);}
+.nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.nav-counter{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);min-width:64px;text-align:center;}
+.theme-toggle{background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-on-dark);width:38px;height:38px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.theme-toggle:hover{background:rgba(255,255,255,0.10);}
+
+body.dark{background:var(--bg-dark);color:var(--text-light);}
+body.dark .card,body.dark .tool-card,body.dark .step-card,body.dark .matrix-cell,body.dark .pipeline-step,body.dark .prompt-output,body.dark .prompt-library-card,body.dark .ethics-card{background:var(--surface-dark);border-color:var(--border-dark);}
+body.dark .lead{color:var(--text-on-dark);opacity:0.82;}
+
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.16em;color:var(--ai-violet);padding:6px 14px;background:var(--ai-violet-pale);border-radius:100px;margin-bottom:22px;}
+body.dark .kicker{background:rgba(124,58,237,0.14);color:var(--ai-violet-light);}
+.kicker.orange{color:var(--ppt-orange);background:var(--ppt-orange-pale);}
+body.dark .kicker.orange{background:rgba(210,71,38,0.14);color:var(--ppt-orange-light);}
+
+h1.title-hero{font-family:var(--font-display);font-weight:900;font-size:clamp(48px,7vw,96px);line-height:0.95;letter-spacing:-0.04em;margin-bottom:24px;}
+h1.title-hero em{font-style:italic;background:var(--gradient-ai);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+h2.title-slide{font-family:var(--font-display);font-weight:800;font-size:clamp(36px,4.8vw,60px);line-height:1.02;letter-spacing:-0.03em;margin-bottom:16px;}
+h2.title-slide em{font-style:italic;color:var(--ai-violet);}
+h3{font-family:var(--font-display);font-weight:700;font-size:26px;letter-spacing:-0.02em;line-height:1.15;margin-bottom:12px;}
+.lead{font-size:20px;line-height:1.55;color:var(--text-secondary);max-width:780px;font-weight:400;}
+.muted{color:var(--text-muted);}
+.section-head{margin-bottom:36px;max-width:880px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:28px;transition:all 0.3s;}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--ai-violet);}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+
+/* HERO */
+.hero{min-height:calc(100vh - var(--nav-h) - var(--bar-h) - 96px);display:flex;flex-direction:column;justify-content:center;position:relative;}
+.hero-orb{position:absolute;width:620px;height:620px;border-radius:50%;filter:blur(120px);opacity:0.55;pointer-events:none;z-index:0;}
+.hero-orb.one{top:-120px;right:-100px;background:radial-gradient(circle,var(--ai-violet) 0%,transparent 70%);}
+.hero-orb.two{bottom:-180px;left:-160px;background:radial-gradient(circle,var(--ppt-orange) 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;}
+.hero-meta{display:flex;align-items:center;gap:20px;margin-bottom:28px;flex-wrap:wrap;}
+.module-tag{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);}
+.hero-subtitle{font-size:22px;line-height:1.5;color:var(--text-secondary);max-width:720px;margin-bottom:40px;}
+body.dark .hero-subtitle{color:var(--text-on-dark);opacity:0.78;}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:880px;margin-top:32px;}
+.stat{padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);}
+.stat-num{font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1;background:var(--gradient-ai);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.stat-label{font-size:13px;color:var(--text-secondary);line-height:1.45;}
+
+/* TOOL MATRIX */
+.tool-matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:32px;}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;transition:all 0.3s;position:relative;overflow:hidden;}
+.tool-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--gradient-ai);transform:scaleX(0);transform-origin:left;transition:transform 0.4s;}
+.tool-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-violet);border-color:var(--ai-violet);}
+.tool-card:hover::before{transform:scaleX(1);}
+.tool-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.tool-logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;color:white;font-size:22px;flex-shrink:0;}
+.tool-logo.chatgpt{background:#10A37F;}
+.tool-logo.claude{background:#D97706;}
+.tool-logo.gemini{background:#4285F4;}
+.tool-logo.gamma{background:linear-gradient(135deg,#FF6B3D,#A855F7);}
+.tool-logo.copilot{background:linear-gradient(135deg,#D24726,#7C3AED);}
+.tool-logo.notebooklm{background:#1A73E8;}
+.tool-card h4{font-family:var(--font-display);font-size:20px;font-weight:700;flex:1;}
+.tool-best-for{display:inline-block;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ai-violet);padding:4px 10px;background:var(--ai-violet-pale);border-radius:100px;margin-bottom:10px;font-weight:600;}
+body.dark .tool-best-for{background:rgba(124,58,237,0.16);color:var(--ai-violet-light);}
+.tool-card p{font-size:14px;line-height:1.6;color:var(--text-secondary);margin-bottom:14px;}
+.tool-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:var(--font-mono);font-size:11px;}
+.tool-meta div{padding:8px;background:var(--bg-cream);border-radius:8px;color:var(--text-secondary);}
+body.dark .tool-meta div{background:rgba(255,255,255,0.04);}
+.tool-meta strong{display:block;color:var(--ai-violet);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.08em;font-size:10px;}
+body.dark .tool-meta strong{color:var(--ai-violet-light);}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:32px;position:relative;}
+.pipeline-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:22px 18px;position:relative;transition:all 0.3s;cursor:pointer;}
+.pipeline-step:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--ai-violet);}
+.pipeline-step .ps-num{position:absolute;top:-12px;left:18px;background:var(--gradient-ai);color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;box-shadow:var(--shadow-violet);}
+.pipeline-step h5{font-family:var(--font-display);font-size:17px;font-weight:700;margin-top:8px;margin-bottom:8px;}
+.pipeline-step .ps-tool{font-family:var(--font-mono);font-size:10px;color:var(--ai-violet);text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:6px;}
+.pipeline-step p{font-size:12px;line-height:1.5;color:var(--text-secondary);}
+
+/* PROMPT BUILDER */
+.prompt-builder{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:32px;margin-top:24px;}
+body.dark .prompt-builder{background:var(--surface-dark);border-color:var(--border-dark);}
+.prompt-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.prompt-field{display:flex;flex-direction:column;gap:8px;}
+.prompt-field label{font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--ai-violet);display:flex;align-items:center;gap:8px;}
+.prompt-field label .tag{padding:2px 8px;background:var(--ai-violet-pale);border-radius:4px;font-size:9px;}
+body.dark .prompt-field label .tag{background:rgba(124,58,237,0.14);}
+.prompt-field select,.prompt-field input,.prompt-field textarea{padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-family:var(--font-sans);font-size:14px;background:var(--bg-cream);color:var(--text-primary);transition:all 0.2s;}
+body.dark .prompt-field select,body.dark .prompt-field input,body.dark .prompt-field textarea{background:var(--surface-darker);border-color:var(--border-dark);color:var(--text-light);}
+.prompt-field select:focus,.prompt-field input:focus,.prompt-field textarea:focus{outline:none;border-color:var(--ai-violet);background:white;}
+body.dark .prompt-field select:focus,body.dark .prompt-field input:focus,body.dark .prompt-field textarea:focus{background:var(--bg-dark);}
+.prompt-field textarea{resize:vertical;min-height:80px;font-family:var(--font-sans);}
+
+.prompt-output{background:var(--bg-dark);color:#A7F3D0;border-radius:var(--radius-md);padding:24px;font-family:var(--font-mono);font-size:13px;line-height:1.7;position:relative;overflow:hidden;border:1px solid var(--border-dark);}
+.prompt-output::before{content:'PROMPT GENERADO';position:absolute;top:12px;right:14px;font-size:10px;color:var(--ai-violet-light);letter-spacing:0.12em;}
+.prompt-output .ptag{color:var(--ppt-orange-light);font-weight:700;}
+.prompt-copy-btn{margin-top:14px;padding:10px 20px;background:var(--gradient-ai);color:white;border:none;border-radius:100px;font-family:var(--font-sans);font-weight:600;font-size:13px;cursor:pointer;transition:transform 0.2s;}
+.prompt-copy-btn:hover{transform:scale(1.05);}
+
+/* PROMPT LIBRARY */
+.prompt-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:32px;}
+.prompt-library-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;cursor:pointer;transition:all 0.3s;position:relative;}
+.prompt-library-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--ai-violet);}
+.prompt-stage{display:inline-block;padding:4px 10px;background:var(--ai-violet-pale);color:var(--ai-violet-dark);border-radius:100px;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:12px;}
+body.dark .prompt-stage{background:rgba(124,58,237,0.16);color:var(--ai-violet-light);}
+.prompt-library-card h4{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:10px;}
+.prompt-library-card .prompt-text{font-family:var(--font-mono);font-size:13px;line-height:1.6;color:var(--text-secondary);background:var(--bg-cream);padding:14px;border-radius:8px;border-left:3px solid var(--ai-violet);}
+body.dark .prompt-library-card .prompt-text{background:rgba(255,255,255,0.04);color:var(--text-on-dark);}
+
+/* COMPARE OUTPUT */
+.compare-output{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px;}
+.compare-col{padding:24px;border-radius:var(--radius-md);}
+.compare-col.bad{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.20);}
+.compare-col.good{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.20);}
+.compare-col h5{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:10px;}
+.compare-col.bad h5{color:#B91C1C;}
+.compare-col.good h5{color:#047857;}
+.compare-col .prompt-block{font-family:var(--font-mono);font-size:12px;line-height:1.6;padding:14px;background:white;border-radius:8px;margin-bottom:12px;color:var(--text-primary);}
+body.dark .compare-col .prompt-block{background:var(--surface-darker);color:var(--text-light);}
+.compare-col .output-block{font-size:14px;line-height:1.55;color:var(--text-secondary);}
+
+/* ETHICS */
+.ethics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:32px;}
+.ethics-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;border-left:4px solid var(--warning);}
+.ethics-card h4{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.ethics-card p{font-size:14px;line-height:1.6;color:var(--text-secondary);}
+
+/* EXERCISE & HOMEWORK */
+.exercise-block{background:linear-gradient(135deg,var(--ai-violet-pale) 0%,var(--ppt-orange-pale) 100%);border-radius:var(--radius-lg);padding:48px;position:relative;overflow:hidden;}
+body.dark .exercise-block{background:linear-gradient(135deg,rgba(124,58,237,0.12) 0%,rgba(210,71,38,0.12) 100%);}
+.exercise-block::before{content:'';position:absolute;width:280px;height:280px;background:radial-gradient(circle,var(--ai-violet) 0%,transparent 70%);top:-100px;right:-100px;opacity:0.18;border-radius:50%;}
+.exercise-badge{display:inline-flex;align-items:center;gap:10px;background:white;padding:8px 16px;border-radius:100px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ai-violet);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:24px;box-shadow:var(--shadow-md);}
+body.dark .exercise-badge{background:#0F1320;}
+.exercise-steps{display:grid;gap:16px;margin-top:28px;position:relative;z-index:1;}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:22px;display:grid;grid-template-columns:56px 1fr;gap:20px;align-items:center;transition:all 0.3s;}
+.step-card:hover{transform:translateX(6px);border-color:var(--ai-violet);}
+.step-num{width:48px;height:48px;border-radius:14px;background:var(--gradient-ai);color:white;font-family:var(--font-display);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-violet);}
+.step-text{font-size:15px;line-height:1.55;}
+
+.homework-card{background:linear-gradient(135deg,#0B0D14 0%,#1E1B4B 100%);border-radius:var(--radius-lg);padding:48px;color:var(--text-light);position:relative;overflow:hidden;}
+.homework-card::before{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,var(--ai-violet) 0%,transparent 70%);top:-200px;right:-200px;opacity:0.5;filter:blur(60px);border-radius:50%;}
+.homework-content{position:relative;z-index:1;}
+.homework-card .kicker{background:rgba(210,71,38,0.20);color:var(--ppt-orange-light);}
+.homework-card h2{color:white;}
+.homework-card .lead{color:rgba(245,241,234,0.85);}
+.homework-tasks{display:grid;gap:14px;margin-top:28px;}
+.homework-task{display:flex;align-items:flex-start;gap:16px;padding:16px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:var(--radius-md);}
+.homework-task-icon{width:32px;height:32px;border-radius:8px;background:rgba(210,71,38,0.20);color:var(--ppt-orange-light);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.homework-task-content strong{display:block;color:white;font-weight:600;margin-bottom:4px;}
+.homework-task-content span{font-size:14px;color:rgba(245,241,234,0.7);line-height:1.5;}
+.homework-constraint{margin-top:28px;padding:18px;background:rgba(124,58,237,0.20);border-left:3px solid var(--ai-violet-light);border-radius:8px;font-size:14px;color:var(--text-on-dark);}
+.homework-constraint strong{color:var(--ai-violet-light);}
+
+.closing{text-align:center;padding:60px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - var(--nav-h) - var(--bar-h) - 96px);}
+.closing h2{font-size:clamp(48px,6vw,84px);max-width:920px;}
+.closing-quote{font-family:var(--font-display);font-style:italic;font-size:26px;font-weight:500;line-height:1.4;color:var(--text-secondary);max-width:720px;margin:32px auto;}
+.closing-author{font-family:var(--font-mono);font-size:13px;color:var(--text-muted);margin-bottom:40px;}
+.next-class{display:inline-flex;align-items:center;gap:12px;padding:18px 28px;background:var(--gradient-ai);color:white;border-radius:100px;font-weight:600;text-decoration:none;box-shadow:var(--shadow-violet);transition:all 0.3s;}
+.next-class:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 50px rgba(124,58,237,0.4);}
+
+@media(max-width:880px){
+  .slide{padding:24px 18px 56px;}
+  .nav-bar{padding:0 18px;}
+  .nav-title{font-size:14px;}.nav-badge{display:none;}
+  .prompt-fields{grid-template-columns:1fr;}
+  .compare-output{grid-template-columns:1fr;}
+  .exercise-block,.homework-card{padding:28px;}
+}
+</style>
+</head>
+<body>
+
+<div class="barra-progreso"><div class="barra-fill"></div></div>
+
+<div class="slides-wrapper">
+
+  <!-- SLIDE 1 — PORTADA -->
+  <section class="slide active" data-slide="1">
+    <div class="slide-inner hero">
+      <div class="hero-orb one"></div><div class="hero-orb two"></div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="module-tag">Módulo 5 · PowerPoint + IA</span>
+          <span style="color:var(--text-muted);">·</span>
+          <span class="module-tag">Clase 5 de 5 · Culminación</span>
+        </div>
+        <h1 class="title-hero">PowerPoint <em>con ayuda de IA</em></h1>
+        <p class="hero-subtitle">
+          La última clase del curso. Vas a aprender a usar ChatGPT, Gemini, Gamma
+          y Canva para hacer tus presentaciones más rápido y mejor. La IA es como
+          un ayudante: tú mandas, ella ejecuta.
+        </p>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">5</div><div class="stat-label">Herramientas de IA que vas a conocer en esta clase</div></div>
+          <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Todas tienen versión gratis para empezar a usarlas hoy mismo</div></div>
+          <div class="stat"><div class="stat-num">10x</div><div class="stat-label">Más rápido vas a hacer una presentación usando IA bien</div></div>
+          <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Siempre tienes que revisar y editar lo que te entrega la IA</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 — MENTALIDAD -->
+  <section class="slide" data-slide="2">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Cómo pensar la IA</span>
+        <h2 class="title-slide">La IA es tu <em>ayudante</em>, no tu reemplazo</h2>
+        <p class="lead">
+          La IA es como tener un asistente súper rápido. Te ayuda a hacer cosas
+          en minutos, pero TÚ tienes que revisar y mejorar lo que te da. Nunca
+          uses lo que te entrega sin leerlo primero.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-top:32px;">
+        <div class="card" style="border-top:4px solid var(--success);">
+          <h3 style="color:var(--success);">✓ Forma correcta de usarla</h3>
+          <p class="muted" style="font-size:15px;line-height:1.6;">
+            Tú decides el tema y el tono. La IA te da una primera versión rápida.
+            Tú la lees, la corriges y le pones tu toque personal. <strong>El resultado es tuyo.</strong>
+          </p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--error);">
+          <h3 style="color:var(--error);">✗ Lo que NO debes hacer</h3>
+          <p class="muted" style="font-size:15px;line-height:1.6;">
+            Copiar y pegar lo que dice la IA sin leerlo. Eso se nota a kilómetros y
+            puede tener errores graves. <strong>Siempre revisa antes de entregar.</strong>
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;background:linear-gradient(135deg,#0B0D14,#1E1B4B);color:white;padding:48px;border-radius:var(--radius-lg);position:relative;overflow:hidden;text-align:center;">
+        <div style="position:absolute;width:400px;height:400px;background:radial-gradient(circle,var(--ai-violet) 0%,transparent 70%);bottom:-200px;left:50%;transform:translateX(-50%);opacity:0.4;filter:blur(60px);border-radius:50%;"></div>
+        <h3 style="font-family:var(--font-display);font-style:italic;font-size:clamp(28px,4vw,42px);font-weight:500;line-height:1.2;color:white;max-width:780px;margin:0 auto 16px;position:relative;z-index:1;">
+          "Lo importante no es <strong style="font-style:normal;color:var(--ai-violet-light);">pedirle</strong> a la IA.<br>Es <strong style="font-style:normal;color:var(--ppt-orange-light);">revisar y mejorar</strong> lo que te entrega."
+        </h3>
+        <p style="position:relative;z-index:1;font-size:14px;opacity:0.7;">— Regla básica para usar IA bien</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — HERRAMIENTAS -->
+  <section class="slide" data-slide="3">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Las herramientas</span>
+        <h2 class="title-slide">Las <em>6 herramientas</em> que te sirven</h2>
+        <p class="lead">
+          No tienes que usarlas todas. Pero conviene que las conozcas para saber
+          cuál te conviene para cada cosa. Casi todas son gratis para empezar.
+        </p>
+      </div>
+
+      <div class="tool-matrix">
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo chatgpt">G</div>
+            <h4>ChatGPT</h4>
+          </div>
+          <span class="tool-best-for">Para: generar texto e ideas</span>
+          <p>La IA más conocida. Te ayuda a escribir el contenido de tus diapositivas, dar ideas, hacer listas y resúmenes. Sirve para casi todo.</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Escribir y dar ideas</div>
+            <div><strong>Cuidado con</strong>A veces inventa datos</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo claude">C</div>
+            <h4>Claude</h4>
+          </div>
+          <span class="tool-best-for">Para: mejorar lo que ya tienes</span>
+          <p>Parecida a ChatGPT pero muy buena para corregir y mejorar textos. Por ejemplo: "hazme más corta esta frase" o "explícamelo de forma simple".</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Corregir y aclarar</div>
+            <div><strong>Cuidado con</strong>No hace imágenes</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo gemini">M</div>
+            <h4>Gemini</h4>
+          </div>
+          <span class="tool-best-for">Para: buscar información actual</span>
+          <p>Es de Google. Lo bueno es que busca en internet, así que tiene datos al día. Útil para investigar antes de hacer tu presentación. Siempre verifica los datos.</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Buscar datos recientes</div>
+            <div><strong>Cuidado con</strong>Comprobar fuentes</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo gamma">G</div>
+            <h4>Gamma</h4>
+          </div>
+          <span class="tool-best-for">Para: hacer presentaciones casi solas</span>
+          <p>Le escribes el tema y te genera una presentación completa en 1 minuto. Tienes que mejorar el diseño después, pero te ahorra mucho tiempo al empezar.</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Hacerlas muy rápido</div>
+            <div><strong>Cuidado con</strong>Quedan algo genéricas</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo copilot">C</div>
+            <h4>Canva</h4>
+          </div>
+          <span class="tool-best-for">Para: diseñar bonito sin esfuerzo</span>
+          <p>Tiene miles de plantillas listas para presentaciones. Solo cambias el texto y las imágenes. Muy fácil de usar para principiantes, gratis y muy popular.</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Plantillas listas</div>
+            <div><strong>Cuidado con</strong>No es PowerPoint</div>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-logo notebooklm">N</div>
+            <h4>Copilot de PowerPoint</h4>
+          </div>
+          <span class="tool-best-for">Para: usar IA dentro de PowerPoint</span>
+          <p>Ya viene incluido en las versiones nuevas de PowerPoint. Te ayuda a mejorar el diseño de cada diapositiva con un solo clic. Mira si tu versión lo tiene.</p>
+          <div class="tool-meta">
+            <div><strong>Es buena en</strong>Mejorar el diseño</div>
+            <div><strong>Cuidado con</strong>No todos lo tienen</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 — PIPELINE -->
+  <section class="slide" data-slide="4">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Paso a paso</span>
+        <h2 class="title-slide">Cómo hacer una <em>presentación con IA</em></h2>
+        <p class="lead">
+          Este es el orden recomendado para usar IA en una presentación. No es
+          obligatorio hacer todos los pasos, pero si los sigues, tu presentación
+          va a quedar mucho mejor.
+        </p>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="ps-num">1</div>
+          <div class="ps-tool">GEMINI</div>
+          <h5>Busca datos</h5>
+          <p>Pídele datos, ejemplos o noticias sobre tu tema. Comprueba siempre que sean reales.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num">2</div>
+          <div class="ps-tool">CHATGPT</div>
+          <h5>Genera el contenido</h5>
+          <p>Pídele que te haga la estructura de tu presentación: títulos y puntos de cada diapositiva.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num">3</div>
+          <div class="ps-tool">CLAUDE</div>
+          <h5>Mejora el texto</h5>
+          <p>Pídele que acorte las frases largas y las haga más fáciles de leer. Una idea por diapositiva.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num">4</div>
+          <div class="ps-tool">GAMMA</div>
+          <h5>Genera el diseño</h5>
+          <p>Le pegas tu contenido y te crea una primera versión visual. No será perfecta, pero te ayuda a empezar.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num">5</div>
+          <div class="ps-tool">POWERPOINT</div>
+          <h5>Arma la versión final</h5>
+          <p>Bájalo o cópialo a PowerPoint. Aplica colores, imágenes y todo lo que aprendiste en clases anteriores.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="ps-num">6</div>
+          <div class="ps-tool">CANVA</div>
+          <h5>Mejora con plantillas</h5>
+          <p>Si quieres una mejor estética, busca en Canva una plantilla bonita y copia el estilo a tu presentación.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;padding:24px;background:var(--ai-violet-pale);border-radius:14px;font-size:15px;color:var(--text-secondary);line-height:1.6;">
+        <strong style="color:var(--ai-violet-dark);">⚠ Error que evita la gente que sabe usar IA:</strong>
+        No saltar pasos. Es tentador pedirle a una sola IA "hazme todo", pero el resultado queda flojo.
+        Cuando usas cada IA para lo que es buena, el resultado final es mucho mejor.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 — PROMPT ENGINEERING -->
+  <section class="slide" data-slide="5">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Cómo escribir pedidos a la IA</span>
+        <h2 class="title-slide">Aprende a hacer <em>buenos pedidos</em></h2>
+        <p class="lead">
+          Si le pides a la IA algo vago, te da algo vago. Si le pides con detalle,
+          te da algo útil. Un buen pedido tiene 5 partes: quién quieres que sea
+          la IA, qué quieres, para quién, cómo lo quieres y qué evitar.
+        </p>
+      </div>
+
+      <div class="prompt-builder">
+        <h3 style="margin-bottom:20px;">🧪 Arma tu pedido paso a paso</h3>
+        <div class="prompt-fields">
+          <div class="prompt-field">
+            <label>1. Quién quieres que sea <span class="tag">QUIÉN</span></label>
+            <select id="pmRole">
+              <option>un profesor de mi tema</option>
+              <option>un experto en presentaciones</option>
+              <option>un diseñador profesional</option>
+              <option>un periodista que sabe explicar</option>
+              <option>un publicista creativo</option>
+            </select>
+          </div>
+          <div class="prompt-field">
+            <label>2. Qué quieres que haga <span class="tag">QUÉ</span></label>
+            <select id="pmTask">
+              <option>hazme una presentación de 8 diapositivas</option>
+              <option>resume esta lista en una sola frase</option>
+              <option>dame 5 ideas para mostrar estos datos</option>
+              <option>revisa mi presentación y dime qué mejorar</option>
+              <option>dame 3 formas de empezar mi exposición</option>
+            </select>
+          </div>
+          <div class="prompt-field">
+            <label>3. Para quién es <span class="tag">PÚBLICO</span></label>
+            <input type="text" id="pmContext" value="para mis compañeros del colegio, en lenguaje fácil de entender">
+          </div>
+          <div class="prompt-field">
+            <label>4. Cómo lo quieres <span class="tag">FORMATO</span></label>
+            <select id="pmFormat">
+              <option>en lista con título y 3 puntos por diapositiva</option>
+              <option>una frase corta por diapositiva, máximo 10 palabras</option>
+              <option>en una tabla con 4 columnas</option>
+              <option>con un ejemplo después de cada idea</option>
+              <option>como un guion para leer</option>
+            </select>
+          </div>
+          <div class="prompt-field" style="grid-column:1/-1;">
+            <label>5. Qué NO quieres <span class="tag">EVITAR</span></label>
+            <textarea id="pmConstraints">nada de palabras difíciles; frases cortas; nada de tecnicismos; explicaciones simples</textarea>
+          </div>
+        </div>
+        <button class="prompt-copy-btn" onclick="generatePrompt()" style="margin-bottom:14px;">⚡ Crear el pedido</button>
+        <div class="prompt-output" id="promptOutput">
+          <!-- dinámico -->
+        </div>
+        <button class="prompt-copy-btn" onclick="copyPrompt()">📋 Copiar el pedido</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 — COMPARACIÓN VAGO VS ESTRUCTURADO -->
+  <section class="slide" data-slide="6">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Comparación</span>
+        <h2 class="title-slide">Pedido <em>flojo</em> vs pedido <em>bueno</em></h2>
+        <p class="lead">
+          Mira la diferencia entre un pedido cortito y uno con detalle. Con el
+          mismo tema, los resultados son completamente distintos. Más detalle =
+          mejor respuesta.
+        </p>
+      </div>
+
+      <div class="compare-output">
+        <div class="compare-col bad">
+          <h5>✗ PEDIDO FLOJO · muy corto</h5>
+          <div class="prompt-block">
+            "Hazme una presentación sobre el reciclaje. 10 diapositivas."
+          </div>
+          <div class="output-block">
+            <strong>Lo que vas a recibir:</strong> diapositivas genéricas con títulos como "Introducción", "Beneficios", "Conclusión". Sin público claro, aburrido, podría ser de cualquiera. Vas a tener que reescribir casi todo.
+          </div>
+        </div>
+        <div class="compare-col good">
+          <h5>✓ PEDIDO BUENO · con detalle</h5>
+          <div class="prompt-block">
+            "Eres un profesor que sabe explicarle a niños.<br><br>
+            Hazme una presentación de 10 diapositivas sobre el reciclaje, para niños de 10 a 12 años de primaria.<br><br>
+            Cada diapositiva debe tener: un título corto de máximo 5 palabras, y 2 o 3 frases sencillas que un niño entienda.<br><br>
+            Usa lenguaje cercano, con ejemplos del día a día como botellas, papeles y comida. Incluye al menos una pregunta para que los niños participen.<br><br>
+            No uses palabras difíciles ni datos científicos complicados."
+          </div>
+          <div class="output-block">
+            <strong>Lo que vas a recibir:</strong> una presentación clara, hecha para niños, con lenguaje sencillo y ejemplos reconocibles. Solo tienes que ajustar pequeños detalles, no rehacerlo entero.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 — PROMPT LIBRARY -->
+  <section class="slide" data-slide="7">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Pedidos listos para copiar</span>
+        <h2 class="title-slide">12 pedidos útiles <em>listos para usar</em></h2>
+        <p class="lead">
+          Aquí tienes 12 pedidos para hacerle a la IA. Solo cambia las partes
+          entre [CORCHETES] por tu tema. Cópialos y pruébalos en ChatGPT,
+          Claude o Gemini.
+        </p>
+      </div>
+
+      <div class="prompt-library">
+        <div class="prompt-library-card">
+          <span class="prompt-stage">1 · BUSCAR INFO</span>
+          <h4>Pedir datos sobre un tema</h4>
+          <div class="prompt-text">"Dame 5 datos curiosos y verificados sobre [TEMA]. Por cada uno, dime de dónde lo sacaste y por qué es importante. En lenguaje fácil de entender."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">1 · BUSCAR INFO</span>
+          <h4>Pedir ejemplos reales</h4>
+          <div class="prompt-text">"Dame 5 ejemplos reales sobre [TEMA] que me sirvan para mi presentación. Que sean fáciles de entender y conocidos por el público en general."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">2 · GENERAR CONTENIDO</span>
+          <h4>Estructura de presentación</h4>
+          <div class="prompt-text">"Hazme una presentación de [N] diapositivas sobre [TEMA] para [PÚBLICO]. Cada diapositiva con un título corto y 3 puntos máximo. Lenguaje sencillo."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">2 · GENERAR CONTENIDO</span>
+          <h4>Cómo empezar tu charla</h4>
+          <div class="prompt-text">"Dame 5 formas distintas de empezar mi presentación sobre [TEMA]. Una con un dato curioso, una con una pregunta, una con una historia corta y una con una frase que sorprenda."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">3 · MEJORAR EL TEXTO</span>
+          <h4>Acortar texto largo</h4>
+          <div class="prompt-text">"Toma este texto y resúmelo en una sola frase corta y clara, de menos de 12 palabras. Tiene que tener el mismo mensaje pero más directo. Texto: [PEGAR AQUÍ]"</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">3 · MEJORAR EL TEXTO</span>
+          <h4>Cómo cerrar la presentación</h4>
+          <div class="prompt-text">"Dame 4 formas distintas de cerrar mi presentación sobre [TEMA]. Que dejen al público con algo claro para hacer o pensar después."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">3 · MEJORAR EL TEXTO</span>
+          <h4>Que la IA te critique</h4>
+          <div class="prompt-text">"Lee mi presentación y dime sin rodeos qué está mal: qué partes aburren, qué se puede borrar, si se entiende. Sé directo, no me adules. Presentación: [PEGAR AQUÍ]"</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">4 · DISEÑO</span>
+          <h4>Elegir colores</h4>
+          <div class="prompt-text">"Sugiéreme 3 colores que combinen bien para una presentación sobre [TEMA]. Un color principal, uno para el texto y uno para resaltar. Dame el código hexadecimal de cada uno."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">4 · DISEÑO</span>
+          <h4>Ideas para imágenes</h4>
+          <div class="prompt-text">"Para una diapositiva sobre [TEMA], dime qué tipo de imagen buscaría en Unsplash o Pexels. Dame 3 opciones distintas y palabras clave para buscar."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">5 · ENSAYO</span>
+          <h4>Notas para hablar</h4>
+          <div class="prompt-text">"Para esta diapositiva [PEGAR TEXTO], escríbeme 3 puntos cortos de qué decir cuando la muestre. Que sea como una guía, no para leer palabra por palabra."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">5 · ENSAYO</span>
+          <h4>Posibles preguntas</h4>
+          <div class="prompt-text">"Si presento sobre [TEMA] a [PÚBLICO], ¿qué 5 preguntas difíciles me podrían hacer? Dame también una respuesta corta para cada una."</div>
+        </div>
+        <div class="prompt-library-card">
+          <span class="prompt-stage">5 · ENSAYO</span>
+          <h4>Versión para enviar</h4>
+          <div class="prompt-text">"Adapta esta presentación para que se entienda sin que yo la explique en vivo. Agrega más texto a cada diapositiva para que alguien la pueda leer solo y entender todo."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 — ÉTICA -->
+  <section class="slide" data-slide="8">
+    <div class="slide-inner">
+      <div class="section-head">
+        <span class="kicker">Reglas importantes</span>
+        <h2 class="title-slide">Cosas <em>importantes</em> al usar IA</h2>
+        <p class="lead">
+          Usar IA está muy bien, pero hay reglas básicas que debes seguir.
+          Estas son las 6 cosas que tienes que recordar para no meter la pata.
+        </p>
+      </div>
+
+      <div class="ethics-grid">
+        <div class="ethics-card">
+          <h4>📊 Comprueba los datos</h4>
+          <p>La IA a veces se inventa datos sin querer. Si te da una cifra, un nombre o una fecha importante, búscalo en Google para verificar que sea cierto antes de ponerlo en tu presentación.</p>
+        </div>
+        <div class="ethics-card">
+          <h4>✍️ Que se note que es tuyo</h4>
+          <p>El texto que escribe la IA tiene un estilo raro fácil de notar. Léelo y reescríbelo con tus propias palabras. Si tu mejor amigo lo lee, debe sonarle a ti.</p>
+        </div>
+        <div class="ethics-card">
+          <h4>🏷️ Avisa si lo pide tu profe</h4>
+          <p>En el colegio o universidad, algunos profesores piden que avises si usaste IA. Pregúntale antes. Si tienes duda, mejor avisa que no.</p>
+        </div>
+        <div class="ethics-card">
+          <h4>🚫 No para todo</h4>
+          <p>Hay cosas donde no debes usar IA: cartas personales, condolencias, mensajes a alguien que te importa. La IA no puede sentir, y eso se nota cuando es algo del corazón.</p>
+        </div>
+        <div class="ethics-card">
+          <h4>🔐 No le des información secreta</h4>
+          <p>Nunca le pegues a la IA datos privados: contraseñas, datos de tarjetas, información secreta del trabajo o cosas personales tuyas. Lo que escribes ahí puede quedar guardado.</p>
+        </div>
+        <div class="ethics-card">
+          <h4>⚖️ Revisa que sea justo</h4>
+          <p>La IA puede tener ideas estereotipadas sin querer. Revisa que tu presentación no excluya a nadie y use ejemplos diversos. Tu mirada humana es la última que decide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 — EJERCICIO -->
+  <section class="slide" data-slide="9">
+    <div class="slide-inner">
+      <div class="exercise-block">
+        <div class="exercise-badge"><span>🚀</span> EJERCICIO EN CLASE · 90 MIN · USAR TODA LA IA</div>
+        <h2 class="title-slide" style="margin-bottom:16px;">Haz una <em>presentación con IA</em></h2>
+        <p class="lead" style="max-width:720px;">
+          Vas a crear una presentación completa usando las herramientas de IA
+          paso a paso. Tendrás 90 minutos. ¡Hazlo con calma y disfrútalo!
+        </p>
+
+        <div class="exercise-steps">
+          <div class="step-card"><div class="step-num">1</div><div class="step-text"><strong>Elige tu tema</strong> (10 min) · Algo que te guste o conozcas. Por ejemplo: tu hobby, una película favorita, un viaje, un proyecto.</div></div>
+          <div class="step-card"><div class="step-num">2</div><div class="step-text"><strong>Investiga con Gemini</strong> (15 min) · Pídele 5 datos curiosos sobre tu tema. Búscalos en Google para verificar.</div></div>
+          <div class="step-card"><div class="step-num">3</div><div class="step-text"><strong>Pídele a ChatGPT el contenido</strong> (15 min) · Que te haga las 7 diapositivas con título y puntos. Si no te gusta, pídele que lo haga otra vez con cambios.</div></div>
+          <div class="step-card"><div class="step-num">4</div><div class="step-text"><strong>Mejora con Claude</strong> (10 min) · Pásale el texto a Claude y dile: "acorta cada frase y hazlas más simples".</div></div>
+          <div class="step-card"><div class="step-num">5</div><div class="step-text"><strong>Genera el visual con Gamma</strong> (5 min) · Pega el texto en Gamma.app y deja que cree la presentación bonita en segundos.</div></div>
+          <div class="step-card"><div class="step-num">6</div><div class="step-text"><strong>Pásalo a PowerPoint</strong> (25 min) · Bájalo de Gamma como PowerPoint y mejóralo con todo lo aprendido (colores, imágenes, animaciones).</div></div>
+          <div class="step-card"><div class="step-num">7</div><div class="step-text"><strong>Ensayo final</strong> (5 min) · Practica con Speaker Coach (Pestaña Presentación → Ensayar con entrenador).</div></div>
+          <div class="step-card"><div class="step-num">8</div><div class="step-text"><strong>Guarda tus pedidos</strong> (durante todo el ejercicio) · Anota los pedidos que usaste en un documento. Te sirven para otras presentaciones.</div></div>
+          <div class="step-card"><div class="step-num">9</div><div class="step-text"><strong>Presenta 3 minutos</strong> · Cuéntale a la clase qué cosa decidiste tú aunque la IA te sugirió otra. Esa es la parte donde demuestras que eres tú quien controla.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 — PROYECTO FINAL -->
+  <section class="slide" data-slide="10">
+    <div class="slide-inner">
+      <div class="homework-card">
+        <div class="homework-content">
+          <span class="kicker">Proyecto Final del Curso</span>
+          <h2 class="title-slide" style="color:white;margin-bottom:16px;">"Presenta <em>algo tuyo</em>"</h2>
+          <p class="lead" style="color:rgba(245,241,234,0.85);max-width:720px;">
+            Tu proyecto final: una presentación sobre algo tuyo. Un sueño, una idea
+            de negocio, tu hobby, un tema que te apasione. Usa todo lo que aprendiste
+            en las 5 clases y la IA como tu ayudante.
+          </p>
+
+          <div class="homework-tasks">
+            <div class="homework-task"><div class="homework-task-icon">📐</div><div class="homework-task-content"><strong>10 a 12 diapositivas en total</strong><span>Sobre un tema que de verdad te guste: pasatiempo, idea, proyecto personal, lo que sea.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">📚</div><div class="homework-task-content"><strong>Sigue una estructura clara</strong><span>Elige una de las 5 estructuras que viste en la clase 4 (la más fácil: Problema-Solución-Prueba).</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">🎨</div><div class="homework-task-content"><strong>Buen diseño en todas las diapositivas</strong><span>Pocos colores, una idea por diapositiva, imágenes de buena calidad.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">📊</div><div class="homework-task-content"><strong>Al menos un gráfico</strong><span>Puede ser uno simple de barras o pastel. Inventa datos si necesitas.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">🤖</div><div class="homework-task-content"><strong>Usa al menos 3 herramientas de IA</strong><span>Anota qué le pediste a cada una y qué te entregó. Eso también es parte del proyecto.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">🎬</div><div class="homework-task-content"><strong>Grábate presentando (máximo 5 min)</strong><span>Con tus notas y por lo menos una diapositiva extra escondida por si te preguntan algo.</span></div></div>
+            <div class="homework-task"><div class="homework-task-icon">🪞</div><div class="homework-task-content"><strong>Escribe una reflexión (1 página)</strong><span>"¿Qué hizo la IA y qué hice yo? ¿Cómo me ayudó? ¿Qué cambié yo de su propuesta?"</span></div></div>
+          </div>
+
+          <div class="homework-constraint">
+            <strong>LO MÁS IMPORTANTE:</strong>
+            Tu reflexión personal. Es donde se nota que TÚ eres el que decide, no la IA.
+            Una presentación con tu personalidad vale más que una perfecta pero sin alma.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 — CIERRE MÓDULO -->
+  <section class="slide" data-slide="11">
+    <div class="slide-inner">
+      <div class="closing">
+        <span class="kicker">Fin del curso · 5 de 5</span>
+        <h2 class="title-slide">La IA no te <em>reemplaza</em>.<br>Te <em>ayuda</em> a hacer cosas mejor.</h2>
+        <p class="closing-quote">
+          "Las herramientas van a cambiar todo el tiempo, pero saber diseñar bien,
+          contar historias y pensar con claridad son cosas para toda la vida.
+          Eso es lo que te llevas de este curso."
+        </p>
+        <p class="closing-author">— Fin del Módulo 5 · PowerPoint + IA</p>
+
+        <a href="../evaluacion_final/evaluacion_final.html" class="next-class">
+          <span>Ver evaluación final</span>
+          <span>→</span>
+        </a>
+
+        <div style="margin-top:64px;display:flex;gap:32px;flex-wrap:wrap;justify-content:center;max-width:880px;">
+          <div style="text-align:left;">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Aprendiste</div>
+            <h4 style="font-family:var(--font-display);font-size:22px;font-weight:700;">5 clases completas</h4>
+            <p style="font-size:14px;color:var(--text-secondary);max-width:320px;margin-top:4px;">Fundamentos · Imágenes · Animaciones · Cómo presentar · IA. ¡Felicidades!</p>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Siguiente paso</div>
+            <h4 style="font-family:var(--font-display);font-size:22px;font-weight:700;">Sigue practicando</h4>
+            <p style="font-size:14px;color:var(--text-secondary);max-width:320px;margin-top:4px;">Usa lo aprendido en tus presentaciones del colegio, trabajo o personales. Vas a ver la diferencia.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav-bar">
+  <div class="nav-info">
+    <span class="nav-badge">Módulo 5</span>
+    <span class="nav-title">Clase 5 — IA + PowerPoint: Workflow 2026</span>
+  </div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()"><span>←</span> Anterior</button>
+    <span class="nav-counter" id="counter">1 / 11</span>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Siguiente <span>→</span></button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+const TOTAL = 11;
+let cur = 1;
+const $bar = document.querySelector('.barra-fill');
+const $count = document.getElementById('counter');
+const $prev = document.getElementById('prevBtn');
+const $next = document.getElementById('nextBtn');
+
+function show(n){
+  const c = document.querySelector('.slide.active');
+  const t = document.querySelector(`.slide[data-slide="${n}"]`);
+  if(!t) return;
+  if(c){ c.classList.add('exit'); setTimeout(()=>c.classList.remove('active','exit'),320); }
+  setTimeout(()=>t.classList.add('active'),50);
+  cur = n;
+  $bar.style.width = (n/TOTAL*100)+'%';
+  $count.textContent = `${n} / ${TOTAL}`;
+  $prev.disabled = (n===1);
+  $next.disabled = (n===TOTAL);
+}
+function nextSlide(){ if(cur<TOTAL) show(cur+1); }
+function prevSlide(){ if(cur>1) show(cur-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();nextSlide();}
+  if(e.key==='ArrowLeft'){e.preventDefault();prevSlide();}
+  if(e.key==='Home') show(1);
+  if(e.key==='End') show(TOTAL);
+});
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const icon = document.getElementById('themeIcon');
+  if(document.body.classList.contains('dark')){
+    icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  } else {
+    icon.innerHTML='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  }
+}
+
+/* PROMPT BUILDER */
+function generatePrompt(){
+  const role = document.getElementById('pmRole').value;
+  const task = document.getElementById('pmTask').value;
+  const ctx = document.getElementById('pmContext').value;
+  const fmt = document.getElementById('pmFormat').value;
+  const cons = document.getElementById('pmConstraints').value;
+  document.getElementById('promptOutput').innerHTML = `
+<span class="ptag">[QUIÉN ERES]</span>
+Eres <strong>${role}</strong>.
+
+<span class="ptag">[QUÉ NECESITO]</span>
+${task.charAt(0).toUpperCase() + task.slice(1)}.
+
+<span class="ptag">[PARA QUIÉN]</span>
+Es ${ctx}.
+
+<span class="ptag">[CÓMO LO QUIERO]</span>
+${fmt.charAt(0).toUpperCase() + fmt.slice(1)}.
+
+<span class="ptag">[QUÉ NO QUIERO]</span>
+${cons}.
+`;
+}
+function copyPrompt(){
+  const text = document.getElementById('promptOutput').innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = event.target;
+    const o = btn.textContent;
+    btn.textContent = '✓ Copiado al portapapeles';
+    setTimeout(()=>btn.textContent = o, 1500);
+  });
+}
+['pmRole','pmTask','pmContext','pmFormat','pmConstraints'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', generatePrompt);
+  document.getElementById(id).addEventListener('input', generatePrompt);
+});
+generatePrompt();
+</script>
+</body>
+</html>

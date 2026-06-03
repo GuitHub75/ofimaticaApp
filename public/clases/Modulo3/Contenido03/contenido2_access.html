@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase 3 — Objetos de la Base de Datos en Microsoft Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET Y VARIABLES GLOBALES
+           ============================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-primario: #2563eb;
+            --azul-oscuro: #1e40af;
+            --azul-claro: #dbeafe;
+            --azul-suave: #eff6ff;
+            --gris-50: #f8fafc;
+            --gris-100: #f1f5f9;
+            --gris-200: #e2e8f0;
+            --gris-300: #cbd5e1;
+            --gris-500: #64748b;
+            --gris-700: #334155;
+            --gris-800: #1e293b;
+            --gris-900: #0f172a;
+            --blanco: #ffffff;
+            --verde: #10b981;
+            --naranja: #f59e0b;
+            --rojo: #ef4444;
+            --morado: #8b5cf6;
+            --teal: #0d9488;
+            --fuente-principal: 'Inter', sans-serif;
+            --fuente-codigo: 'Fira Code', monospace;
+            --radio-borde: 16px;
+            --sombra: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --sombra-lg: 0 20px 40px -12px rgba(0,0,0,0.15);
+            --transicion: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--fuente-principal);
+            background: var(--gris-900);
+            color: var(--gris-800);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+        }
+
+        /* ============================================
+           CONTENEDOR PRINCIPAL DE DIAPOSITIVAS
+           ============================================ */
+        .presentacion {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Cada diapositiva ocupa toda la pantalla con scroll si el contenido excede */
+        .diapositiva {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 3rem 4rem 5rem;
+            overflow-y: auto;
+            opacity: 0;
+            transform: translateX(100px) scale(0.95);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Centrar verticalmente solo cuando el contenido cabe en pantalla */
+        .slide-portada,
+        .slide-final {
+            justify-content: center;
+        }
+
+        /* Estado activo de la diapositiva */
+        .diapositiva.activa {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* Animaciones de salida */
+        .diapositiva.salida-izq {
+            opacity: 0;
+            transform: translateX(-100px) scale(0.95);
+        }
+
+        .diapositiva.salida-der {
+            opacity: 0;
+            transform: translateX(100px) scale(0.95);
+        }
+
+        /* ============================================
+           DIAPOSITIVA 1: PORTADA
+           ============================================ */
+        .slide-portada {
+            background: linear-gradient(135deg, #0d9488 0%, #2563eb 50%, #7c3aed 100%);
+            color: var(--blanco);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Patrón de puntos decorativo en la portada */
+        .slide-portada::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: rotar 60s linear infinite;
+        }
+
+        @keyframes rotar {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .portada-contenido {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+
+        .portada-icono {
+            width: 100px; height: 100px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2.8rem;
+            animation: flotar 3s ease-in-out infinite;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .portada-contenido h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .portada-contenido p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+
+        .portada-badges {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ============================================
+           DIAPOSITIVAS DE CONTENIDO (2-6)
+           ============================================ */
+        .slide-contenido {
+            background: var(--blanco);
+            text-align: left;
+            padding-top: 2.5rem;
+            padding-bottom: 5rem;
+        }
+
+        .contenido-inner {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Cabecera de cada diapositiva de contenido */
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .slide-icono {
+            width: 72px; height: 72px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+            box-shadow: var(--sombra);
+        }
+
+        .slide-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--gris-900);
+            letter-spacing: -0.02em;
+        }
+
+        .slide-header .numero-slide {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.6;
+        }
+
+        /* Texto descriptivo */
+        .slide-descripcion {
+            font-size: 1.1rem;
+            color: var(--gris-700);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            max-width: 750px;
+        }
+
+        /* Tarjetas de características */
+        .caracteristicas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .caracteristica {
+            background: var(--gris-50);
+            border: 1px solid var(--gris-200);
+            border-radius: var(--radio-borde);
+            padding: 1.5rem;
+            transition: var(--transicion);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .caracteristica::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .caracteristica:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--sombra-lg);
+            border-color: transparent;
+        }
+
+        .caracteristica h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gris-900);
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .caracteristica p {
+            font-size: 0.9rem;
+            color: var(--gris-500);
+            line-height: 1.6;
+        }
+
+        /* Colores por tipo de objeto */
+        .color-tablas { background: #ecfdf5; border-color: #a7f3d0; }
+        .color-tablas::before { background: var(--verde); }
+        .color-tablas:hover { border-color: var(--verde); }
+
+        .color-consultas { background: #eff6ff; border-color: #bfdbfe; }
+        .color-consultas::before { background: var(--azul-primario); }
+        .color-consultas:hover { border-color: var(--azul-primario); }
+
+        .color-formularios { background: #fef3c7; border-color: #fde68a; }
+        .color-formularios::before { background: var(--naranja); }
+        .color-formularios:hover { border-color: var(--naranja); }
+
+        .color-informes { background: #ede9fe; border-color: #c4b5fd; }
+        .color-informes::before { background: var(--morado); }
+        .color-informes:hover { border-color: var(--morado); }
+
+        /* Ejemplo visual tipo tabla */
+        .tabla-ejemplo {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            overflow: hidden;
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            margin-top: 1rem;
+        }
+
+        .tabla-ejemplo table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .tabla-ejemplo thead {
+            background: linear-gradient(135deg, var(--verde), var(--teal));
+            color: var(--blanco);
+        }
+
+        .tabla-ejemplo th {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tabla-ejemplo td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid var(--gris-100);
+            color: var(--gris-700);
+        }
+
+        .tabla-ejemplo tbody tr:hover {
+            background: var(--gris-50);
+        }
+
+        /* Ejemplo de consulta SQL */
+        .consulta-ejemplo {
+            background: var(--gris-900);
+            border-radius: var(--radio-borde);
+            padding: 1.5rem;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .consulta-ejemplo::before {
+            content: 'SQL';
+            position: absolute;
+            top: 0.6rem; right: 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--azul-primario);
+            background: rgba(37,99,235,0.15);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .consulta-ejemplo code {
+            font-family: var(--fuente-codigo);
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            line-height: 1.8;
+        }
+
+        .consulta-ejemplo .keyword { color: #c084fc; font-weight: 600; }
+        .consulta-ejemplo .tabla-ref { color: #34d399; }
+        .consulta-ejemplo .campo { color: #93c5fd; }
+        .consulta-ejemplo .valor { color: #fbbf24; }
+
+        /* ============================================
+           DIAPOSITIVA FINAL
+           ============================================ */
+        .slide-final {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: var(--blanco);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-final::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(37,99,235,0.15), transparent 70%);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+
+        .final-contenido {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+        }
+
+        .final-contenido h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .final-contenido p {
+            font-size: 1.15rem;
+            opacity: 0.85;
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Resumen de objetos en la diapositiva final */
+        .resumen-objetos {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .resumen-item {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            min-width: 130px;
+            transition: var(--transicion);
+        }
+
+        .resumen-item:hover {
+            background: rgba(255,255,255,0.14);
+            transform: translateY(-4px);
+        }
+
+        .resumen-item .icono {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .resumen-item span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        /* ============================================
+           CONTROLES DE NAVEGACIÓN
+           ============================================ */
+        .controles {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 100;
+            background: rgba(15,23,42,0.9);
+            backdrop-filter: blur(12px);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .btn-nav {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: var(--blanco);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-nav:hover {
+            background: var(--azul-primario);
+            transform: scale(1.1);
+        }
+
+        .btn-nav:active {
+            transform: scale(0.95);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-nav:disabled:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1);
+        }
+
+        /* Indicadores de progreso (puntos) */
+        .indicadores {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .indicador {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            transition: var(--transicion);
+            cursor: pointer;
+        }
+
+        .indicador.activo {
+            background: var(--azul-primario);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .indicador:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* Contador de diapositivas */
+        .contador {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ============================================
+           ATAJO DE TECLADO (tooltip)
+           ============================================ */
+        .atajos-info {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 100;
+            background: rgba(15,23,42,0.85);
+            backdrop-filter: blur(12px);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.75rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: opacity 0.3s;
+        }
+
+        .tecla {
+            background: rgba(255,255,255,0.12);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--fuente-codigo);
+            font-size: 0.7rem;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* ============================================
+           BARRA DE PROGRESO SUPERIOR
+           ============================================ */
+        .barra-progreso {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--teal), var(--azul-primario), var(--morado));
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 200;
+        }
+
+        /* ============================================
+           ANIMACIONES DE ENTRADA PARA ELEMENTOS
+           ============================================ */
+        .diapositiva.activa .animar {
+            animation: aparecer 0.6s ease forwards;
+        }
+
+        .animar { opacity: 0; transform: translateY(20px); }
+        .animar.d1 { animation-delay: 0.1s; }
+        .animar.d2 { animation-delay: 0.2s; }
+        .animar.d3 { animation-delay: 0.3s; }
+        .animar.d4 { animation-delay: 0.4s; }
+        .animar.d5 { animation-delay: 0.5s; }
+        .animar.d6 { animation-delay: 0.6s; }
+
+        @keyframes aparecer {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar sutil para diapositivas con mucho contenido */
+        .diapositiva::-webkit-scrollbar { width: 5px; }
+        .diapositiva::-webkit-scrollbar-track { background: transparent; }
+        .diapositiva::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+        .diapositiva::-webkit-scrollbar-thumb:hover { background: var(--gris-500); }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .diapositiva { padding: 1.5rem 1.5rem 5rem; }
+
+            .portada-contenido h1 { font-size: 1.8rem; }
+            .portada-contenido p { font-size: 1rem; }
+            .portada-icono { width: 70px; height: 70px; font-size: 2rem; }
+
+            .slide-header { flex-direction: column; text-align: center; gap: 0.8rem; }
+            .slide-header h2 { font-size: 1.5rem; }
+            .slide-icono { width: 56px; height: 56px; font-size: 1.5rem; }
+
+            .slide-descripcion { font-size: 0.95rem; }
+
+            .caracteristicas { grid-template-columns: 1fr; }
+
+            .controles { bottom: 1rem; padding: 0.5rem 0.8rem; gap: 0.6rem; }
+            .btn-nav { width: 38px; height: 38px; font-size: 0.95rem; }
+
+            .atajos-info { display: none; }
+
+            .final-contenido h2 { font-size: 1.6rem; }
+            .final-contenido p { font-size: 1rem; }
+            .resumen-objetos { gap: 0.8rem; }
+            .resumen-item { min-width: 100px; padding: 1rem; }
+
+            .tabla-ejemplo { font-size: 0.8rem; }
+            .tabla-ejemplo th, .tabla-ejemplo td { padding: 0.5rem 0.6rem; }
+
+            .consulta-ejemplo code { font-size: 0.78rem; }
+        }
+
+        @media (max-width: 480px) {
+            .portada-contenido h1 { font-size: 1.4rem; }
+            .badge { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
+            .slide-header h2 { font-size: 1.3rem; }
+            .resumen-objetos { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de progreso superior -->
+    <div class="barra-progreso" id="barraProgreso"></div>
+
+    <!-- Indicador de atajos de teclado -->
+    <div class="atajos-info">
+        <span><span class="tecla">&larr;</span> <span class="tecla">&rarr;</span> Navegar</span>
+        <span><span class="tecla">Esc</span> Inicio</span>
+    </div>
+
+    <!-- ==========================================
+         CONTENEDOR DE DIAPOSITIVAS
+         ========================================== -->
+    <div class="presentacion" id="presentacion">
+
+        <!-- DIAPOSITIVA 1: PORTADA -->
+        <div class="diapositiva slide-portada activa" data-slide="0">
+            <div class="portada-contenido">
+                <div class="portada-icono animar d1">&#128202;</div>
+                <h1 class="animar d2">Objetos de la Base de Datos en Microsoft Access</h1>
+                <p class="animar d3">Descubre los componentes fundamentales que conforman una base de datos en Access: tablas, consultas, formularios e informes.</p>
+                <div class="portada-badges animar d4">
+                    <span class="badge">&#128203; Clase 3</span>
+                    <span class="badge">&#128218; Microsoft Access</span>
+                    <span class="badge">&#128640; Interactivo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 2: INTRODUCCIÓN -->
+        <div class="diapositiva slide-contenido" data-slide="1">
+            <div class="contenido-inner">
+                <div class="slide-header animar d1">
+                    <div class="slide-icono" style="background: linear-gradient(135deg, var(--teal), var(--azul-primario)); color: var(--blanco);">&#127891;</div>
+                    <div>
+                        <span class="numero-slide">Diapositiva 2 / 7</span>
+                        <h2>Introducción</h2>
+                    </div>
+                </div>
+
+                <p class="slide-descripcion animar d2">
+                    Una base de datos de Microsoft Access no es simplemente un lugar donde se guardan datos.
+                    Está formada por <strong>diferentes tipos de objetos</strong>, cada uno con una función específica
+                    que permite almacenar, consultar, ingresar y presentar la información de forma organizada y eficiente.
+                </p>
+
+                <div class="caracteristicas animar d3">
+                    <div class="caracteristica" style="border-left: 4px solid var(--teal);">
+                        <h4>&#128230; Almacenar</h4>
+                        <p>Los datos se guardan de forma estructurada en tablas con filas y columnas.</p>
+                    </div>
+                    <div class="caracteristica" style="border-left: 4px solid var(--azul-primario);">
+                        <h4>&#128269; Consultar</h4>
+                        <p>Permite buscar, filtrar y obtener información específica según tus criterios.</p>
+                    </div>
+                    <div class="caracteristica" style="border-left: 4px solid var(--naranja);">
+                        <h4>&#9997;&#65039; Ingresar</h4>
+                        <p>Formularios amigables para que los usuarios agreguen o editen datos fácilmente.</p>
+                    </div>
+                    <div class="caracteristica" style="border-left: 4px solid var(--morado);">
+                        <h4>&#128196; Presentar</h4>
+                        <p>Informes con formato profesional para imprimir o compartir resultados.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 3: TABLAS -->
+        <div class="diapositiva slide-contenido" data-slide="2">
+            <div class="contenido-inner">
+                <div class="slide-header animar d1">
+                    <div class="slide-icono" style="background: linear-gradient(135deg, #10b981, #059669); color: var(--blanco);">&#128451;</div>
+                    <div>
+                        <span class="numero-slide">Diapositiva 3 / 7</span>
+                        <h2>Tablas</h2>
+                    </div>
+                </div>
+
+                <p class="slide-descripcion animar d2">
+                    Las <strong>tablas</strong> son el <strong>objeto fundamental</strong> de cualquier base de datos en Access.
+                    Cada tabla almacena datos sobre un tema específico, organizados en <strong>filas</strong> (registros)
+                    y <strong>columnas</strong> (campos). Sin tablas, no hay base de datos.
+                </p>
+
+                <div class="caracteristicas animar d3">
+                    <div class="caracteristica color-tablas">
+                        <h4>&#128194; Un tema por tabla</h4>
+                        <p>Cada tabla se enfoca en un solo tema: Clientes, Productos, Pedidos, etc.</p>
+                    </div>
+                    <div class="caracteristica color-tablas">
+                        <h4>&#128273; Clave primaria</h4>
+                        <p>Cada registro se identifica de forma única mediante un campo clave primaria.</p>
+                    </div>
+                    <div class="caracteristica color-tablas">
+                        <h4>&#128200; Tipos de datos</h4>
+                        <p>Los campos tienen tipos definidos: Texto, Número, Fecha, Sí/No, etc.</p>
+                    </div>
+                </div>
+
+                <!-- Ejemplo visual de tabla -->
+                <div class="tabla-ejemplo animar d4">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Cliente</th>
+                                <th>Nombre</th>
+                                <th>Ciudad</th>
+                                <th>Correo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Ana Torres</td>
+                                <td>Barcelona</td>
+                                <td>ana@correo.com</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Carlos Ruiz</td>
+                                <td>Madrid</td>
+                                <td>carlos@correo.com</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Laura Gómez</td>
+                                <td>Barcelona</td>
+                                <td>laura@correo.com</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 4: CONSULTAS -->
+        <div class="diapositiva slide-contenido" data-slide="3">
+            <div class="contenido-inner">
+                <div class="slide-header animar d1">
+                    <div class="slide-icono" style="background: linear-gradient(135deg, #2563eb, #1e40af); color: var(--blanco);">&#128269;</div>
+                    <div>
+                        <span class="numero-slide">Diapositiva 4 / 7</span>
+                        <h2>Consultas</h2>
+                    </div>
+                </div>
+
+                <p class="slide-descripcion animar d2">
+                    Las <strong>consultas</strong> permiten <strong>buscar, filtrar y extraer</strong> información específica
+                    de una o varias tablas. Son como preguntas que le haces a tu base de datos para obtener
+                    exactamente los datos que necesitas.
+                </p>
+
+                <div class="caracteristicas animar d3">
+                    <div class="caracteristica color-consultas">
+                        <h4>&#128270; Filtrar datos</h4>
+                        <p>Obtén solo los registros que cumplan las condiciones que definas.</p>
+                    </div>
+                    <div class="caracteristica color-consultas">
+                        <h4>&#128279; Combinar tablas</h4>
+                        <p>Une información de varias tablas relacionadas en un solo resultado.</p>
+                    </div>
+                    <div class="caracteristica color-consultas">
+                        <h4>&#128202; Calcular</h4>
+                        <p>Realiza sumas, promedios, conteos y otros cálculos sobre tus datos.</p>
+                    </div>
+                </div>
+
+                <!-- Ejemplo visual de consulta -->
+                <div class="consulta-ejemplo animar d4">
+                    <code>
+                        <span class="keyword">SELECT</span> <span class="campo">Nombre</span>, <span class="campo">Correo</span><br>
+                        <span class="keyword">FROM</span> <span class="tabla-ref">Clientes</span><br>
+                        <span class="keyword">WHERE</span> <span class="campo">Ciudad</span> = <span class="valor">'Barcelona'</span>;
+                    </code>
+                </div>
+
+                <p class="slide-descripcion animar d5" style="margin-top: 1rem; font-size: 0.95rem; color: var(--gris-500);">
+                    &#128161; <strong>Ejemplo:</strong> Esta consulta busca los clientes que viven en Barcelona y muestra solo su nombre y correo.
+                </p>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 5: FORMULARIOS -->
+        <div class="diapositiva slide-contenido" data-slide="4">
+            <div class="contenido-inner">
+                <div class="slide-header animar d1">
+                    <div class="slide-icono" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: var(--blanco);">&#128221;</div>
+                    <div>
+                        <span class="numero-slide">Diapositiva 5 / 7</span>
+                        <h2>Formularios</h2>
+                    </div>
+                </div>
+
+                <p class="slide-descripcion animar d2">
+                    Los <strong>formularios</strong> son la interfaz visual que permite a los usuarios
+                    <strong>introducir, modificar y visualizar</strong> datos de manera cómoda e intuitiva,
+                    sin necesidad de interactuar directamente con las tablas.
+                </p>
+
+                <div class="caracteristicas animar d3">
+                    <div class="caracteristica color-formularios">
+                        <h4>&#127912; Interfaz amigable</h4>
+                        <p>Presentan los campos de forma clara con etiquetas, botones y listas desplegables.</p>
+                    </div>
+                    <div class="caracteristica color-formularios">
+                        <h4>&#9989; Validación</h4>
+                        <p>Pueden incluir reglas para asegurar que los datos ingresados sean correctos.</p>
+                    </div>
+                    <div class="caracteristica color-formularios">
+                        <h4>&#128101; Para todos los usuarios</h4>
+                        <p>Permiten que cualquier persona ingrese datos sin conocer la estructura de las tablas.</p>
+                    </div>
+                </div>
+
+                <!-- Ejemplo visual de formulario -->
+                <div class="animar d4" style="background: var(--gris-50); border: 1px solid var(--gris-200); border-radius: var(--radio-borde); padding: 1.5rem; margin-top: 1rem;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--naranja); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem;">Ejemplo de formulario</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="font-size: 0.82rem; font-weight: 600; color: var(--gris-700); display: block; margin-bottom: 0.3rem;">Nombre</label>
+                            <div style="background: var(--blanco); border: 1px solid var(--gris-300); border-radius: 8px; padding: 0.6rem 0.8rem; color: var(--gris-500); font-size: 0.88rem;">Ana Torres</div>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.82rem; font-weight: 600; color: var(--gris-700); display: block; margin-bottom: 0.3rem;">Ciudad</label>
+                            <div style="background: var(--blanco); border: 1px solid var(--gris-300); border-radius: 8px; padding: 0.6rem 0.8rem; color: var(--gris-500); font-size: 0.88rem;">Barcelona</div>
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <label style="font-size: 0.82rem; font-weight: 600; color: var(--gris-700); display: block; margin-bottom: 0.3rem;">Correo electrónico</label>
+                            <div style="background: var(--blanco); border: 1px solid var(--gris-300); border-radius: 8px; padding: 0.6rem 0.8rem; color: var(--gris-500); font-size: 0.88rem;">ana@correo.com</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.8rem; margin-top: 1rem; justify-content: flex-end;">
+                        <div style="background: var(--gris-200); color: var(--gris-700); padding: 0.5rem 1.2rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;">Cancelar</div>
+                        <div style="background: var(--naranja); color: var(--blanco); padding: 0.5rem 1.2rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;">Guardar</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 6: INFORMES -->
+        <div class="diapositiva slide-contenido" data-slide="5">
+            <div class="contenido-inner">
+                <div class="slide-header animar d1">
+                    <div class="slide-icono" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: var(--blanco);">&#128196;</div>
+                    <div>
+                        <span class="numero-slide">Diapositiva 6 / 7</span>
+                        <h2>Informes</h2>
+                    </div>
+                </div>
+
+                <p class="slide-descripcion animar d2">
+                    Los <strong>informes</strong> sirven para <strong>presentar e imprimir</strong> los datos
+                    con un formato organizado y profesional. Son ideales para crear reportes, resúmenes
+                    y documentos que se puedan compartir o archivar.
+                </p>
+
+                <div class="caracteristicas animar d3">
+                    <div class="caracteristica color-informes">
+                        <h4>&#128424; Listos para imprimir</h4>
+                        <p>Diseñados para verse perfectos en papel o en formato PDF.</p>
+                    </div>
+                    <div class="caracteristica color-informes">
+                        <h4>&#128202; Agrupación y totales</h4>
+                        <p>Permiten agrupar datos por categorías y mostrar subtotales y totales.</p>
+                    </div>
+                    <div class="caracteristica color-informes">
+                        <h4>&#127912; Formato profesional</h4>
+                        <p>Incluyen encabezados, pies de página, logotipos y estilos personalizados.</p>
+                    </div>
+                </div>
+
+                <!-- Ejemplo visual de informe -->
+                <div class="animar d4" style="background: var(--blanco); border: 2px solid var(--gris-200); border-radius: var(--radio-borde); padding: 1.5rem; margin-top: 1rem; box-shadow: var(--sombra);">
+                    <div style="text-align: center; border-bottom: 2px solid var(--morado); padding-bottom: 0.8rem; margin-bottom: 1rem;">
+                        <div style="font-size: 0.7rem; color: var(--gris-500); text-transform: uppercase; letter-spacing: 0.1em;">Informe generado</div>
+                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--gris-900);">Listado de Clientes por Ciudad</div>
+                        <div style="font-size: 0.78rem; color: var(--gris-500);">Fecha: 10/03/2026</div>
+                    </div>
+                    <div style="margin-bottom: 0.8rem;">
+                        <div style="font-size: 0.82rem; font-weight: 700; color: var(--morado); margin-bottom: 0.4rem;">&#128205; Barcelona</div>
+                        <div style="font-size: 0.82rem; color: var(--gris-700); padding-left: 1rem; line-height: 1.8;">
+                            Ana Torres — ana@correo.com<br>
+                            Laura Gómez — laura@correo.com
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--gris-500); padding-left: 1rem; margin-top: 0.3rem;">Total: 2 clientes</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 700; color: var(--morado); margin-bottom: 0.4rem;">&#128205; Madrid</div>
+                        <div style="font-size: 0.82rem; color: var(--gris-700); padding-left: 1rem; line-height: 1.8;">
+                            Carlos Ruiz — carlos@correo.com
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--gris-500); padding-left: 1rem; margin-top: 0.3rem;">Total: 1 cliente</div>
+                    </div>
+                    <div style="border-top: 1px solid var(--gris-200); margin-top: 0.8rem; padding-top: 0.6rem; text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--gris-900);">
+                        Total general: 3 clientes
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAPOSITIVA 7: CONCLUSIÓN -->
+        <div class="diapositiva slide-final" data-slide="6">
+            <div class="final-contenido">
+                <h2 class="animar d1">&#127919; Conclusión</h2>
+                <p class="animar d2">
+                    Los objetos de Access — tablas, consultas, formularios e informes — trabajan en conjunto
+                    para ofrecer una solución completa de gestión de datos. Cada uno cumple un rol esencial:
+                    desde almacenar la información hasta presentarla de forma profesional.
+                </p>
+
+                <div class="resumen-objetos animar d3">
+                    <div class="resumen-item">
+                        <div class="icono">&#128451;</div>
+                        <span>Tablas</span>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="icono">&#128269;</div>
+                        <span>Consultas</span>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="icono">&#128221;</div>
+                        <span>Formularios</span>
+                    </div>
+                    <div class="resumen-item">
+                        <div class="icono">&#128196;</div>
+                        <span>Informes</span>
+                    </div>
+                </div>
+
+                <p class="animar d4" style="font-size: 0.95rem; opacity: 0.6;">
+                    Clase 3 — Microsoft Access | Módulo 2
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CONTROLES DE NAVEGACIÓN
+         ========================================== -->
+    <div class="controles">
+        <button class="btn-nav" id="btnAnterior" title="Anterior" disabled>&#10094;</button>
+        <div class="indicadores" id="indicadores"></div>
+        <span class="contador" id="contador">1 / 7</span>
+        <button class="btn-nav" id="btnSiguiente" title="Siguiente">&#10095;</button>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT: Lógica de navegación
+         ========================================== -->
+    <script>
+        (function() {
+            // Referencias al DOM
+            const diapositivas = document.querySelectorAll('.diapositiva');
+            const btnAnterior = document.getElementById('btnAnterior');
+            const btnSiguiente = document.getElementById('btnSiguiente');
+            const indicadoresContainer = document.getElementById('indicadores');
+            const contador = document.getElementById('contador');
+            const barraProgreso = document.getElementById('barraProgreso');
+
+            const total = diapositivas.length;
+            let slideActual = 0;
+            let enTransicion = false; // Evita clics rápidos durante animaciones
+
+            // Crear indicadores (puntos) dinámicamente
+            for (let i = 0; i < total; i++) {
+                const punto = document.createElement('div');
+                punto.classList.add('indicador');
+                if (i === 0) punto.classList.add('activo');
+                punto.addEventListener('click', () => irASlide(i));
+                indicadoresContainer.appendChild(punto);
+            }
+
+            /**
+             * Navegar a una diapositiva específica
+             * @param {number} indice - Índice de la diapositiva destino
+             */
+            function irASlide(indice) {
+                if (indice === slideActual || indice < 0 || indice >= total || enTransicion) return;
+
+                enTransicion = true;
+                const direccion = indice > slideActual ? 1 : -1;
+
+                // Animar salida de la diapositiva actual
+                const actual = diapositivas[slideActual];
+                actual.classList.remove('activa');
+                actual.classList.add(direccion > 0 ? 'salida-izq' : 'salida-der');
+
+                // Preparar entrada de la nueva diapositiva
+                const nueva = diapositivas[indice];
+                nueva.style.transform = direccion > 0
+                    ? 'translateX(100px) scale(0.95)'
+                    : 'translateX(-100px) scale(0.95)';
+
+                // Reiniciar animaciones de elementos internos
+                nueva.querySelectorAll('.animar').forEach(el => {
+                    el.style.animation = 'none';
+                    el.offsetHeight; // Forzar reflow
+                    el.style.animation = '';
+                });
+
+                // Resetear scroll de la nueva diapositiva al inicio
+                nueva.scrollTop = 0;
+
+                // Activar la nueva diapositiva
+                requestAnimationFrame(() => {
+                    nueva.classList.add('activa');
+                    nueva.style.transform = '';
+                });
+
+                // Limpiar clases de la anterior tras la transición
+                setTimeout(() => {
+                    actual.classList.remove('salida-izq', 'salida-der');
+                    actual.style.transform = '';
+                    enTransicion = false;
+                }, 600);
+
+                slideActual = indice;
+                actualizarUI();
+            }
+
+            /** Actualizar botones, indicadores, contador y barra de progreso */
+            function actualizarUI() {
+                // Botones anterior/siguiente
+                btnAnterior.disabled = slideActual === 0;
+                btnSiguiente.disabled = slideActual === total - 1;
+
+                // Indicadores (puntos)
+                document.querySelectorAll('.indicador').forEach((p, i) => {
+                    p.classList.toggle('activo', i === slideActual);
+                });
+
+                // Contador de texto
+                contador.textContent = `${slideActual + 1} / ${total}`;
+
+                // Barra de progreso
+                const progreso = ((slideActual + 1) / total) * 100;
+                barraProgreso.style.width = `${progreso}%`;
+            }
+
+            // Navegación con botones
+            btnSiguiente.addEventListener('click', () => irASlide(slideActual + 1));
+            btnAnterior.addEventListener('click', () => irASlide(slideActual - 1));
+
+            // Navegación con teclado
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        irASlide(slideActual + 1);
+                        break;
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        irASlide(slideActual - 1);
+                        break;
+                    case 'Home':
+                    case 'Escape':
+                        e.preventDefault();
+                        irASlide(0);
+                        break;
+                    case 'End':
+                        e.preventDefault();
+                        irASlide(total - 1);
+                        break;
+                }
+            });
+
+            // Navegación táctil (swipe) para móviles
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                // Requiere un mínimo de 50px de desplazamiento
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) irASlide(slideActual + 1);  // Swipe izquierda → siguiente
+                    else irASlide(slideActual - 1);            // Swipe derecha → anterior
+                }
+            }, { passive: true });
+
+            // Estado inicial
+            actualizarUI();
+        })();
+    </script>
+
+</body>
+</html>

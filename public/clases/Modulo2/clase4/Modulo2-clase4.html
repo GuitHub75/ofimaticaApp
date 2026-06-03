@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Clase 4: Combinación de Correspondencia</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e2d45;
+  --word-blue: #2b7cd3;
+  --word-dark: #1e5fa8;
+  --yellow: #f5c518;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --orange: #f59e0b;
+  --teal: #14b8a6;
+  --text: #e2e8f0;
+  --muted: #7a8ba0;
+  --border: rgba(43,124,211,0.25);
+  --card: rgba(30,45,69,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.7}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--word-blue);border-radius:3px}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--word-blue),var(--yellow));width:0%;z-index:200;transition:width .1s}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(11,17,32,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem}
+.logo-header{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.95rem;color:var(--word-blue)}
+.logo-header svg{width:28px;height:28px}
+nav{display:flex;gap:.25rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.73rem;font-weight:600;padding:.35rem .65rem;border-radius:6px;transition:.2s;text-transform:uppercase;letter-spacing:.5px}
+nav a:hover{color:var(--text);background:var(--surface2)}
+
+/* ── SECTIONS ── */
+section{min-height:100vh;padding:100px 2rem 60px;display:flex;align-items:center;justify-content:center}
+.container{max-width:1100px;width:100%;margin:0 auto}
+
+/* ── HERO ── */
+#hero{background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(43,124,211,.18) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:2rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.4);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;font-weight:600;color:var(--word-blue);margin-bottom:1rem}
+.hero-title{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1.15;letter-spacing:-1px}
+.hero-title span{color:var(--word-blue)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:540px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--word-blue);color:#fff;padding:.75rem 1.8rem;border-radius:8px;font-weight:700;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--word-dark);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--word-blue);color:var(--word-blue)}
+.btn-outline:hover{background:var(--word-blue);color:#fff}
+
+/* ── SECTION HEADER ── */
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--word-blue);margin-bottom:.75rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--word-blue)}
+h2{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:.5rem}
+h2 span{color:var(--word-blue)}
+.lead{font-size:1rem;color:var(--muted);max-width:700px;margin-bottom:2rem}
+
+/* ── AGENDA ── */
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+.agenda-item{display:flex;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.3rem;transition:.2s}
+.agenda-item:hover{border-color:var(--word-blue);transform:translateX(4px)}
+.agenda-num{width:36px;height:36px;background:var(--word-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:.2s}
+.card:hover{border-color:rgba(43,124,211,.5);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:10px;background:rgba(43,124,211,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.4rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.card p{font-size:.88rem;color:var(--muted);line-height:1.6}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1.5rem}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight{background:rgba(43,124,211,.1);border-left:4px solid var(--word-blue);border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1rem 0}
+.highlight p{color:var(--text);font-size:.93rem}
+.highlight strong{color:var(--word-blue)}
+.highlight.green{background:rgba(16,185,129,.08);border-color:var(--green)}
+.highlight.green strong{color:var(--green)}
+.highlight.yellow{background:rgba(245,197,24,.08);border-color:var(--yellow)}
+.highlight.yellow strong{color:var(--yellow)}
+.highlight.purple{background:rgba(139,92,246,.08);border-color:var(--purple)}
+.highlight.purple strong{color:var(--purple)}
+.highlight.orange{background:rgba(245,158,11,.08);border-color:var(--orange)}
+.highlight.orange strong{color:var(--orange)}
+.highlight.teal{background:rgba(20,184,166,.08);border-color:var(--teal)}
+.highlight.teal strong{color:var(--teal)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.step{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem}
+.step-num{width:32px;height:32px;background:var(--word-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;color:#fff}
+.step-content h4{font-size:.95rem;font-weight:700;margin-bottom:.25rem}
+.step-content p{font-size:.85rem;color:var(--muted)}
+.step-content code{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:.1rem .4rem;font-size:.78rem;color:var(--yellow);font-family:monospace}
+
+/* ── KEY BADGES ── */
+.key{background:#1e2d45;border:1px solid #3a4d65;border-bottom:3px solid #3a4d65;border-radius:5px;padding:.2rem .5rem;font-size:.7rem;font-weight:700;color:var(--yellow);font-family:monospace;white-space:nowrap}
+.keys{display:flex;align-items:center;gap:.2rem}
+
+/* ── WORD MOCKUP ── */
+.word-mockup{background:#f3f3f3;border-radius:10px;overflow:hidden;border:2px solid #ccc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mockup-titlebar{background:#2e74b5;padding:.45rem .8rem;display:flex;align-items:center;justify-content:space-between}
+.mockup-titlebar span{color:#fff;font-size:.75rem;font-weight:600}
+.mockup-controls{display:flex;gap:.4rem}
+.mockup-controls i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.c-min{background:#ffd600}.c-max{background:#00c851}.c-cls{background:#ff4444}
+.mockup-menu{background:#2e74b5;display:flex;gap:0}
+.mockup-menu-item{padding:.3rem .7rem;font-size:.65rem;color:rgba(255,255,255,.85);cursor:pointer;font-weight:500}
+.mockup-menu-item.active{background:#1a4a8a;color:#fff}
+.mockup-ribbon{background:#ddeeff;border-bottom:1px solid #b8d4f0;padding:.5rem .8rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:.35rem;border-right:1px solid #c0d4e8;padding-right:1rem}
+.ribbon-group:last-child{border-right:none}
+.ribbon-group-name{font-size:.55rem;color:#2e74b5;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ribbon-btns{display:flex;gap:.25rem}
+.rbtn{background:rgba(43,100,180,.08);border:1px solid rgba(43,100,180,.2);border-radius:4px;padding:.25rem .45rem;font-size:.6rem;color:#1e3a5f;font-weight:600;white-space:nowrap}
+.rbtn.active{background:rgba(43,100,180,.25);border-color:#2e74b5}
+.mockup-doc{background:#fff;padding:1.2rem 2rem;min-height:140px}
+.mockup-doc p{font-size:.65rem;color:#333;margin-bottom:.25rem;line-height:1.6}
+.field-tag{display:inline-block;background:#fff3cd;border:1px solid #ffc107;border-radius:3px;padding:.05rem .3rem;font-size:.6rem;color:#856404;font-weight:700;font-family:monospace}
+.mockup-statusbar{background:#2e74b5;padding:.2rem .8rem;display:flex;gap:1rem}
+.mockup-statusbar span{font-size:.6rem;color:rgba(255,255,255,.8)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-top:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{background:var(--word-blue);color:#fff;padding:.8rem 1rem;text-align:left;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:rgba(43,124,211,.07)}
+tbody td{padding:.85rem 1rem;color:var(--text);line-height:1.5}
+tbody td:first-child{font-weight:600;color:var(--word-blue)}
+
+/* ── SHORTCUTS ── */
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-top:1.5rem}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.shortcut-row:hover{border-color:var(--word-blue)}
+.shortcut-desc{font-size:.88rem;color:var(--text)}
+
+/* ── FLUJO DIAGRAM ── */
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:2rem 0;justify-content:center}
+.flow-node{background:var(--card);border:2px solid var(--word-blue);border-radius:12px;padding:1rem 1.2rem;text-align:center;min-width:130px;flex-shrink:0}
+.flow-node .fn-icon{font-size:1.6rem;margin-bottom:.4rem}
+.flow-node h4{font-size:.85rem;font-weight:700;margin-bottom:.2rem}
+.flow-node p{font-size:.72rem;color:var(--muted)}
+.flow-arrow{font-size:1.5rem;color:var(--word-blue);padding:0 .5rem;font-weight:700}
+
+/* ── LETTER MOCKUP ── */
+.letter-mockup{background:#fff;border-radius:10px;padding:1.5rem 2rem;border:2px solid #ddd;box-shadow:0 8px 30px rgba(0,0,0,.3);font-family:serif;color:#222}
+.letter-mockup .lm-date{font-size:.65rem;text-align:right;color:#555;margin-bottom:.8rem}
+.letter-mockup .lm-to{font-size:.65rem;color:#333;margin-bottom:.8rem;line-height:1.6}
+.letter-mockup .lm-body{font-size:.63rem;color:#333;line-height:1.8;margin-bottom:.8rem}
+.letter-mockup .lm-sign{font-size:.63rem;color:#555;margin-top:.8rem}
+
+/* ── DATASOURCE TABLE ── */
+.ds-table{background:#fff;border-radius:8px;overflow:hidden;border:1px solid #ccc;margin-top:.8rem}
+.ds-header{display:grid;grid-template-columns:repeat(5,1fr);background:#2e74b5}
+.ds-header div{padding:.35rem .5rem;font-size:.6rem;font-weight:700;color:#fff;border-right:1px solid rgba(255,255,255,.3);text-align:center}
+.ds-row{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #eee}
+.ds-row:nth-child(even){background:#f5f8ff}
+.ds-row div{padding:.3rem .5rem;font-size:.58rem;color:#333;border-right:1px solid #eee;text-align:center}
+
+/* ── TIPS ── */
+.tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.tip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.tip-icon{font-size:1.3rem}
+.tip p{font-size:.84rem;color:var(--muted)}
+.tip strong{color:var(--text);display:block;margin-bottom:.1rem}
+
+/* ── EXERCISE BOX ── */
+.exercise-section{background:linear-gradient(160deg,rgba(16,185,129,.06) 0%,transparent 60%)}
+.exercise-box{background:var(--card);border:2px solid rgba(16,185,129,.3);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.exercise-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.exercise-header .ex-icon{width:44px;height:44px;background:rgba(16,185,129,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.exercise-header h3{font-size:1.1rem;font-weight:700;color:var(--green)}
+.exercise-header p{font-size:.85rem;color:var(--muted)}
+.ex-steps{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+.ex-step{display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.ex-step-num{width:26px;height:26px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;color:#fff}
+.ex-step p{font-size:.88rem;color:var(--text);line-height:1.5}
+.ex-step p strong{color:var(--green)}
+.ex-step p code{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font-size:.78rem;color:var(--yellow);font-family:monospace}
+
+/* ── INTERACTIVE DEMO ── */
+#demo-section{background:var(--surface)}
+.demo-box{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:2rem;margin-top:1.5rem}
+.demo-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.8rem}
+.form-group label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;color:var(--text);font-size:.9rem;font-family:'Inter',sans-serif;outline:none;transition:.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--word-blue);box-shadow:0 0 0 3px rgba(43,124,211,.15)}
+.preview-letter{background:#fff;border-radius:10px;padding:1.5rem 2rem;border:2px solid #ddd;min-height:220px;font-family:serif}
+.preview-letter .pl-date{font-size:.65rem;text-align:right;color:#777;margin-bottom:.8rem}
+.preview-letter .pl-greeting{font-size:.7rem;font-weight:700;color:#1a1a2e;margin-bottom:.6rem}
+.preview-letter .pl-body{font-size:.63rem;color:#333;line-height:1.8}
+.preview-letter .pl-sign{font-size:.63rem;color:#555;margin-top:.8rem}
+.highlight-field{color:#c8860a;font-weight:700;background:#fff3cd;border-radius:2px;padding:0 2px}
+.demo-btn{margin-top:.5rem}
+
+/* ── QUIZ ── */
+.quiz-container{margin-top:2rem}
+.quiz-progress-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--word-blue),var(--yellow));border-radius:3px;transition:.3s}
+.quiz-counter{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quiz-question{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.65rem}
+.quiz-option{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;cursor:pointer;transition:.2s;font-size:.92rem}
+.quiz-option:hover:not(.disabled){border-color:var(--word-blue);background:rgba(43,124,211,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.12)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.12)}
+.quiz-option.disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:6px;background:rgba(43,124,211,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;color:var(--word-blue)}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{margin-top:1rem;padding:.85rem 1rem;background:rgba(43,124,211,.1);border-left:3px solid var(--word-blue);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text);display:none}
+.quiz-explain.show{display:block}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+#quiz-result{text-align:center;padding:2.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;display:none}
+.result-emoji{font-size:4rem;margin-bottom:1rem}
+.result-score{font-size:3rem;font-weight:800;color:var(--word-blue);margin:.5rem 0}
+.result-msg{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* ── CIERRE ── */
+#cierre{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(43,124,211,.2) 0%,transparent 70%),var(--bg);text-align:center;flex-direction:column;gap:1rem}
+.quote{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;letter-spacing:-0.5px;line-height:1.25}
+.quote em{color:var(--yellow);font-style:normal}
+
+/* ── APA SECTION ── */
+.apa-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.4);border-radius:50px;padding:.3rem 1rem;font-size:.75rem;font-weight:700;color:var(--purple);margin-bottom:.75rem}
+.apa-format-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-top:1rem}
+.apa-format-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.3rem}
+.apa-format-card .afc-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--purple)}
+.apa-format-card .afc-value{font-size:.9rem;font-weight:700;color:var(--text)}
+.apa-format-card .afc-note{font-size:.75rem;color:var(--muted)}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.diff-col{background:var(--card);border-radius:10px;padding:1.1rem;border:1px solid var(--border)}
+.diff-col.v6{border-color:rgba(239,68,68,.3)}
+.diff-col.v7{border-color:rgba(16,185,129,.3)}
+.diff-col h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem}
+.diff-col.v6 h4{color:var(--red)}
+.diff-col.v7 h4{color:var(--green)}
+.diff-col ul{list-style:none;display:flex;flex-direction:column;gap:.4rem;padding:0}
+.diff-col ul li{font-size:.82rem;color:var(--muted);padding-left:1.2rem;position:relative}
+.diff-col ul li::before{content:'';position:absolute;left:0;top:.55rem;width:7px;height:7px;border-radius:50%}
+.diff-col.v6 ul li::before{background:var(--red)}
+.diff-col.v7 ul li::before{background:var(--green)}
+.apa-heading-table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.83rem}
+.apa-heading-table thead th{background:rgba(139,92,246,.2);color:var(--text);padding:.7rem 1rem;text-align:left;font-weight:700;border-bottom:2px solid rgba(139,92,246,.3)}
+.apa-heading-table tbody tr{border-bottom:1px solid var(--border)}
+.apa-heading-table tbody tr:hover{background:rgba(139,92,246,.05)}
+.apa-heading-table tbody td{padding:.7rem 1rem;vertical-align:top;line-height:1.5}
+.apa-heading-table tbody td:first-child{font-weight:700;color:var(--purple)}
+.apa-section-diagram{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.apa-sec-item{display:flex;align-items:flex-start;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem}
+.apa-sec-item:hover{border-color:var(--purple)}
+.apa-sec-num{width:30px;height:30px;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;color:var(--purple);flex-shrink:0;margin-top:.1rem}
+.apa-sec-item h4{font-size:.9rem;font-weight:700;margin-bottom:.1rem}
+.apa-sec-item p{font-size:.78rem;color:var(--muted)}
+.cita-box{background:var(--card);border-radius:10px;padding:1.2rem;border:1px solid var(--border);margin-top:.75rem}
+.cita-box h4{font-size:.9rem;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.cita-box .cita-example{background:var(--surface);border-left:3px solid var(--purple);border-radius:0 6px 6px 0;padding:.75rem 1rem;font-size:.82rem;color:var(--text);line-height:1.7;margin-top:.5rem}
+.cita-box .cita-example strong{color:var(--purple)}
+.cita-box .cita-example em{color:var(--muted)}
+.ref-example-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.9rem 1.1rem;margin-top:.5rem}
+.ref-example-box .ref-type{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--purple);margin-bottom:.4rem}
+.ref-example-box p{font-size:.82rem;color:var(--text);line-height:1.7;padding-left:1.5rem;text-indent:-1.5rem}
+.portada-mockup{background:#fff;border-radius:10px;padding:2rem 2rem;border:2px solid #ddd;box-shadow:0 8px 30px rgba(0,0,0,.3);text-align:center;font-family:'Times New Roman',serif;color:#222;display:flex;flex-direction:column;justify-content:flex-start;gap:0}
+.portada-mockup .pm-page{font-size:.55rem;text-align:right;color:#777;margin-bottom:1.5rem}
+.portada-mockup .pm-title{font-size:.82rem;font-weight:700;line-height:1.5;margin-bottom:1rem;color:#1a1a2e}
+.portada-mockup .pm-author{font-size:.68rem;color:#333;line-height:1.9}
+.portada-mockup .pm-inst{font-size:.63rem;color:#555;margin-top:.4rem;line-height:1.8}
+.word-apa-steps{display:flex;flex-direction:column;gap:.65rem;margin-top:.8rem}
+.word-apa-step{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem}
+.word-apa-step .was-num{width:26px;height:26px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;color:#fff;margin-top:.05rem}
+.word-apa-step p{font-size:.85rem;color:var(--text);line-height:1.5}
+.word-apa-step p strong{color:var(--purple)}
+.word-apa-step p code{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;font-size:.75rem;color:var(--yellow);font-family:monospace}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .two-col,.agenda-grid,.demo-row{grid-template-columns:1fr}
+  nav{display:none}
+  h2{font-size:1.8rem}
+  .shortcuts-grid{grid-template-columns:1fr}
+  .flow{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+  .diff-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-header">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" stroke="white" stroke-width="2.5" stroke-dasharray="70 43"/>
+      <path d="M14 20 L20 13 L26 20" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M14 25 L20 18 L26 25" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/>
+    </svg>
+    AVANZA · Módulo 2
+  </div>
+  <nav>
+    <a href="#hero">Inicio</a>
+    <a href="#concepto">¿Qué es?</a>
+    <a href="#origen">Origen de datos</a>
+    <a href="#campos">Campos</a>
+    <a href="#demo-section">Simulador</a>
+    <a href="#ejercicio1">Ejercicio 1</a>
+    <a href="#ejercicio2">Ejercicio 2</a>
+    <a href="#apa-section">APA</a>
+    <a href="#quiz-section">Quiz</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container" style="text-align:center">
+    <div style="margin:0 auto 1.5rem">
+      <svg width="80" height="80" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" opacity=".3"/>
+        <circle cx="45" cy="45" r="42" stroke="white" stroke-width="4" stroke-dasharray="160 105"/>
+        <path d="M30 46 L45 28 L60 46" stroke="#f5c518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M30 58 L45 40 L60 58" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".55"/>
+      </svg>
+    </div>
+    <div class="hero-badge">📘 Formación Continua · Módulo 2 · Clase 4</div>
+    <h1 class="hero-title">Combinación de<br><span>Correspondencia</span></h1>
+    <p class="hero-sub" style="margin:1rem auto 2rem">Crea cartas, etiquetas y correos personalizados para cientos de destinatarios en cuestión de minutos, sin escribir cada uno a mano.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="#agenda" class="btn">Ver agenda →</a>
+      <a href="#demo-section" class="btn btn-outline">Ir al simulador</a>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda">
+  <div class="container">
+    <div class="section-tag">Agenda</div>
+    <h2>¿Qué aprenderemos <span>hoy</span>?</h2>
+    <p class="lead">La combinación de correspondencia es una de las herramientas más poderosas y demandadas de Word en el entorno profesional. Hoy la dominaremos de principio a fin.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item"><div class="agenda-num">1</div><div><strong>¿Qué es la combinación de correspondencia?</strong><br><span style="font-size:.82rem;color:var(--muted)">El problema que resuelve y cómo funciona</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">2</div><div><strong>Los tres componentes del proceso</strong><br><span style="font-size:.82rem;color:var(--muted)">Documento principal, origen de datos y campos</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">3</div><div><strong>Crear el origen de datos</strong><br><span style="font-size:.82rem;color:var(--muted)">Lista de destinatarios en Word y desde Excel</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">4</div><div><strong>Insertar campos de combinación</strong><br><span style="font-size:.82rem;color:var(--muted)">«Nombre», «Ciudad», «Empresa» y más</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">5</div><div><strong>Vista previa y finalizar</strong><br><span style="font-size:.82rem;color:var(--muted)">Revisar, filtrar y generar el documento final</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">6</div><div><strong>Simulador interactivo</strong><br><span style="font-size:.82rem;color:var(--muted)">Ve en tiempo real cómo se rellena una carta</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">7</div><div><strong>Ejercicios prácticos</strong><br><span style="font-size:.82rem;color:var(--muted)">Carta de invitación + etiquetas de sobres</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">8</div><div><strong>Normas APA 7ª edición en Word</strong><br><span style="font-size:.82rem;color:var(--muted)">Formato académico: márgenes, citas, referencias y portada</span></div></div>
+      <div class="agenda-item"><div class="agenda-num">9</div><div><strong>Quiz de repaso</strong><br><span style="font-size:.82rem;color:var(--muted)">8 preguntas para consolidar lo aprendido</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 1 — ¿QUÉ ES? -->
+<section id="concepto">
+  <div class="container">
+    <div class="section-tag">Concepto</div>
+    <h2>¿Qué es la <span>Combinación de Correspondencia</span>?</h2>
+    <p class="lead">Es una función de Word que une un documento modelo con una lista de datos para generar automáticamente un documento personalizado por cada registro de la lista.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="highlight">
+          <p><strong>El problema que resuelve:</strong> Imagina que eres asistente de Recursos Humanos y debes enviar la misma carta de invitación a 200 empleados, pero cada carta debe decir el nombre correcto, su departamento y su sede. Sin esta herramienta, tendrías que copiar y pegar 200 veces cambiando los datos manualmente.</p>
+        </div>
+
+        <div class="highlight green" style="margin-top:.8rem">
+          <p><strong>Con Combinación de Correspondencia:</strong> Escribes la carta <em>una sola vez</em> con marcadores en los lugares que cambian, conectas la lista de 200 empleados, y Word genera las 200 cartas personalizadas en segundos.</p>
+        </div>
+
+        <p style="font-weight:700;margin:1.5rem 0 .75rem">¿Para qué se usa en la vida real?</p>
+        <div class="cards-grid" style="grid-template-columns:1fr 1fr">
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="font-size:1rem;width:36px;height:36px">📧</div>
+            <h3 style="font-size:.88rem">Cartas masivas</h3>
+            <p style="font-size:.78rem">Invitaciones, notificaciones, comunicados a clientes o empleados</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="font-size:1rem;width:36px;height:36px">🏷️</div>
+            <h3 style="font-size:.88rem">Etiquetas de sobres</h3>
+            <p style="font-size:.78rem">Genera páginas de etiquetas con el nombre y dirección de cada destinatario</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="font-size:1rem;width:36px;height:36px">📜</div>
+            <h3 style="font-size:.88rem">Diplomas y constancias</h3>
+            <p style="font-size:.78rem">Un certificado por participante con nombre y calificación automáticos</p>
+          </div>
+          <div class="card" style="padding:1rem">
+            <div class="card-icon" style="font-size:1rem;width:36px;height:36px">📋</div>
+            <h3 style="font-size:.88rem">Formularios de cobro</h3>
+            <p style="font-size:.78rem">Estado de cuenta o factura personalizada por cliente con su saldo y fecha</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Ejemplo: Carta con campos rellenados</p>
+        <div class="letter-mockup">
+          <div class="lm-date">Ciudad de México, 18 de abril de 2026</div>
+          <div class="lm-to">
+            <strong>Ana García López</strong><br>
+            Departamento de Ventas<br>
+            Sucursal Monterrey
+          </div>
+          <div class="lm-body">
+            <p>Estimada <strong>Ana</strong>:</p><br>
+            <p>Por medio de la presente, nos complace informarle que ha sido seleccionada para participar en el <strong>Programa de Desarrollo Profesional 2026</strong>, en representación del Departamento de <strong>Ventas</strong>.</p><br>
+            <p>La sesión inaugural se llevará a cabo el próximo lunes 21 de abril en nuestras instalaciones de <strong>Monterrey</strong>. Le pedimos confirmar su asistencia antes del viernes.</p>
+          </div>
+          <div class="lm-sign">
+            Atentamente,<br>
+            <strong>Recursos Humanos — AVANZA</strong>
+          </div>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.6rem">↑ Esta misma carta se genera para cada empleado de la lista. Solo cambian: nombre, departamento y ciudad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 2 — LOS TRES COMPONENTES -->
+<section id="componentes" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Estructura</div>
+    <h2>Los <span>tres componentes</span> del proceso</h2>
+    <p class="lead">La combinación de correspondencia siempre funciona con tres elementos que trabajan juntos. Sin alguno de ellos, el proceso no puede completarse.</p>
+
+    <div class="flow">
+      <div class="flow-node">
+        <div class="fn-icon">📄</div>
+        <h4>1. Documento principal</h4>
+        <p>La carta, etiqueta o formulario modelo. Contiene el texto fijo y los marcadores (campos) donde irán los datos.</p>
+      </div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-node" style="border-color:var(--green)">
+        <div class="fn-icon">📊</div>
+        <h4>2. Origen de datos</h4>
+        <p>La lista de destinatarios: tabla de Word, hoja de Excel, contactos de Outlook o base de datos.</p>
+      </div>
+      <div class="flow-arrow">=</div>
+      <div class="flow-node" style="border-color:var(--yellow)">
+        <div class="fn-icon">📬</div>
+        <h4>3. Documentos combinados</h4>
+        <p>El resultado: un documento por cada fila de la lista, con los datos correctos en cada campo.</p>
+      </div>
+    </div>
+
+    <div class="highlight teal">
+      <p><strong>Analogía del sello:</strong> El documento principal es el molde. El origen de datos es la tinta con información diferente cada vez. El resultado es la impresión final — idéntica en formato pero única en contenido.</p>
+    </div>
+
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:1rem">¿Cómo se ve el origen de datos?</p>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:.6rem">Es una tabla donde cada columna es un campo y cada fila es un destinatario:</p>
+      <div class="ds-table">
+        <div class="ds-header">
+          <div>Nombre</div><div>Apellido</div><div>Departamento</div><div>Ciudad</div><div>Correo</div>
+        </div>
+        <div class="ds-row"><div>Ana</div><div>García</div><div>Ventas</div><div>Monterrey</div><div>ana@empresa.mx</div></div>
+        <div class="ds-row"><div>Luis</div><div>Pérez</div><div>TI</div><div>CDMX</div><div>luis@empresa.mx</div></div>
+        <div class="ds-row"><div>Carmen</div><div>Ruiz</div><div>Contabilidad</div><div>Guadalajara</div><div>carmen@empresa.mx</div></div>
+        <div class="ds-row"><div>Jorge</div><div>Torres</div><div>RR.HH.</div><div>Monterrey</div><div>jorge@empresa.mx</div></div>
+        <div class="ds-row"><div>María</div><div>López</div><div>Marketing</div><div>CDMX</div><div>maria@empresa.mx</div></div>
+      </div>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:.4rem">↑ Esta tabla puede vivir en Word o en un archivo Excel externo. Word generará una carta para cada fila.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3 — ORIGEN DE DATOS -->
+<section id="origen">
+  <div class="container">
+    <div class="section-tag">Paso 1 de 4</div>
+    <h2>Crear el <span>origen de datos</span></h2>
+    <p class="lead">Antes de escribir la carta, necesitas preparar la lista de destinatarios. Word puede usar datos desde su propio asistente o desde un archivo Excel.</p>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Opción A — Lista nueva desde Word</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Ve a la pestaña Correspondencia</h4>
+              <p>En la cinta: <span class="key">Correspondencia</span> → grupo "Iniciar combinación" → <strong>Seleccionar destinatarios</strong></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Elige "Escribir nueva lista…"</h4>
+              <p>Se abre el cuadro "Nueva lista de direcciones" con columnas predefinidas</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Personaliza las columnas</h4>
+              <p>Haz clic en <strong>Personalizar columnas…</strong> y elimina las que no necesitas. Agrega columnas propias como "Departamento" o "Cargo".</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Ingresa los datos</h4>
+              <p>Escribe cada destinatario y usa <strong>Nueva entrada</strong> para agregar filas. Al terminar, haz clic en <strong>Aceptar</strong> y guarda el archivo (.mdb)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Opción B — Usar una hoja de Excel (recomendado)</p>
+        <div class="highlight green">
+          <p><strong>¿Por qué usar Excel?</strong> Si ya tienes una base de datos de clientes, empleados o alumnos en Excel, no necesitas volver a escribir los datos. Word los lee directamente.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Prepara tu Excel</h4>
+              <p>La primera fila debe tener los encabezados (Nombre, Apellido, Ciudad…). Sin filas en blanco ni celdas fusionadas en el encabezado.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>En Word: Seleccionar destinatarios → Usar lista existente…</h4>
+              <p>Navega hasta tu archivo Excel y selecciónalo</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Elige la hoja correcta</h4>
+              <p>Word pregunta qué hoja del libro Excel usará. Selecciona la que contiene los datos y marca "La primera fila de datos contiene encabezados de columna"</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight yellow" style="margin-top:.8rem">
+          <p><strong>Tip:</strong> Puedes conectar la lista y después editarla. Correspondencia → <strong>Editar lista de destinatarios</strong> para filtrar, ordenar o excluir registros antes de combinar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 4 — CAMPOS DE COMBINACIÓN -->
+<section id="campos" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Paso 2 de 4</div>
+    <h2>Escribir la carta e <span>insertar campos</span></h2>
+    <p class="lead">Con la lista conectada, ahora escribes el documento modelo y colocas campos en los lugares donde debe aparecer información personalizada.</p>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">¿Qué son los campos de combinación?</p>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">Son marcadores con doble corchete angular que Word reemplaza por el dato real de cada destinatario al combinar. En el documento modelo se ven así:</p>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.2rem;font-family:serif;font-size:.8rem;color:var(--text);line-height:1.9">
+          <div style="text-align:right;font-size:.65rem;color:var(--muted);margin-bottom:.5rem">Ciudad de México, 18 de abril de 2026</div>
+          <p><span class="field-tag">«Nombre»</span> <span class="field-tag">«Apellido»</span></p>
+          <p>Departamento de <span class="field-tag">«Departamento»</span></p>
+          <p>Sucursal <span class="field-tag">«Ciudad»</span></p>
+          <br>
+          <p>Estimado(a) <span class="field-tag">«Nombre»</span>:</p>
+          <br>
+          <p>Le informamos que ha sido seleccionado(a) para representar al área de <span class="field-tag">«Departamento»</span> en la reunión que se llevará a cabo en <span class="field-tag">«Ciudad»</span>…</p>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.4rem">↑ Los campos en doble corchete «» se reemplazarán por los datos reales de cada persona</p>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Cómo insertar un campo (paso a paso)</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Coloca el cursor en el lugar correcto</h4>
+              <p>Haz clic justo donde quieres que aparezca el dato (ej: después de "Estimado(a) ")</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Ve a Correspondencia → Insertar campo de combinación</h4>
+              <p>Se despliega una lista con todos los campos disponibles de tu origen de datos</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Haz clic en el campo deseado</h4>
+              <p>Por ejemplo, selecciona <strong>«Nombre»</strong>. Aparece en el documento con doble corchete angular.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Repite para cada campo necesario</h4>
+              <p>Continúa insertando todos los campos en sus posiciones. Puedes insertar el mismo campo varias veces.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight" style="margin-top:1rem">
+          <p><strong>Campo especial: Bloque de dirección y Línea de saludo.</strong> Son campos compuestos que combinan nombre + apellido + dirección automáticamente. Atajo: Correspondencia → <strong>Bloque de dirección</strong> / <strong>Línea de saludo</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 5 — VISTA PREVIA Y FINALIZAR -->
+<section id="vistap" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag">Pasos 3 y 4 de 4</div>
+    <h2>Vista previa y <span>finalizar</span> la combinación</h2>
+    <p class="lead">Antes de generar todos los documentos, Word te permite revisar cómo queda cada carta con los datos reales. Esto evita errores antes de imprimir o enviar.</p>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Paso 3 — Vista previa de resultados</p>
+        <div class="word-mockup">
+          <div class="mockup-titlebar">
+            <span>Carta_Invitacion.docx — Microsoft Word</span>
+            <div class="mockup-controls"><i class="c-min"></i><i class="c-max"></i><i class="c-cls"></i></div>
+          </div>
+          <div class="mockup-menu">
+            <div class="mockup-menu-item">Archivo</div>
+            <div class="mockup-menu-item">Inicio</div>
+            <div class="mockup-menu-item">Insertar</div>
+            <div class="mockup-menu-item active">Correspondencia ★</div>
+          </div>
+          <div class="mockup-ribbon">
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">Iniciar combinación ▾</div></div>
+              <div class="ribbon-btns"><div class="rbtn">Seleccionar destinatarios ▾</div></div>
+              <div class="ribbon-group-name">Iniciar</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn">Insertar campo ▾</div></div>
+              <div class="ribbon-group-name">Escribir e insertar</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn active">👁 Vista previa</div></div>
+              <div class="ribbon-btns" style="align-items:center;gap:.2rem">
+                <div class="rbtn">◀</div>
+                <div class="rbtn active" style="min-width:28px;text-align:center">2</div>
+                <div class="rbtn">▶</div>
+              </div>
+              <div class="ribbon-group-name">Vista previa · Registro 2 de 5</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-btns"><div class="rbtn active">✔ Finalizar y combinar ▾</div></div>
+              <div class="ribbon-group-name">Finalizar</div>
+            </div>
+          </div>
+          <div class="mockup-doc">
+            <p style="text-align:right;font-size:.55rem;color:#777">Ciudad de México, 18 de abril de 2026</p>
+            <p><strong>Luis Pérez</strong></p>
+            <p>Departamento de TI</p>
+            <p>Sucursal CDMX</p>
+            <br>
+            <p>Estimado(a) <strong>Luis</strong>:</p>
+            <p>Le informamos que ha sido seleccionado para representar al área de <strong>TI</strong> en la reunión que se llevará a cabo en <strong>CDMX</strong>…</p>
+          </div>
+          <div class="mockup-statusbar"><span>Registro 2 de 5</span><span>Vista previa activa</span></div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Paso 4 — Finalizar y combinar</p>
+        <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem">Una vez revisada la vista previa, tienes tres opciones para finalizar:</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num" style="background:var(--green)">A</div>
+            <div class="step-content">
+              <h4>Editar documentos individuales</h4>
+              <p>Genera todos los documentos en un nuevo archivo Word (un documento con todas las cartas separadas por saltos de página). Puedes editar cada una antes de imprimir.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--orange)">B</div>
+            <div class="step-content">
+              <h4>Imprimir documentos</h4>
+              <p>Envía directamente a la impresora. Word pregunta si imprimes todos, el registro actual o un rango específico.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--purple)">C</div>
+            <div class="step-content">
+              <h4>Enviar mensajes de correo electrónico</h4>
+              <p>Requiere Outlook configurado. Word envía un correo personalizado a cada destinatario usando el campo de correo electrónico de la lista.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight yellow" style="margin-top:1rem">
+          <p><strong>Filtrar destinatarios:</strong> Antes de finalizar puedes ir a Correspondencia → <strong>Editar lista de destinatarios</strong> → Filtrar. Por ejemplo: enviar solo a quienes son de "Monterrey". Esto no borra los datos, solo los excluye de esta combinación.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 6 — RESUMEN VISUAL DEL PROCESO -->
+<section id="resumen" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Resumen del proceso</div>
+    <h2>El proceso completo en <span>4 pasos</span></h2>
+    <p class="lead">Memoriza este flujo — es el mismo siempre, sin importar si haces cartas, etiquetas o diplomas.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Paso</th><th>Dónde hacerlo en Word</th><th>Resultado</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Elegir tipo de documento</td>
+            <td>Correspondencia → Iniciar combinación de correspondencia → Cartas / Etiquetas / Sobres…</td>
+            <td>Word sabe qué tipo de documento va a generar</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Conectar el origen de datos</td>
+            <td>Correspondencia → Seleccionar destinatarios → Escribir nueva lista o Usar lista existente</td>
+            <td>Los campos de la lista quedan disponibles para insertar</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Escribir la carta e insertar campos</td>
+            <td>Escribe el texto fijo; inserta campos con Correspondencia → Insertar campo de combinación</td>
+            <td>El documento modelo queda listo con marcadores «Nombre», «Ciudad», etc.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Vista previa y finalizar</td>
+            <td>Correspondencia → Vista previa de resultados → Finalizar y combinar</td>
+            <td>Se generan todos los documentos personalizados (o se imprimen / envían)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-grid" style="margin-top:2rem">
+      <div class="tip">
+        <div class="tip-icon">🔍</div>
+        <strong>Verificar errores</strong>
+        <p>Correspondencia → Verificar errores. Word simula la combinación y te avisa si algún campo no coincide con la lista antes de generar todos los documentos.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔤</div>
+        <strong>Mayúsculas en campos</strong>
+        <p>Puedes forzar mayúsculas en un campo. Selecciona el campo → F9 → edita el código: agrega \* Upper dentro del campo para que todo salga en mayúsculas.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🏷️</div>
+        <strong>Etiquetas de correo</strong>
+        <p>Correspondencia → Iniciar combinación → Etiquetas → elige el tamaño de etiqueta (Avery, etc.). Word distribuye automáticamente los campos en la página de etiquetas.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">📑</div>
+        <strong>Diplomas y constancias</strong>
+        <p>Diseña el diploma con la imagen y el formato. Inserta solo el campo «Nombre» y «Curso». En segundos tienes un diploma por cada alumno de la lista.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 7 — SIMULADOR INTERACTIVO -->
+<section id="demo-section">
+  <div class="container">
+    <div class="section-tag">Simulador interactivo</div>
+    <h2>Ve la magia en <span>tiempo real</span></h2>
+    <p class="lead">Ingresa los datos de un destinatario y observa cómo Word rellena automáticamente la carta modelo. Así funciona la combinación de correspondencia.</p>
+
+    <div class="demo-box">
+      <div class="demo-row">
+        <div>
+          <p style="font-weight:700;font-size:.9rem;margin-bottom:1rem;color:var(--word-blue)">📊 Origen de datos — Ingresa un registro</p>
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" id="d-nombre" value="Ana" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Apellido</label>
+            <input type="text" id="d-apellido" value="García" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Departamento</label>
+            <input type="text" id="d-depto" value="Ventas" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Ciudad</label>
+            <input type="text" id="d-ciudad" value="Monterrey" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Cargo</label>
+            <input type="text" id="d-cargo" value="Coordinadora" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Fecha del evento</label>
+            <input type="text" id="d-fecha" value="lunes 21 de abril" oninput="updatePreview()">
+          </div>
+        </div>
+
+        <div>
+          <p style="font-weight:700;font-size:.9rem;margin-bottom:1rem;color:var(--green)">📄 Resultado — Carta combinada</p>
+          <div class="preview-letter" id="preview-letter">
+            <div class="pl-date">Ciudad de México, 18 de abril de 2026</div>
+            <div class="pl-greeting" id="pl-greeting"></div>
+            <div class="pl-body" id="pl-body"></div>
+            <div class="pl-sign">
+              Atentamente,<br>
+              <strong>Dirección General — AVANZA</strong>
+            </div>
+          </div>
+          <div class="highlight green" style="margin-top:.8rem;padding:.8rem 1rem">
+            <p style="font-size:.8rem"><strong>Así funciona Word:</strong> cada vez que cambias un dato en la izquierda, el campo correspondiente se actualiza instantáneamente en toda la carta.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATAJOS -->
+<section id="atajos" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Referencia rápida</div>
+    <h2>Atajos y <span>accesos rápidos</span></h2>
+    <div class="shortcuts-grid">
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Activar/desactivar vista previa de campos</span>
+        <div class="keys"><span class="key">Alt</span>+<span class="key">F9</span></div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Ir al siguiente registro en vista previa</span>
+        <div class="keys">Botón <strong>▶</strong> en la cinta Correspondencia</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Abrir panel "Editar lista de destinatarios"</span>
+        <div class="keys">Correspondencia → Editar lista</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Verificar errores antes de combinar</span>
+        <div class="keys">Correspondencia → Verificar errores</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Insertar campo de combinación</span>
+        <div class="keys">Correspondencia → Insertar campo ▾</div>
+      </div>
+      <div class="shortcut-row">
+        <span class="shortcut-desc">Finalizar: generar documentos individuales</span>
+        <div class="keys">Correspondencia → Finalizar → Editar documentos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EJERCICIO 1 -->
+<section id="ejercicio1" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica</div>
+    <h2>Ejercicio 1: <span>Carta de invitación masiva</span></h2>
+    <p class="lead">Crearás una carta de invitación personalizada para 5 empleados usando una lista de datos creada directamente en Word.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">✉️</div>
+        <div>
+          <h3>Invitación al Programa de Capacitación 2026</h3>
+          <p>Objetivo: completar el flujo completo de combinación de correspondencia de principio a fin</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre un documento nuevo en Word. Ve a <strong>Correspondencia → Iniciar combinación de correspondencia → Cartas</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>Ve a <strong>Correspondencia → Seleccionar destinatarios → Escribir nueva lista…</strong>. En el cuadro que aparece, haz clic en <strong>Personalizar columnas…</strong> y deja solo estas columnas: <code>Nombre</code>, <code>Apellido</code>, <code>Departamento</code>, <code>Ciudad</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Ingresa <strong>5 empleados</strong> con datos inventados (nombre, apellido, departamento, ciudad diferentes). Usa <strong>Nueva entrada</strong> para cada uno. Haz clic en Aceptar y guarda el archivo como <code>Lista_Empleados.mdb</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>En el documento, escribe la siguiente carta modelo (con el texto fijo):<br>
+          <em style="color:var(--muted);font-size:.82rem">
+          "Ciudad de México, 18 de abril de 2026<br>
+          [espacio para nombre y apellido]<br>
+          Departamento de [espacio para departamento]<br>
+          Sucursal [espacio para ciudad]<br><br>
+          Estimado(a) [espacio para nombre]:<br><br>
+          Nos complace invitarle a participar en el Programa de Capacitación 2026 que se llevará a cabo en nuestra sede de [espacio para ciudad]…<br><br>
+          Atentamente, Recursos Humanos"
+          </em>
+        </p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Posiciona el cursor en el primer espacio (después de la fecha). Ve a <strong>Correspondencia → Insertar campo de combinación → Nombre</strong>. Presiona la barra espaciadora y agrega el campo <strong>Apellido</strong>. Continúa insertando los campos en cada espacio del texto.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Ve a <strong>Correspondencia → Vista previa de resultados</strong>. Navega con las flechas ◀ ▶ para verificar que cada carta muestra los datos correctos.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p>Ve a <strong>Correspondencia → Finalizar y combinar → Editar documentos individuales → Todos</strong>. Word creará un nuevo documento con las 5 cartas separadas por saltos de página.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Guarda el documento combinado como <code>Cartas_Capacitacion_2026.docx</code>. Verifica que hay exactamente 5 páginas, una por empleado.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EJERCICIO 2 -->
+<section id="ejercicio2" class="exercise-section">
+  <div class="container">
+    <div class="section-tag">Práctica avanzada</div>
+    <h2>Ejercicio 2: <span>Constancias de participación</span></h2>
+    <p class="lead">Crearás constancias de curso personalizadas usando una lista de datos en Excel como origen externo — el flujo más común en el mundo laboral.</p>
+
+    <div class="exercise-box">
+      <div class="exercise-header">
+        <div class="ex-icon">📜</div>
+        <div>
+          <h3>Constancias del curso "Herramientas de Oficina"</h3>
+          <p>Objetivo: conectar Word con un origen de datos externo en Excel y generar documentos formales</p>
+        </div>
+      </div>
+      <div class="ex-steps">
+        <div class="ex-step"><div class="ex-step-num">1</div><p>Abre <strong>Microsoft Excel</strong> y crea una nueva hoja. En la fila 1 escribe los encabezados: <code>Nombre</code> | <code>Apellido</code> | <code>Curso</code> | <code>Horas</code> | <code>Calificacion</code>. Llena al menos <strong>6 filas</strong> con datos de participantes inventados. Guarda como <code>Participantes_Curso.xlsx</code>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">2</div><p>Abre Word. Ve a <strong>Correspondencia → Iniciar combinación → Cartas</strong>. Luego <strong>Seleccionar destinatarios → Usar lista existente…</strong> y selecciona tu archivo <code>Participantes_Curso.xlsx</code>. Elige la hoja "Hoja1" y acepta.</p></div>
+        <div class="ex-step"><div class="ex-step-num">3</div><p>Diseña la constancia con el siguiente texto base (puedes agregar un borde elegante usando Diseño → Bordes de página):<br>
+          <em style="color:var(--muted);font-size:.82rem">"Se hace constar que [NOMBRE] [APELLIDO] participó satisfactoriamente en el curso [CURSO] con una duración de [HORAS] horas, obteniendo una calificación de [CALIFICACION]. — Ciudad de México, 18 de abril de 2026."</em>
+        </p></div>
+        <div class="ex-step"><div class="ex-step-num">4</div><p>Inserta los campos: selecciona cada marcador en corchetes y reemplázalo con el campo correspondiente usando <strong>Correspondencia → Insertar campo de combinación</strong>.</p></div>
+        <div class="ex-step"><div class="ex-step-num">5</div><p>Aplica formato a los campos de nombre y apellido: selecciónalos y ponlos en <strong>Negrita</strong> y tamaño más grande (14 pt). El formato se mantiene aunque el contenido cambie.</p></div>
+        <div class="ex-step"><div class="ex-step-num">6</div><p>Abre <strong>Vista previa de resultados</strong> y revisa al menos 3 registros. Verifica que los nombres, cursos y horas son correctos en cada constancia.</p></div>
+        <div class="ex-step"><div class="ex-step-num">7</div><p><strong>Reto adicional:</strong> Usa <strong>Editar lista de destinatarios → Filtrar</strong> para generar constancias solo de quienes obtuvieron calificación mayor a 8. Finaliza y combina solo esos registros.</p></div>
+        <div class="ex-step"><div class="ex-step-num">8</div><p>Genera el documento final: <strong>Finalizar y combinar → Editar documentos individuales → Todos</strong>. Guarda como <code>Constancias_Finales.docx</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECCIÓN NORMAS APA 7ª EDICIÓN
+     ══════════════════════════════════════════════════════════ -->
+
+<!-- APA — INTRO Y FORMATO BASE -->
+<section id="apa-section" style="background:linear-gradient(160deg,rgba(139,92,246,.07) 0%,transparent 60%)">
+  <div class="container">
+    <div class="apa-badge">📐 APA 7ª Edición · 2020</div>
+    <div class="section-tag" style="color:var(--purple)">Normas Académicas</div>
+    <h2>Normas <span style="color:var(--purple)">APA</span> en Microsoft Word</h2>
+    <p class="lead">Las Normas APA (American Psychological Association) son el estándar de formato académico más utilizado en educación, psicología y ciencias sociales. Aprenderás a aplicarlas directamente desde Word.</p>
+
+    <div class="highlight purple">
+      <p><strong>¿Por qué APA?</strong> Estandarizan los trabajos académicos para que cualquier lector pueda identificar fuentes, evaluar evidencia y navegar el documento de forma predecible. La 7ª edición (2020) es la versión actual y simplificó varias reglas respecto a la 6ª edición, especialmente para trabajos de estudiantes.</p>
+    </div>
+
+    <!-- Diferencias APA 6 vs 7 -->
+    <p style="font-weight:700;margin:1.5rem 0 .5rem">Cambios principales: APA 6ª vs. APA 7ª edición</p>
+    <div class="diff-grid">
+      <div class="diff-col v6">
+        <h4>❌ APA 6ª edición (anterior)</h4>
+        <ul>
+          <li>3+ autores: se listaban todos en la primera cita</li>
+          <li>Máximo 7 autores en la lista de referencias</li>
+          <li>Se incluía ciudad y país de la editorial (ej: "Nueva York: McGraw-Hill")</li>
+          <li>DOI en formato: "doi:10.xxxx" (sin URL completa)</li>
+          <li>"Recuperado de" obligatorio en fuentes web</li>
+          <li>Running head obligatorio en trabajos de estudiantes</li>
+          <li>Solo se aceptaba Times New Roman 12pt</li>
+        </ul>
+      </div>
+      <div class="diff-col v7">
+        <h4>✅ APA 7ª edición (vigente)</h4>
+        <ul>
+          <li>3+ autores: se usa "et al." desde la primera cita</li>
+          <li>Hasta 20 autores en la lista de referencias</li>
+          <li>Se elimina ciudad y país de la editorial (solo nombre)</li>
+          <li>DOI como URL: "https://doi.org/10.xxxx"</li>
+          <li>"Recuperado de" ya no es obligatorio</li>
+          <li>Running head <strong>no requerido</strong> para estudiantes</li>
+          <li>Varias fuentes tipográficas aceptadas (Calibri, Arial, Georgia…)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Formato base -->
+    <p style="font-weight:700;margin:1.5rem 0 .5rem">Formato base del documento</p>
+    <div class="apa-format-grid">
+      <div class="apa-format-card">
+        <div class="afc-label">📏 Márgenes</div>
+        <div class="afc-value">2.54 cm (1 pulgada)</div>
+        <div class="afc-note">En los cuatro lados: arriba, abajo, izquierda y derecha</div>
+      </div>
+      <div class="apa-format-card">
+        <div class="afc-label">🔤 Fuente tipográfica</div>
+        <div class="afc-value">Times New Roman 12pt</div>
+        <div class="afc-note">También: Calibri 11pt · Arial 11pt · Georgia 11pt · Lucida Sans 10pt</div>
+      </div>
+      <div class="apa-format-card">
+        <div class="afc-label">↕ Interlineado</div>
+        <div class="afc-value">Doble (2.0) en todo el documento</div>
+        <div class="afc-note">Aplica al cuerpo, resumen, referencias y citas en bloque</div>
+      </div>
+      <div class="apa-format-card">
+        <div class="afc-label">🔢 Numeración de páginas</div>
+        <div class="afc-value">Esquina superior derecha</div>
+        <div class="afc-note">Números arábigos desde la portada (página 1) en todas las páginas</div>
+      </div>
+      <div class="apa-format-card">
+        <div class="afc-label">⬅ Alineación</div>
+        <div class="afc-value">Izquierda (no justificado)</div>
+        <div class="afc-note">El margen derecho queda "irregular" — mejora la legibilidad</div>
+      </div>
+      <div class="apa-format-card">
+        <div class="afc-label">↳ Sangría de párrafo</div>
+        <div class="afc-value">1.27 cm (primera línea)</div>
+        <div class="afc-note">En cada inicio de párrafo. En referencias: sangría francesa inversa de 1.27 cm</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APA — ESTRUCTURA DEL DOCUMENTO Y PORTADA -->
+<section id="apa-estructura" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag" style="color:var(--purple)">Estructura y Portada</div>
+    <h2>Partes del <span style="color:var(--purple)">documento APA</span></h2>
+    <p class="lead">Un trabajo académico en APA 7 tiene secciones estándar que aparecen siempre en el mismo orden. Cada una empieza en página nueva.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="apa-section-diagram">
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">1</div>
+            <div><h4>Portada</h4><p>Título, autor(es), institución, nombre del curso, nombre del profesor y fecha. Todo centrado y a doble espacio.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">2</div>
+            <div><h4>Resumen (Abstract)</h4><p>120–250 palabras. Párrafo único sin sangría. Puede incluir "Palabras clave:" con 3–5 términos en cursiva.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">3</div>
+            <div><h4>Introducción</h4><p>Antecedentes, contexto, estudios previos relevantes y planteamiento del problema o pregunta de investigación.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">4</div>
+            <div><h4>Método</h4><p>Cómo se realizó el estudio: participantes, materiales, procedimiento y diseño. Permite reproducir el estudio.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">5</div>
+            <div><h4>Resultados</h4><p>Presentación objetiva de los hallazgos con estadísticas, tablas y figuras. Sin interpretación.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">6</div>
+            <div><h4>Discusión</h4><p>Interpretación de resultados, comparación con estudios previos, limitaciones y propuestas futuras.</p></div>
+          </div>
+          <div class="apa-sec-item">
+            <div class="apa-sec-num">7</div>
+            <div><h4>Referencias</h4><p>Lista de todas las fuentes citadas, en orden alfabético, con sangría francesa y en página nueva.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Ejemplo: Portada APA 7 (para estudiantes)</p>
+        <div class="portada-mockup">
+          <div class="pm-page">1</div>
+          <div style="margin:auto;width:100%;padding:0 .5rem">
+            <div class="pm-title">El Impacto de las Herramientas Digitales en el Aprendizaje Colaborativo de Estudiantes Universitarios</div>
+            <div class="pm-author">
+              María Fernanda López Gutiérrez
+            </div>
+            <div class="pm-inst">
+              Universidad Nacional Autónoma<br><br>
+              Herramientas Digitales para la Educación<br>
+              Mtro. Carlos Ramírez Vega<br><br>
+              2 de mayo de 2026
+            </div>
+          </div>
+        </div>
+        <p style="font-size:.72rem;color:var(--muted);margin-top:.6rem">↑ Título máx. 12 palabras, en negrita y centrado. Sin "Running head" en trabajos de estudiantes (APA 7).</p>
+
+        <div class="highlight purple" style="margin-top:1rem">
+          <p><strong>Niveles de encabezado APA 7:</strong> hay 5 niveles. Todos van en negrita. No se usan números ni letras para identificarlos.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="apa-heading-table">
+            <thead><tr><th>Nivel</th><th>Formato</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Centrado · Negrita · Cada Palabra Con Mayúscula</td><td style="font-weight:700;text-align:center">Método</td></tr>
+              <tr><td>2</td><td>Izquierda · Negrita · Cada Palabra Con Mayúscula</td><td style="font-weight:700">Participantes</td></tr>
+              <tr><td>3</td><td>Izquierda · <em>Negrita Cursiva</em> · Cada Palabra</td><td style="font-weight:700;font-style:italic">Características Demográficas</td></tr>
+              <tr><td>4</td><td>Sangría · <strong>Negrita.</strong> Texto en la misma línea</td><td><strong style="padding-left:1.2rem">Grupo control.</strong> El grupo…</td></tr>
+              <tr><td>5</td><td>Sangría · <em><strong>Neg. Cursiva.</strong></em> Texto en la misma línea</td><td><strong style="padding-left:1.2rem;font-style:italic">Medidas de pretest.</strong> Se aplicó…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APA — CITAS EN EL TEXTO -->
+<section id="apa-citas" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag" style="color:var(--purple)">Citas</div>
+    <h2>Citas <span style="color:var(--purple)">en el texto</span></h2>
+    <p class="lead">APA usa un sistema de cita <strong>autor-fecha</strong>. Siempre que uses una idea, dato o texto de otra persona, debes citarla en el cuerpo del documento Y en la lista de Referencias.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="cita-box">
+          <h4>📝 1. Paráfrasis (cita indirecta)</h4>
+          <p style="font-size:.83rem;color:var(--muted)">Reescribes la idea con tus propias palabras. Es la forma más recomendada. <strong>No lleva comillas</strong>. Solo autor y año.</p>
+          <div class="cita-example">El aprendizaje colaborativo requiere objetivos claros y roles bien definidos para que los estudiantes trabajen de forma efectiva en equipo <strong>(García, 2023)</strong>.</div>
+        </div>
+
+        <div class="cita-box" style="margin-top:.75rem">
+          <h4>💬 2. Cita directa corta (menos de 40 palabras)</h4>
+          <p style="font-size:.83rem;color:var(--muted)">Se pone entre comillas, integrada en el párrafo. Requiere autor, año <strong>y número de página</strong>.</p>
+          <div class="cita-example">Martínez (2022) afirma que <strong>«el aprendizaje activo mejora significativamente la retención de información»</strong> (p. 45).</div>
+          <div class="cita-example" style="margin-top:.4rem"><em>— O al final del párrafo:</em><br>Se ha demostrado que <strong>«el aprendizaje activo mejora significativamente la retención de información»</strong> <strong>(Martínez, 2022, p. 45)</strong>.</div>
+        </div>
+
+        <div class="cita-box" style="margin-top:.75rem">
+          <h4>📄 3. Cita en bloque (40 palabras o más)</h4>
+          <p style="font-size:.83rem;color:var(--muted)"><strong>Sin comillas</strong>. El texto se presenta en un párrafo aparte, con sangría de 1.27 cm en todo el bloque. La cita va al final, <em>después del punto</em>.</p>
+          <div class="cita-example" style="padding-left:2rem;border-left-width:4px">
+            García (2023) observó que los estudiantes que participan en actividades colaborativas estructuradas muestran una mejora notable en la resolución de problemas, demuestran mayor compromiso con el contenido y reportan mayor satisfacción con el proceso de aprendizaje. <strong>(p. 156)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="highlight purple">
+          <p><strong>Número de autores en la cita (APA 7):</strong></p>
+        </div>
+        <div class="table-wrap" style="margin-top:.5rem">
+          <table>
+            <thead><tr><th>Autores</th><th>Narrativa</th><th>Paréntesis</th></tr></thead>
+            <tbody>
+              <tr><td>1 autor</td><td>García (2023)</td><td>(García, 2023)</td></tr>
+              <tr><td>2 autores</td><td>García y López (2023)</td><td>(García y López, 2023)</td></tr>
+              <tr><td>3 o más</td><td>García et al. (2023)</td><td>(García et al., 2023)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-weight:700;margin:1.5rem 0 .5rem">Casos especiales</p>
+        <div class="cards-grid" style="grid-template-columns:1fr;gap:.6rem">
+          <div class="card" style="padding:.9rem">
+            <h3 style="font-size:.85rem">Sin autor conocido</h3>
+            <p style="font-size:.78rem">Usa el título abreviado en cursiva para libros, o entre comillas para artículos: (<em>El Desarrollo Cognitivo</em>, 2020)</p>
+          </div>
+          <div class="card" style="padding:.9rem">
+            <h3 style="font-size:.85rem">Sin fecha de publicación</h3>
+            <p style="font-size:.78rem">Usa "s.f." (sin fecha): (García, s.f.). En inglés: "n.d."</p>
+          </div>
+          <div class="card" style="padding:.9rem">
+            <h3 style="font-size:.85rem">Varias fuentes en una oración</h3>
+            <p style="font-size:.78rem">Separa por punto y coma, en orden alfabético: (García, 2022; López, 2021; Martín, 2020)</p>
+          </div>
+          <div class="card" style="padding:.9rem">
+            <h3 style="font-size:.85rem">Cita de segunda mano</h3>
+            <p style="font-size:.78rem">Cuando citas algo que leíste en otro autor: (Rodríguez, 2020, como se citó en García, 2023). Solo "García" aparece en Referencias.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APA — LISTA DE REFERENCIAS -->
+<section id="apa-referencias" style="min-height:auto;padding:60px 2rem;background:var(--surface)">
+  <div class="container">
+    <div class="section-tag" style="color:var(--purple)">Referencias</div>
+    <h2>Lista de <span style="color:var(--purple)">Referencias</span></h2>
+    <p class="lead">La lista de referencias va en página nueva al final del documento. Se llama "Referencias" (centrado, negrita). Orden alfabético por apellido del primer autor, con sangría francesa de 1.27 cm.</p>
+
+    <div class="highlight purple">
+      <p><strong>Regla de oro:</strong> Todo lo que citas en el texto DEBE aparecer en Referencias. Todo lo que aparece en Referencias DEBE estar citado en el texto. Son listas espejo.</p>
+    </div>
+
+    <div class="two-col" style="margin-top:1.5rem">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Estructura básica de una referencia:</p>
+        <div style="background:var(--card);border:1px dashed rgba(139,92,246,.4);border-radius:10px;padding:1.1rem;font-size:.85rem;line-height:2">
+          <span style="color:var(--purple);font-weight:700">Apellido, I.</span> <span style="color:var(--muted)">(Año).</span> <span style="color:var(--yellow);font-style:italic">Título del trabajo.</span> <span style="color:var(--green)">Editorial / Fuente.</span> <span style="color:var(--teal)">https://doi.org/…</span>
+        </div>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:.4rem">Los 4 elementos: Autor · Año · Título · Fuente. El DOI/URL va al final sin punto.</p>
+
+        <p style="font-weight:700;margin:1.2rem 0 .5rem">Libro</p>
+        <div class="ref-example-box">
+          <div class="ref-type">📚 Libro</div>
+          <p>Kahneman, D. (2011). <em>Pensar rápido, pensar despacio.</em> Debate.</p>
+        </div>
+        <div class="ref-example-box">
+          <div class="ref-type">📚 Libro (autor en español)</div>
+          <p>García López, M. (2019). <em>El aprendizaje colaborativo en educación superior.</em> Ediciones Académicas.</p>
+        </div>
+
+        <p style="font-weight:700;margin:1.2rem 0 .5rem">Artículo de revista científica</p>
+        <div class="ref-example-box">
+          <div class="ref-type">📰 Artículo con DOI</div>
+          <p>Rodríguez, P., López, M., &amp; Martín, J. (2023). Aprendizaje colaborativo y rendimiento académico. <em>Revista Iberoamericana de Educación, 91</em>(2), 113–132. https://doi.org/10.35362/rie9125489</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.5rem">Página web y video</p>
+        <div class="ref-example-box">
+          <div class="ref-type">🌐 Página web (con autor)</div>
+          <p>Universidad Nacional. (2021). <em>Guía de estudio para exámenes finales.</em> https://www.universidad.edu.mx/recursos/guia</p>
+        </div>
+        <div class="ref-example-box">
+          <div class="ref-type">🌐 Página web (sin autor — usar organización)</div>
+          <p>Ministerio de Educación. (2020). <em>Estándares de aprendizaje.</em> https://www.sep.gob.mx/estandares</p>
+        </div>
+        <div class="ref-example-box">
+          <div class="ref-type">▶ Video de YouTube</div>
+          <p>Veritasium en español. (2024, 8 de mayo). <em>La paradoja del sueño y la memoria</em> [Vídeo]. YouTube. https://www.youtube.com/watch?v=ejemplo</p>
+        </div>
+
+        <div class="highlight yellow" style="margin-top:1rem">
+          <p><strong>DOI vs. URL:</strong> Usa siempre el DOI cuando esté disponible — es más estable que una URL. Formato APA 7: <code style="background:rgba(0,0,0,.2);padding:.1rem .3rem;border-radius:3px">https://doi.org/10.xxxxx</code>. No incluyas ambos a la vez. Ya <strong>no es obligatorio</strong> escribir "Recuperado de" antes de la URL.</p>
+        </div>
+
+        <div class="highlight" style="margin-top:.75rem">
+          <p><strong>Mayúsculas en títulos (español):</strong> Solo la primera palabra y los nombres propios llevan mayúscula. Ejemplo: <em>El desarrollo cognitivo en niños de edad preescolar.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APA — TABLAS, FIGURAS Y WORD PRÁCTICO -->
+<section id="apa-word" style="min-height:auto;padding:60px 2rem">
+  <div class="container">
+    <div class="section-tag" style="color:var(--purple)">Tablas, Figuras y Word</div>
+    <h2>Tablas, figuras y <span style="color:var(--purple)">configuración en Word</span></h2>
+    <p class="lead">Las tablas y figuras tienen reglas específicas de numeración y etiquetado. Además, Word tiene herramientas integradas para aplicar el formato APA automáticamente.</p>
+
+    <div class="two-col">
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Tablas y Figuras en APA 7</p>
+        <div class="cards-grid" style="grid-template-columns:1fr 1fr;gap:.75rem">
+          <div class="card" style="padding:1.1rem;border-color:rgba(139,92,246,.3)">
+            <div class="card-icon" style="background:rgba(139,92,246,.15);font-size:1rem;width:36px;height:36px">📊</div>
+            <h3 style="font-size:.88rem">Tablas</h3>
+            <p style="font-size:.78rem">Número (<strong>Tabla 1</strong>) en negrita <em>encima</em> de la tabla. Título en cursiva en la línea siguiente. Refiérete a ellas en el texto por número: "Como muestra la Tabla 2…"</p>
+          </div>
+          <div class="card" style="padding:1.1rem;border-color:rgba(139,92,246,.3)">
+            <div class="card-icon" style="background:rgba(139,92,246,.15);font-size:1rem;width:36px;height:36px">📈</div>
+            <h3 style="font-size:.88rem">Figuras</h3>
+            <p style="font-size:.78rem">Número (<strong>Figura 1</strong>) en negrita <em>debajo</em> de la figura. Título en cursiva. Nunca digas "la figura de abajo" — usa el número: "según la Figura 3…"</p>
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid rgba(139,92,246,.3);border-radius:10px;padding:1.1rem;margin-top:.75rem;font-size:.82rem">
+          <p style="font-weight:700;margin-bottom:.5rem;color:var(--purple)">Ejemplo visual — Tabla APA</p>
+          <div style="background:#fff;border-radius:6px;overflow:hidden;color:#222;font-family:'Times New Roman',serif">
+            <div style="padding:.4rem .8rem;font-size:.7rem"><strong>Tabla 1</strong></div>
+            <div style="padding:.1rem .8rem .5rem;font-size:.68rem;font-style:italic;border-bottom:2px solid #333">Puntuaciones de rendimiento por condición experimental</div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-bottom:1px solid #999;padding:.35rem .8rem;font-size:.6rem;font-weight:700">
+              <span>Condición</span><span style="text-align:center">n</span><span style="text-align:center">M</span><span style="text-align:center">DE</span>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:.3rem .8rem;font-size:.6rem">
+              <span>Control</span><span style="text-align:center">50</span><span style="text-align:center">65.2</span><span style="text-align:center">8.4</span>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:.3rem .8rem;font-size:.6rem;background:#f5f5f5">
+              <span>Intervención</span><span style="text-align:center">50</span><span style="text-align:center">78.9</span><span style="text-align:center">6.3</span>
+            </div>
+            <div style="padding:.3rem .8rem .5rem;font-size:.6rem;border-top:2px solid #333;color:#555;font-style:italic"><em>Nota.</em> M = media, DE = desviación estándar.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-weight:700;margin-bottom:.75rem">Configurar APA 7 en Microsoft Word paso a paso</p>
+        <div class="word-apa-steps">
+          <div class="word-apa-step">
+            <div class="was-num">1</div>
+            <p><strong>Márgenes:</strong> Pestaña <code>Disposición</code> → <code>Márgenes</code> → <code>Márgenes personalizados</code>. Configura los cuatro lados en <strong>2.54 cm</strong>.</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">2</div>
+            <p><strong>Fuente:</strong> Selecciona todo (<code>Ctrl+A</code>) → Pestaña <code>Inicio</code> → Fuente <strong>Times New Roman, 12 pt</strong> (o Calibri 11 pt).</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">3</div>
+            <p><strong>Interlineado doble:</strong> <code>Ctrl+A</code> → Pestaña <code>Inicio</code> → ícono de interlineado → selecciona <strong>2.0 (doble)</strong>. Elimina el espacio adicional después del párrafo.</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">4</div>
+            <p><strong>Sangría de primera línea:</strong> <code>Ctrl+A</code> → Párrafo → en "Sangría especial" selecciona <strong>Primera línea: 1.27 cm</strong>.</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">5</div>
+            <p><strong>Números de página:</strong> Pestaña <code>Insertar</code> → <code>Número de página</code> → <strong>Principio de página → Número sin formato 3</strong> (esquina superior derecha).</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">6</div>
+            <p><strong>Estilo de citas APA automático:</strong> Pestaña <code>Referencias</code> → grupo "Citas y bibliografía" → en <strong>Estilo</strong> selecciona <strong>APA Séptima edición</strong>. Luego usa "Insertar cita" para agregar fuentes y "Bibliografía" para generar la lista automáticamente.</p>
+          </div>
+          <div class="word-apa-step">
+            <div class="was-num">7</div>
+            <p><strong>Plantilla APA integrada:</strong> En Word, ve a <code>Archivo → Nuevo</code> y busca <strong>"APA"</strong>. Word tiene plantillas con todos los estilos preconfigurados: márgenes, espaciado, encabezados y portada.</p>
+          </div>
+        </div>
+
+        <div class="highlight green" style="margin-top:.8rem">
+          <p><strong>Atajo para sangría francesa (referencias):</strong> Selecciona todas las entradas de referencias → Párrafo → Sangría especial → <strong>Francesa: 1.27 cm</strong>. La primera línea queda a la izquierda y las siguientes se indentan.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen visual APA -->
+    <div style="margin-top:2rem">
+      <p style="font-weight:700;margin-bottom:.75rem">Referencia rápida — Normas APA 7</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Elemento</th><th>Especificación</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Tamaño de papel</td><td>Carta (21.59 × 27.94 cm)</td></tr>
+            <tr><td>Márgenes</td><td>2.54 cm en los cuatro lados</td></tr>
+            <tr><td>Fuente</td><td>Times New Roman 12pt · Calibri 11pt · Arial 11pt · Georgia 11pt</td></tr>
+            <tr><td>Interlineado</td><td>Doble (2.0) en todo el documento</td></tr>
+            <tr><td>Alineación del texto</td><td>Izquierda (sin justificar)</td></tr>
+            <tr><td>Sangría de párrafo</td><td>Primera línea: 1.27 cm</td></tr>
+            <tr><td>Numeración</td><td>Esquina superior derecha · Números arábigos · Desde la portada (pág. 1)</td></tr>
+            <tr><td>Running head</td><td>NO requerido para trabajos de estudiantes en APA 7</td></tr>
+            <tr><td>Portada</td><td>Título (máx. 12 palabras) · Autor · Institución · Curso · Profesor · Fecha</td></tr>
+            <tr><td>Resumen</td><td>120–250 palabras · Párrafo único sin sangría</td></tr>
+            <tr><td>Encabezados</td><td>5 niveles · Todos en negrita · Uso consecutivo (no saltar niveles)</td></tr>
+            <tr><td>Cita corta (menos de 40 palabras)</td><td>Entre comillas + (Autor, Año, p. X)</td></tr>
+            <tr><td>Cita en bloque (40+ palabras)</td><td>Sin comillas · Párrafo indentado 1.27 cm · Cita al final del punto</td></tr>
+            <tr><td>Paráfrasis</td><td>Sin comillas · (Autor, Año)</td></tr>
+            <tr><td>Referencias</td><td>Orden alfabético · Sangría francesa 1.27 cm · Página nueva</td></tr>
+            <tr><td>Número de tabla</td><td><strong>Tabla 1</strong> en negrita, sobre la tabla</td></tr>
+            <tr><td>Número de figura</td><td><strong>Figura 1</strong> en negrita, bajo la figura</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz-section" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-tag">Evaluación</div>
+    <h2>Quiz de <span>repaso</span></h2>
+    <p class="lead">8 preguntas para confirmar que dominas la Combinación de Correspondencia.</p>
+
+    <div class="quiz-container">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qpfill" style="width:0%"></div></div>
+        <div class="quiz-counter" id="qcounter">Pregunta 1 de 8</div>
+      </div>
+
+      <div id="quiz-box">
+        <div class="quiz-card" id="qcard"></div>
+        <div class="quiz-nav">
+          <span id="quiz-score-label" style="font-size:.85rem;color:var(--muted)">Correctas: 0</span>
+          <button class="btn" id="quiz-next" onclick="nextQ()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+
+      <div id="quiz-result">
+        <div class="result-emoji" id="res-emoji"></div>
+        <div class="result-score" id="res-score"></div>
+        <div class="result-msg" id="res-msg"></div>
+        <button class="btn" onclick="restartQuiz()">Reintentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <div class="container">
+    <div class="hero-badge" style="margin-bottom:1.5rem">✅ Clase 4 completada</div>
+    <div class="quote">Un profesional que automatiza<br>con <em>correspondencia</em><br>hace en minutos lo que otros<br>hacen en <em>horas</em>.</div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:520px;margin:1.5rem auto">
+      En esta clase dominaste la Combinación de Correspondencia <em>y</em> las Normas APA 7ª edición. En la próxima clase exploraremos las herramientas de <strong>revisión y colaboración</strong>: control de cambios, comentarios, comparar documentos y proteger archivos con contraseña.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+      <a href="#hero" class="btn btn-outline">Volver al inicio ↑</a>
+    </div>
+    <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:center;gap:2rem;flex-wrap:wrap">
+      <span style="font-size:.8rem;color:var(--muted)">Módulo 2 · Clase 4</span>
+      <span style="font-size:.8rem;color:var(--muted)">Combinación de Correspondencia</span>
+      <span style="font-size:.8rem;color:var(--muted)">Formación Continua AVANZA</span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ── PROGRESS BAR ── */
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+});
+
+/* ── SIMULADOR ── */
+function updatePreview(){
+  const n = document.getElementById('d-nombre').value || '«Nombre»';
+  const a = document.getElementById('d-apellido').value || '«Apellido»';
+  const d = document.getElementById('d-depto').value || '«Departamento»';
+  const c = document.getElementById('d-ciudad').value || '«Ciudad»';
+  const g = document.getElementById('d-cargo').value || '«Cargo»';
+  const f = document.getElementById('d-fecha').value || '«Fecha»';
+
+  const hl = s => `<span class="highlight-field">${s}</span>`;
+
+  document.getElementById('pl-greeting').innerHTML = `${hl(n)} ${hl(a)}<br>${hl(g)} — Departamento de ${hl(d)}<br>Sucursal ${hl(c)}`;
+  document.getElementById('pl-body').innerHTML =
+    `<p>Estimado(a) <strong>${hl(n)}</strong>:</p><br>` +
+    `<p>Nos complace informarle que ha sido seleccionado(a) como representante del área de ${hl(d)} para participar en el <strong>Programa de Desarrollo Profesional 2026</strong>.</p><br>` +
+    `<p>La sesión inaugural se realizará el ${hl(f)} en nuestras instalaciones de ${hl(c)}. Le pedimos confirmar su asistencia con anticipación.</p>`;
+}
+updatePreview();
+
+/* ── QUIZ DATA ── */
+const questions=[
+  {
+    q:"¿Cuál es la función principal de la Combinación de Correspondencia en Word?",
+    opts:[
+      "Traducir documentos automáticamente a otro idioma",
+      "Unir un documento modelo con una lista de datos para crear documentos personalizados para cada destinatario",
+      "Fusionar dos archivos Word en uno solo",
+      "Comparar dos versiones del mismo documento"
+    ],
+    correct:1,
+    explain:"La combinación de correspondencia une un documento modelo (con campos) y un origen de datos (lista de destinatarios) para generar automáticamente un documento personalizado por cada registro de la lista."
+  },
+  {
+    q:"¿Cuáles son los tres componentes esenciales del proceso de combinación de correspondencia?",
+    opts:[
+      "Encabezado, cuerpo y pie de página",
+      "Estilos, secciones y numeración",
+      "Documento principal, origen de datos y documentos combinados",
+      "Plantilla, macros y formulario"
+    ],
+    correct:2,
+    explain:"El proceso siempre involucra: (1) el documento principal con el texto fijo y los campos, (2) el origen de datos con la lista de destinatarios, y (3) los documentos combinados que resultan de unir los dos anteriores."
+  },
+  {
+    q:"¿En qué pestaña de Word se encuentran todas las herramientas de combinación de correspondencia?",
+    opts:["Insertar","Revisar","Diseño","Correspondencia"],
+    correct:3,
+    explain:"Todas las herramientas — iniciar combinación, seleccionar destinatarios, insertar campos, vista previa y finalizar — están agrupadas en la pestaña 'Correspondencia' de la cinta de opciones."
+  },
+  {
+    q:"¿Cómo se ven los campos de combinación dentro del documento modelo antes de combinar?",
+    opts:[
+      "En rojo y subrayados, como errores ortográficos",
+      "Entre comillas simples, como 'Nombre' y 'Ciudad'",
+      "Entre doble corchete angular, como «Nombre» y «Ciudad»",
+      "En una caja gris con fondo oscuro"
+    ],
+    correct:2,
+    explain:"Los campos de combinación se muestran entre doble corchete angular: «Nombre», «Apellido», «Ciudad», etc. Al activar 'Vista previa de resultados', estos se reemplazan por los datos reales del destinatario actual."
+  },
+  {
+    q:"Tienes una lista de 300 clientes en un archivo Excel. ¿Cómo conectas esa lista a tu carta en Word?",
+    opts:[
+      "Copias y pegas la tabla de Excel dentro del documento Word",
+      "Correspondencia → Seleccionar destinatarios → Usar lista existente → seleccionas el archivo .xlsx",
+      "Debes volver a escribir los datos en Word, Excel no es compatible",
+      "Insertar → Objeto → Archivo de Excel"
+    ],
+    correct:1,
+    explain:"Word puede leer directamente archivos de Excel. La ruta es: Correspondencia → Seleccionar destinatarios → Usar lista existente, seleccionar el archivo .xlsx y elegir la hoja correcta. Los encabezados de Excel se convierten en los campos disponibles."
+  },
+  {
+    q:"¿Para qué sirve 'Editar lista de destinatarios' antes de finalizar la combinación?",
+    opts:[
+      "Para cambiar el formato y el estilo de la carta modelo",
+      "Para filtrar, ordenar o excluir destinatarios específicos sin borrar los datos originales",
+      "Para agregar nuevas páginas al documento",
+      "Para revisar la ortografía de los nombres en la lista"
+    ],
+    correct:1,
+    explain:"'Editar lista de destinatarios' permite filtrar (ej: solo empleados de Monterrey), ordenar alfabéticamente y marcar o desmarcar registros para excluirlos de la combinación actual, sin modificar el archivo original de datos."
+  },
+  {
+    q:"Quieres generar las cartas en un nuevo documento Word para revisarlas antes de imprimir. ¿Qué opción de 'Finalizar y combinar' usas?",
+    opts:[
+      "Imprimir documentos",
+      "Enviar mensajes de correo electrónico",
+      "Editar documentos individuales",
+      "Guardar como PDF"
+    ],
+    correct:2,
+    explain:"'Editar documentos individuales' genera todas las cartas en un nuevo archivo Word (una carta por página, separadas por saltos de sección). Puedes revisar y editar cada una antes de decidir si la imprimes o envías."
+  },
+  {
+    q:"¿Cuál de estos usos NO es una aplicación típica de la combinación de correspondencia?",
+    opts:[
+      "Generar un diploma con el nombre de cada participante de un curso",
+      "Crear etiquetas de sobre con el nombre y dirección de cada cliente",
+      "Convertir automáticamente un documento de Word a formato PDF",
+      "Enviar correos personalizados a una lista de empleados desde Outlook"
+    ],
+    correct:2,
+    explain:"Convertir a PDF no es una función de la combinación de correspondencia — eso se hace desde Archivo → Guardar como → PDF. La combinación de correspondencia se usa para personalizar documentos (cartas, etiquetas, diplomas, correos) para múltiples destinatarios."
+  }
+];
+
+let current=0,score=0,answered=false;
+
+function renderQ(){
+  answered=false;
+  const q=questions[current];
+  const pct=((current)/questions.length)*100;
+  document.getElementById('qpfill').style.width=pct+'%';
+  document.getElementById('qcounter').textContent=`Pregunta ${current+1} de ${questions.length}`;
+  document.getElementById('quiz-next').style.display='none';
+  document.getElementById('qcard').innerHTML=`
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i)=>`
+        <div class="quiz-option" onclick="selectOpt(this,${i})" data-i="${i}">
+          <div class="opt-letter">${['A','B','C','D'][i]}</div>
+          <span>${o}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-explain" id="qexplain">${q.explain}</div>
+  `;
+}
+
+function selectOpt(el,i){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('disabled'));
+  if(i===q.correct){
+    el.classList.add('correct');
+    score++;
+    document.getElementById('quiz-score-label').textContent=`Correctas: ${score}`;
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');
+  }
+  document.getElementById('qexplain').classList.add('show');
+  const nb=document.getElementById('quiz-next');
+  nb.style.display='inline-flex';
+  nb.textContent=current<questions.length-1?'Siguiente →':'Ver resultado';
+}
+
+function nextQ(){
+  current++;
+  if(current<questions.length){renderQ();}
+  else{showResult();}
+}
+
+function showResult(){
+  document.getElementById('quiz-box').style.display='none';
+  const r=document.getElementById('quiz-result');
+  r.style.display='block';
+  const pct=score/questions.length;
+  document.getElementById('res-score').textContent=`${score} / ${questions.length}`;
+  if(pct>=0.875){
+    document.getElementById('res-emoji').textContent='🏆';
+    document.getElementById('res-msg').textContent='¡Excelente! Dominas la combinación de correspondencia.';
+  } else if(pct>=0.625){
+    document.getElementById('res-emoji').textContent='👍';
+    document.getElementById('res-msg').textContent='¡Muy bien! Repasa los conceptos donde tuviste dudas.';
+  } else {
+    document.getElementById('res-emoji').textContent='📖';
+    document.getElementById('res-msg').textContent='Repasa la clase y practica el ejercicio. ¡Tú puedes!';
+  }
+}
+
+function restartQuiz(){
+  current=0;score=0;answered=false;
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-box').style.display='block';
+  document.getElementById('quiz-score-label').textContent='Correctas: 0';
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>

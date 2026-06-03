@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Final — Módulo 5: PowerPoint + IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* DOCUMENTO IMPRIMIBLE — PDF READY · A4
+   Para exportar a PDF: abrir en navegador y usar Ctrl/Cmd + P → "Guardar como PDF"
+*/
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ppt-orange:#D24726;--ppt-orange-dark:#A6371C;--ppt-orange-pale:#FFEDE5;
+  --ai-violet:#7C3AED;--ai-violet-dark:#5B21B6;--ai-violet-pale:#F3EEFF;
+  --text:#0B0D14;--text-light:#4B5563;--muted:#8B92A1;
+  --bg:#FFFFFF;--bg-cream:#F5F1EA;
+  --border:#E6E1DA;--border-dark:#0B0D14;
+  --gradient:linear-gradient(135deg,#D24726 0%,#7C3AED 100%);
+  --font-display:'Fraunces',Georgia,serif;
+  --font-sans:'Inter',-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+
+html,body{background:#E5E5E5;font-family:var(--font-sans);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.5;}
+
+@page{size:A4;margin:0;}
+
+.page{
+  width:210mm;
+  min-height:297mm;
+  background:white;
+  margin:20px auto;
+  padding:18mm 16mm;
+  box-shadow:0 4px 32px rgba(0,0,0,0.18);
+  position:relative;
+  page-break-after:always;
+}
+.page:last-child{page-break-after:auto;}
+
+/* Marca superior */
+.page::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:5mm;
+  background:var(--gradient);
+}
+
+.page-footer{
+  position:absolute;
+  bottom:8mm;
+  left:16mm;right:16mm;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:var(--font-mono);
+  font-size:9px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  padding-top:8px;
+  border-top:1px solid var(--border);
+}
+
+/* Print actions */
+.print-bar{
+  position:fixed;
+  top:16px;right:16px;
+  display:flex;gap:8px;
+  z-index:1000;
+}
+.print-btn{
+  padding:10px 18px;
+  background:var(--gradient);
+  color:white;
+  border:none;
+  border-radius:100px;
+  font-family:var(--font-sans);
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(11,13,20,0.18);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.print-btn:hover{transform:translateY(-2px);}
+@media print{
+  body{background:white;}
+  .page{margin:0;box-shadow:none;}
+  .print-bar{display:none;}
+}
+
+/* =========================================================
+   PORTADA
+   ========================================================= */
+.cover{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding-top:24mm;
+}
+.cover-header{
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.16em;
+  color:var(--ppt-orange);
+  margin-bottom:32px;
+}
+.cover-header .pipe{margin:0 10px;color:var(--muted);}
+.cover-eyebrow{
+  font-family:var(--font-mono);
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:0.2em;
+  color:var(--ai-violet);
+  margin-bottom:18px;
+  font-weight:600;
+}
+.cover-title{
+  font-family:var(--font-display);
+  font-size:60pt;
+  font-weight:900;
+  line-height:0.95;
+  letter-spacing:-0.04em;
+  color:var(--text);
+  margin-bottom:24px;
+}
+.cover-title em{
+  font-style:italic;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.cover-subtitle{
+  font-family:var(--font-display);
+  font-size:18pt;
+  font-weight:400;
+  font-style:italic;
+  color:var(--text-light);
+  margin-bottom:48px;
+  max-width:140mm;
+  line-height:1.3;
+}
+.cover-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16mm;
+  margin-top:32px;
+  padding:18px 0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.cover-meta-block{}
+.cover-meta-block .cm-label{
+  font-family:var(--font-mono);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:0.14em;
+  color:var(--muted);
+  margin-bottom:6px;
+  font-weight:600;
+}
+.cover-meta-block .cm-val{
+  font-family:var(--font-display);
+  font-size:14pt;
+  font-weight:700;
+  color:var(--text);
+  line-height:1.3;
+}
+
+.cover-instructions{
+  background:var(--bg-cream);
+  padding:18px 22px;
+  border-left:4px solid var(--ppt-orange);
+  border-radius:4px;
+  font-size:11pt;
+  line-height:1.55;
+  color:var(--text-light);
+  margin-top:24px;
+}
+.cover-instructions strong{color:var(--ppt-orange-dark);}
+
+.cover-footer-block{
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  padding-top:32px;
+}
+.cover-version{
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:0.1em;
+}
+.cover-fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  flex:1;
+  margin-left:48px;
+}
+.cover-field{
+  border-bottom:1px solid var(--border-dark);
+  padding-bottom:6px;
+}
+.cover-field-label{
+  font-family:var(--font-mono);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+  color:var(--muted);
+}
+
+/* =========================================================
+   SECCIONES INTERNAS
+   ========================================================= */
+.section-title{
+  font-family:var(--font-display);
+  font-size:32pt;
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1;
+  margin-bottom:8px;
+}
+.section-title em{font-style:italic;color:var(--ppt-orange);}
+.section-eyebrow{
+  font-family:var(--font-mono);
+  font-size:10px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.16em;
+  color:var(--ai-violet);
+  margin-bottom:14px;
+  display:block;
+}
+.section-intro{
+  font-size:11pt;
+  line-height:1.55;
+  color:var(--text-light);
+  margin-bottom:28px;
+  max-width:165mm;
+}
+
+h3.subsection{
+  font-family:var(--font-display);
+  font-size:16pt;
+  font-weight:700;
+  margin-top:24px;
+  margin-bottom:12px;
+  letter-spacing:-0.02em;
+}
+
+/* Escenarios */
+.scenarios{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:8px;
+}
+.scenario{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 16px;
+  position:relative;
+}
+.scenario-num{
+  position:absolute;
+  top:14px;right:16px;
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--muted);
+  font-weight:600;
+}
+.scenario h4{
+  font-family:var(--font-display);
+  font-size:13pt;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.scenario p{
+  font-size:9.5pt;
+  line-height:1.5;
+  color:var(--text-light);
+}
+.scenario-check{
+  display:inline-block;
+  margin-top:10px;
+  width:14px;height:14px;
+  border:1.5px solid var(--border-dark);
+  border-radius:3px;
+  vertical-align:middle;
+  margin-right:6px;
+}
+.scenario-check-label{
+  font-family:var(--font-mono);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* Checklist de requerimientos */
+.requirements{
+  margin-top:8px;
+}
+.req-item{
+  display:grid;
+  grid-template-columns:18px 1fr;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:1px dashed var(--border);
+  font-size:10.5pt;
+  line-height:1.5;
+  align-items:flex-start;
+}
+.req-item:last-child{border-bottom:none;}
+.req-check{
+  width:16px;height:16px;
+  border:1.5px solid var(--border-dark);
+  border-radius:3px;
+  margin-top:2px;
+}
+.req-item strong{font-weight:600;color:var(--text);display:block;margin-bottom:2px;}
+.req-item span{color:var(--text-light);font-size:10pt;}
+
+/* Deliverables */
+.deliverables{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:8px;
+}
+.deliverable{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 14px;
+  display:grid;
+  grid-template-columns:28px 1fr;
+  gap:10px;
+  align-items:center;
+}
+.deliverable-icon{
+  width:28px;height:28px;
+  border-radius:6px;
+  background:var(--ppt-orange-pale);
+  color:var(--ppt-orange);
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:9px;
+  display:flex;align-items:center;justify-content:center;
+  letter-spacing:0.04em;
+}
+.deliverable strong{display:block;font-family:var(--font-display);font-size:11pt;font-weight:700;line-height:1.2;}
+.deliverable span{font-size:9pt;color:var(--text-light);}
+
+/* Rúbrica */
+.rubric-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:9pt;
+  margin-top:12px;
+}
+.rubric-table thead th{
+  background:var(--text);
+  color:white;
+  font-family:var(--font-mono);
+  font-size:9px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  padding:10px 12px;
+  text-align:left;
+}
+.rubric-table thead th:first-child{width:32%;}
+.rubric-table thead th.weight{width:50px;text-align:center;}
+.rubric-table thead th.level{width:14%;text-align:center;}
+
+.rubric-table tbody td{
+  padding:11px 12px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+  font-size:8.5pt;
+  line-height:1.5;
+}
+.rubric-criterion{
+  font-family:var(--font-display);
+  font-size:11pt;
+  font-weight:700;
+  color:var(--text);
+  border-right:1px solid var(--border);
+}
+.rubric-weight{
+  font-family:var(--font-mono);
+  font-weight:700;
+  color:var(--ppt-orange);
+  text-align:center;
+  font-size:11pt;
+  border-right:1px solid var(--border);
+}
+.rubric-level{border-right:1px solid var(--border);}
+.rubric-level:last-child{border-right:none;}
+.rubric-table tbody tr:nth-child(even){background:#FAFAF7;}
+
+.rubric-scoring{
+  margin-top:14px;
+  padding:14px 18px;
+  background:var(--ai-violet-pale);
+  border-left:4px solid var(--ai-violet);
+  border-radius:4px;
+  font-size:10pt;
+  line-height:1.5;
+  color:var(--ai-violet-dark);
+}
+.rubric-scoring strong{color:var(--ai-violet-dark);font-weight:700;}
+
+/* Reflexión */
+.reflection-prompt{
+  background:linear-gradient(135deg,var(--ai-violet-pale) 0%,var(--ppt-orange-pale) 100%);
+  border-radius:12px;
+  padding:24px 28px;
+  margin-top:8px;
+}
+.reflection-prompt h4{
+  font-family:var(--font-display);
+  font-size:18pt;
+  font-weight:800;
+  letter-spacing:-0.02em;
+  margin-bottom:8px;
+  color:var(--text);
+}
+.reflection-prompt h4 em{font-style:italic;color:var(--ai-violet);}
+.reflection-prompt p{
+  font-size:10pt;
+  line-height:1.55;
+  color:var(--text-light);
+  margin-bottom:14px;
+  font-style:italic;
+}
+
+.reflection-lines{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-top:14px;
+}
+.reflection-line{
+  height:18px;
+  border-bottom:1px solid var(--text-light);
+}
+
+/* Pipeline visual */
+.pipeline-mini{
+  display:flex;
+  gap:6px;
+  margin-top:14px;
+}
+.pipe-step{
+  flex:1;
+  background:var(--bg-cream);
+  border-radius:6px;
+  padding:8px 10px;
+  text-align:center;
+  position:relative;
+}
+.pipe-step::after{
+  content:'→';
+  position:absolute;
+  right:-7px;top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:12px;
+}
+.pipe-step:last-child::after{content:'';}
+.pipe-step-num{
+  font-family:var(--font-mono);
+  font-size:8px;
+  color:var(--ppt-orange);
+  font-weight:700;
+  letter-spacing:0.1em;
+  margin-bottom:2px;
+}
+.pipe-step-name{
+  font-family:var(--font-display);
+  font-size:10pt;
+  font-weight:700;
+  line-height:1.1;
+}
+.pipe-step-tool{
+  font-family:var(--font-mono);
+  font-size:7pt;
+  color:var(--text-light);
+  margin-top:2px;
+}
+
+/* Signature */
+.signature-section{
+  margin-top:36px;
+  padding-top:20px;
+  border-top:2px solid var(--text);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+}
+.sig-block{}
+.sig-line{
+  border-bottom:1px solid var(--text);
+  height:32px;
+  margin-bottom:6px;
+}
+.sig-label{
+  font-family:var(--font-mono);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* Anti-plagio box */
+.honor-box{
+  margin-top:24px;
+  border:2px dashed var(--ppt-orange);
+  border-radius:8px;
+  padding:16px 20px;
+  background:var(--ppt-orange-pale);
+}
+.honor-box h5{
+  font-family:var(--font-display);
+  font-size:13pt;
+  font-weight:700;
+  color:var(--ppt-orange-dark);
+  margin-bottom:6px;
+}
+.honor-box p{
+  font-size:9.5pt;
+  line-height:1.55;
+  color:var(--text);
+}
+
+@media(max-width:768px){
+  .page{
+    width:100%;
+    padding:24px 18px 60px;
+    margin:8px auto;
+  }
+  .cover-title{font-size:36pt;}
+  .scenarios,.deliverables{grid-template-columns:1fr;}
+  .rubric-table{font-size:8pt;}
+  .rubric-table thead th,.rubric-table tbody td{padding:6px 8px;}
+}
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button class="print-btn" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+</div>
+
+<!-- =========================================================
+     PÁGINA 1 — PORTADA
+     ========================================================= -->
+<div class="page cover">
+
+  <div>
+    <div class="cover-header">
+      Módulo 5 <span class="pipe">·</span> PowerPoint + IA <span class="pipe">·</span> 2026
+    </div>
+
+    <div class="cover-eyebrow">EVALUACIÓN FINAL · PROYECTO INTEGRADOR</div>
+    <h1 class="cover-title">"Present<br><em>Your World</em>"</h1>
+    <p class="cover-subtitle">
+      Una presentación profesional sobre un tema de tu vida real — donde aplicas
+      todo lo aprendido en las 5 clases del módulo, con la IA como amplificador de tu criterio.
+    </p>
+
+    <div class="cover-meta">
+      <div class="cover-meta-block">
+        <div class="cm-label">Duración estimada</div>
+        <div class="cm-val">14-18 horas de trabajo</div>
+      </div>
+      <div class="cover-meta-block">
+        <div class="cm-label">Peso en evaluación</div>
+        <div class="cm-val">60% nota final del módulo</div>
+      </div>
+      <div class="cover-meta-block">
+        <div class="cm-label">Modalidad</div>
+        <div class="cm-val">Individual</div>
+      </div>
+      <div class="cover-meta-block">
+        <div class="cm-label">Formato de entrega</div>
+        <div class="cm-val">Carpeta comprimida + presentación oral</div>
+      </div>
+    </div>
+
+    <div class="cover-instructions">
+      <strong>Antes de empezar:</strong> lee este documento completo. La rúbrica del final
+      es el mapa exacto de cómo se evaluará tu trabajo. La reflexión personal pesa lo
+      mismo que la calidad técnica — esta evaluación mide criterio profesional, no
+      solo destreza con herramientas.
+    </div>
+  </div>
+
+  <div class="cover-footer-block">
+    <div>
+      <div class="cover-version">v.2026.05 · ESP</div>
+    </div>
+    <div class="cover-fields">
+      <div class="cover-field">
+        <div class="cover-field-label">Estudiante</div>
+      </div>
+      <div class="cover-field">
+        <div class="cover-field-label">Fecha de entrega</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>EVALUACIÓN FINAL · MÓDULO 5</span>
+    <span>PÁGINA 1 / 5</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     PÁGINA 2 — ESCENARIOS
+     ========================================================= -->
+<div class="page">
+  <span class="section-eyebrow">PASO 1 · Elección de tema</span>
+  <h2 class="section-title">Cinco <em>escenarios</em> posibles</h2>
+  <p class="section-intro">
+    Elige UNO de los siguientes escenarios. Debe ser un tema real (no ficticio) o suficientemente
+    verosímil para que puedas defenderlo con autoridad durante 5 minutos. Si tienes una idea
+    propia fuera de estos cinco, consúltala con el instructor antes de comenzar.
+  </p>
+
+  <div class="scenarios">
+    <div class="scenario">
+      <div class="scenario-num">01</div>
+      <h4>Pitch de startup</h4>
+      <p>Una idea de producto o servicio en la que crees y crees que merece existir. No tiene que ser tu emprendimiento real — puede ser una idea que defenderías ante inversionistas.</p>
+      <span class="scenario-check"></span><span class="scenario-check-label">Elijo este escenario</span>
+    </div>
+    <div class="scenario">
+      <div class="scenario-num">02</div>
+      <h4>Módulo educativo</h4>
+      <p>Enseña algo que dominas a un público que no lo conoce. Cualquier área: técnica, artística, humanística, deportiva. Aplica didáctica visual seria.</p>
+      <span class="scenario-check"></span><span class="scenario-check-label">Elijo este escenario</span>
+    </div>
+    <div class="scenario">
+      <div class="scenario-num">03</div>
+      <h4>Portafolio profesional</h4>
+      <p>Tu presentación de marca personal para entrevistas, propuestas freelance o cambio de carrera. Quién eres, qué haces, qué buscas, evidencias de tu trabajo.</p>
+      <span class="scenario-check"></span><span class="scenario-check-label">Elijo este escenario</span>
+    </div>
+    <div class="scenario">
+      <div class="scenario-num">04</div>
+      <h4>Investigación con datos</h4>
+      <p>Una investigación tuya o un tema con datos sólidos: salud pública, sostenibilidad, tecnología, economía local. Visualización de datos es el corazón.</p>
+      <span class="scenario-check"></span><span class="scenario-check-label">Elijo este escenario</span>
+    </div>
+    <div class="scenario" style="grid-column:1/-1;">
+      <div class="scenario-num">05</div>
+      <h4>Propuesta de impacto comunitario</h4>
+      <p>Una iniciativa social, ONG, causa local o proyecto de impacto que defenderías frente a sponsors, gobierno o autoridades académicas. Convencer con cabeza y corazón.</p>
+      <span class="scenario-check"></span><span class="scenario-check-label">Elijo este escenario</span>
+    </div>
+  </div>
+
+  <h3 class="subsection">El workflow esperado de tu proyecto</h3>
+  <p class="section-intro" style="margin-bottom:8px;">
+    Debes documentar evidencia de los 6 pasos del pipeline 2026. No es opcional — es parte de
+    los entregables y se evalúa en el 15% del rubric.
+  </p>
+
+  <div class="pipeline-mini">
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 1</div>
+      <div class="pipe-step-name">Investiga</div>
+      <div class="pipe-step-tool">Gemini</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 2</div>
+      <div class="pipe-step-name">Estructura</div>
+      <div class="pipe-step-tool">ChatGPT</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 3</div>
+      <div class="pipe-step-name">Refina</div>
+      <div class="pipe-step-tool">Claude</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 4</div>
+      <div class="pipe-step-name">Prototipa</div>
+      <div class="pipe-step-tool">Gamma</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 5</div>
+      <div class="pipe-step-name">Construye</div>
+      <div class="pipe-step-tool">PowerPoint</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">PASO 6</div>
+      <div class="pipe-step-name">Pule</div>
+      <div class="pipe-step-tool">Copilot</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>EVALUACIÓN FINAL · MÓDULO 5</span>
+    <span>PÁGINA 2 / 5</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     PÁGINA 3 — REQUERIMIENTOS Y DELIVERABLES
+     ========================================================= -->
+<div class="page">
+  <span class="section-eyebrow">PASO 2 · Construcción</span>
+  <h2 class="section-title">Requerimientos <em>obligatorios</em></h2>
+  <p class="section-intro">
+    Esta es la lista de verificación. Antes de entregar, marca cada item — si te falta uno solo,
+    no entregues todavía. Cada requerimiento corresponde a competencias específicas de las
+    Clases 1 a 5.
+  </p>
+
+  <div class="requirements">
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>10 a 14 diapositivas finales</strong>
+        <span>Ni más, ni menos. La compresión obliga a tomar decisiones de jerarquía.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Un framework narrativo nombrado y justificado</strong>
+        <span>PSP, Sequoia, Pyramid, Hero's Journey o Regla de Tres. Indícalo en tu documento de prompts y explica por qué elegiste ese.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Slide Master construido desde cero</strong>
+        <span>Edita una cosa en el master y debe propagarse a todas las slides. Es la verificación de calidad técnica más importante.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Paleta 60-30-10 con verificación WCAG AA</strong>
+        <span>4 colores definidos con su rol (dominante, secundario, acento, neutral). Cada combinación texto/fondo verificada en contraste 4.5:1 mínimo.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Mínimo 1 visualización de datos apropiada</strong>
+        <span>Gráfico o infografía. Tipo correcto para el dato (barras / línea / KPI grande). Sin elementos decorativos innecesarios.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Mínimo 2 animaciones justificadas por escrito</strong>
+        <span>Por cada animación, en el documento de prompts: qué dirige, por qué es necesaria, qué pasaría sin ella. Sin justificación, no agregues.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Transición consistente en todo el deck</strong>
+        <span>Una sola transición (preferentemente Morph o Fade). Duración 0.3-0.6s. Cero "Checkerboard" o efectos novatos.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Mínimo 3 herramientas IA documentadas</strong>
+        <span>De: ChatGPT, Claude, Gemini, Gamma, Copilot, NotebookLM. Todos los prompts usados, con anotación de qué fue aceptado, modificado o rechazado del output.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Notas de orador en cada slide</strong>
+        <span>Bullets, no scripts. Mínimo 3 puntos por slide. Datos clave, transiciones verbales, prompts emocionales.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Mínimo 1 slide oculta de backup</strong>
+        <span>Anticipa la pregunta más difícil de tu audiencia. Prepara un slide oculto con la respuesta detallada.</span>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check"></div>
+      <div>
+        <strong>Versión grabada exportada como MP4</strong>
+        <span>Máximo 5 minutos. Con narración. Calidad mínima 1080p. Archivo nombrado: <code style="font-family:var(--font-mono);font-size:9pt;background:var(--bg-cream);padding:1px 6px;">apellido_proyecto_final.mp4</code></span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="subsection">Entregables (carpeta comprimida ZIP)</h3>
+  <div class="deliverables">
+    <div class="deliverable">
+      <div class="deliverable-icon">.PPTX</div>
+      <div><strong>Archivo fuente PowerPoint</strong><span>Edición habilitada para revisión técnica del Slide Master.</span></div>
+    </div>
+    <div class="deliverable">
+      <div class="deliverable-icon">.PDF</div>
+      <div><strong>Export PDF impreso</strong><span>Para revisión rápida sin abrir PowerPoint.</span></div>
+    </div>
+    <div class="deliverable">
+      <div class="deliverable-icon">.MP4</div>
+      <div><strong>Video con narración</strong><span>Máximo 5 minutos · 1080p · Audio claro.</span></div>
+    </div>
+    <div class="deliverable">
+      <div class="deliverable-icon">.DOCX</div>
+      <div><strong>Documento de prompts</strong><span>Todos los prompts usados, organizados por etapa, con anotaciones.</span></div>
+    </div>
+    <div class="deliverable">
+      <div class="deliverable-icon">.PDF</div>
+      <div><strong>Reflexión personal (1 página)</strong><span>Respuesta a las preguntas del bloque final de este documento.</span></div>
+    </div>
+    <div class="deliverable">
+      <div class="deliverable-icon">.URL</div>
+      <div><strong>Link a recursos (opcional)</strong><span>Si usaste material adicional online, lista de URLs con descripción.</span></div>
+    </div>
+  </div>
+
+  <div class="honor-box">
+    <h5>📜 Compromiso de honor académico</h5>
+    <p>Declaro que este trabajo es de mi autoría. La IA se usó como herramienta de asistencia, no de reemplazo. Todas las afirmaciones factuales han sido verificadas en fuentes primarias. La reflexión personal final es genuinamente propia y no fue generada por IA.</p>
+  </div>
+
+  <div class="page-footer">
+    <span>EVALUACIÓN FINAL · MÓDULO 5</span>
+    <span>PÁGINA 3 / 5</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     PÁGINA 4 — RÚBRICA
+     ========================================================= -->
+<div class="page">
+  <span class="section-eyebrow">PASO 3 · Cómo se evalúa</span>
+  <h2 class="section-title">Rúbrica <em>de evaluación</em></h2>
+  <p class="section-intro">
+    Cada criterio se califica de 1 a 4. La nota final es ponderada por el peso de cada criterio.
+    El piso para aprobar el módulo es 2.5/4 promedio. Lee esto antes de empezar — y nuevamente
+    antes de entregar.
+  </p>
+
+  <table class="rubric-table">
+    <thead>
+      <tr>
+        <th>Criterio</th>
+        <th class="weight">%</th>
+        <th class="level">Excelente · 4</th>
+        <th class="level">Bueno · 3</th>
+        <th class="level">Suficiente · 2</th>
+        <th class="level">Insuficiente · 1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="rubric-criterion">Calidad de diseño visual</td>
+        <td class="rubric-weight">20%</td>
+        <td class="rubric-level">Slide Master sólido, paleta 60-30-10 intencional, tipografía jerárquica clara, imágenes con propósito, accesibilidad WCAG considerada.</td>
+        <td class="rubric-level">Diseño mayormente consistente con inconsistencias menores. Color y tipografía buenos con pequeñas brechas.</td>
+        <td class="rubric-level">Principios aplicados parcialmente. Múltiples fuentes, jerarquía confusa o conflictos de color.</td>
+        <td class="rubric-level">Tema default sin personalizar. Pobre legibilidad y organización visual.</td>
+      </tr>
+      <tr>
+        <td class="rubric-criterion">Claridad del mensaje</td>
+        <td class="rubric-weight">20%</td>
+        <td class="rubric-level">Una idea por slide. Cero text-overload. Cada elemento sirve al mensaje. Las slides se entienden incluso sin el presentador.</td>
+        <td class="rubric-level">Mensaje claro con slides ocasionales densas. Buena comunicación con brechas menores.</td>
+        <td class="rubric-level">Algunas slides comunican claramente; otras son confusas o tienen demasiado texto.</td>
+        <td class="rubric-level">Slides se sienten como documentos. Texto pesado, propósito poco claro.</td>
+      </tr>
+      <tr>
+        <td class="rubric-criterion">Narrativa y estructura</td>
+        <td class="rubric-weight">20%</td>
+        <td class="rubric-level">Hook potente al inicio. Framework nombrado y aplicado consistentemente. Tensión y resolución claras. CTA poderoso.</td>
+        <td class="rubric-level">Estructura identificable con inicio-medio-fin claro. Hook presente. CTA presente pero mejorable.</td>
+        <td class="rubric-level">Algo de lógica narrativa pero hook débil o CTA ausente. La estructura se siente accidental.</td>
+        <td class="rubric-level">Sin narrativa discernible. Las slides se sienten como una lista aleatoria.</td>
+      </tr>
+      <tr>
+        <td class="rubric-criterion">Dominio técnico</td>
+        <td class="rubric-weight">20%</td>
+        <td class="rubric-level">Uso experto de Slide Master, transiciones Morph, panel de animaciones, Presenter View y grabación. Cero defaults sin cambiar.</td>
+        <td class="rubric-level">Buen manejo de la mayoría de herramientas con brechas menores. Master usado. Animaciones con propósito.</td>
+        <td class="rubric-level">Funciones básicas correctas. Uso limitado de herramientas avanzadas. Algunos defaults sin cambiar.</td>
+        <td class="rubric-level">Solo funciones básicas. Sin Master. Tema default. Sin trabajo significativo de animación/transición.</td>
+      </tr>
+      <tr>
+        <td class="rubric-criterion">Integración de IA</td>
+        <td class="rubric-weight">15%</td>
+        <td class="rubric-level">Mínimo 3 herramientas con razón clara. Evidencia de edición crítica — el output de IA fue mejorado, no copiado. Biblioteca de prompts muestra iteración.</td>
+        <td class="rubric-level">2-3 herramientas usadas. Algo de edición visible del output de IA. Prompts documentados pero mejorables.</td>
+        <td class="rubric-level">IA usada mínimamente. Prompts genéricos. Poca evidencia de evaluación crítica del output.</td>
+        <td class="rubric-level">IA no usada o sin documentación. O evidencia de copy-paste sin edición del output.</td>
+      </tr>
+      <tr>
+        <td class="rubric-criterion">Creatividad y voz personal</td>
+        <td class="rubric-weight">5%</td>
+        <td class="rubric-level">Identidad visual distintiva. Decisiones creativas inesperadas que funcionan. Voz personal claramente presente incluso con asistencia de IA.</td>
+        <td class="rubric-level">Algunas elecciones creativas. Mayormente convencional pero con toques personales.</td>
+        <td class="rubric-level">Presentación genérica. Se siente como plantilla rellenada. Expresión personal limitada.</td>
+        <td class="rubric-level">Sin distinción creativa. Podría haber sido hecha por cualquiera.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="rubric-scoring">
+    <strong>Cómo se calcula tu nota final:</strong>
+    Suma ponderada de los 6 criterios. Ejemplo: (Diseño 3 × 20%) + (Claridad 4 × 20%) +
+    (Narrativa 3 × 20%) + (Técnico 3 × 20%) + (IA 4 × 15%) + (Creatividad 3 × 5%) = 3.30/4.
+    <br><strong>Piso de aprobación:</strong> 2.5/4. <strong>Mención de honor:</strong> 3.7/4 + reflexión sobresaliente.
+  </div>
+
+  <div class="page-footer">
+    <span>EVALUACIÓN FINAL · MÓDULO 5</span>
+    <span>PÁGINA 4 / 5</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     PÁGINA 5 — REFLEXIÓN
+     ========================================================= -->
+<div class="page">
+  <span class="section-eyebrow">PASO 4 · Reflexión final · NO GENERAR CON IA</span>
+  <h2 class="section-title">Tu reflexión <em>personal</em></h2>
+  <p class="section-intro">
+    Este es el documento más importante de la evaluación. No por su peso técnico — pesa solo 5% en el rubric — sino porque demuestra
+    quién eres como profesional. Genera esta página tú, sin IA. Imprime esta hoja, escribe a mano si quieres,
+    o llena en computadora pero con tu voz.
+  </p>
+
+  <div class="reflection-prompt">
+    <h4>Pregunta 1 · <em>El proyecto sin IA</em></h4>
+    <p>¿Qué se vería distinto en este proyecto si NO hubieras usado IA en ningún momento? Sé específico —
+    no respondas con generalidades. ¿Qué decisión particular habría sido diferente? ¿Qué slide habría sido peor o mejor?
+    ¿Qué te habría tomado más tiempo?</p>
+    <div class="reflection-lines">
+      <div class="reflection-line"></div><div class="reflection-line"></div><div class="reflection-line"></div>
+      <div class="reflection-line"></div><div class="reflection-line"></div>
+    </div>
+  </div>
+
+  <div class="reflection-prompt" style="margin-top:18px;">
+    <h4>Pregunta 2 · <em>Lo irremplazablemente tuyo</em></h4>
+    <p>¿Qué hay en esta presentación que es <em>tuyo</em> de manera no replicable por una IA? Una decisión, una intuición,
+    una elección estética, una conexión personal, una historia. Identifícalo. Nómbralo. Si tienes que pensar mucho,
+    quizás ahí está el problema — el siguiente proyecto debería tener más de ti.</p>
+    <div class="reflection-lines">
+      <div class="reflection-line"></div><div class="reflection-line"></div><div class="reflection-line"></div>
+      <div class="reflection-line"></div><div class="reflection-line"></div>
+    </div>
+  </div>
+
+  <div class="reflection-prompt" style="margin-top:18px;">
+    <h4>Pregunta 3 · <em>La habilidad transferible</em></h4>
+    <p>¿Qué aprendiste en este módulo que aplicarás más allá de PowerPoint? Pensamiento crítico, estructura
+    narrativa, jerarquía visual, criterio para evaluar IA — son habilidades transferibles. Identifica una
+    y explica cómo la usarás en una situación próxima de tu vida.</p>
+    <div class="reflection-lines">
+      <div class="reflection-line"></div><div class="reflection-line"></div><div class="reflection-line"></div>
+      <div class="reflection-line"></div><div class="reflection-line"></div>
+    </div>
+  </div>
+
+  <div class="signature-section">
+    <div class="sig-block">
+      <div class="sig-line"></div>
+      <div class="sig-label">FIRMA DEL ESTUDIANTE</div>
+    </div>
+    <div class="sig-block">
+      <div class="sig-line"></div>
+      <div class="sig-label">FECHA</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>EVALUACIÓN FINAL · MÓDULO 5 · 2026</span>
+    <span>PÁGINA 5 / 5 · FIN DEL DOCUMENTO</span>
+  </div>
+</div>
+
+</body>
+</html>

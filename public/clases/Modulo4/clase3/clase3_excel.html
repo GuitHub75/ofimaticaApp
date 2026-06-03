@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clase 3 — Operadores, Referencias y Funciones Básicas | Excel Módulo 4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --teal:        #0d9488;
+      --teal-dark:   #0f766e;
+      --teal-light:  #ccfbf1;
+      --teal-glow:   #2dd4bf;
+      --night:       #031a17;
+      --bg-light:    #f0fdfa;
+      --white:       #ffffff;
+      --slate-900:   #0f172a;
+      --slate-800:   #1e293b;
+      --slate-700:   #334155;
+      --slate-600:   #475569;
+      --slate-500:   #64748b;
+      --slate-300:   #cbd5e1;
+      --slate-100:   #f1f5f9;
+      --orange:      #f59e0b;
+      --red:         #ef4444;
+      --blue:        #3b82f6;
+      --purple:      #8b5cf6;
+      --green:       #10b981;
+      --font:        'Outfit', sans-serif;
+      --mono:        'Fira Code', monospace;
+      --radius:      14px;
+      --shadow:      0 4px 24px rgba(13,148,136,.10);
+      --shadow-lg:   0 12px 40px rgba(13,148,136,.18);
+      --ease:        cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--night); color: var(--slate-800); height: 100vh; overflow: hidden; }
+
+    /* ── PROGRESS ── */
+    .progress-bar { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: rgba(255,255,255,.06); z-index: 200; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal-dark), var(--teal-glow)); transition: width .4s ease; box-shadow: 0 0 10px var(--teal-glow); }
+
+    /* ── SLIDES ── */
+    .slides-wrapper { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      padding: 3.2rem 4rem 5.5rem;
+      overflow-y: auto; opacity: 0; pointer-events: none;
+      transform: translateY(20px) scale(.98);
+      transition: opacity .4s var(--ease), transform .4s var(--ease);
+    }
+    .slide::-webkit-scrollbar { width: 4px; }
+    .slide::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 4px; }
+    .slide.active { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+    .slide.exit-up   { opacity: 0; transform: translateY(-20px) scale(.98); }
+    .slide.exit-down { opacity: 0; transform: translateY(20px) scale(.98); }
+
+    /* ── DARK slide ── */
+    .slide-dark {
+      background: var(--night); justify-content: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .slide-dark::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 39px, rgba(13,148,136,.07) 39px, rgba(13,148,136,.07) 40px
+      ),
+      repeating-linear-gradient(
+        90deg, transparent, transparent 39px, rgba(13,148,136,.07) 39px, rgba(13,148,136,.07) 40px
+      );
+    }
+
+    /* ── LIGHT slide ── */
+    .slide-light { background: var(--bg-light); }
+
+    /* ── WATERMARK ── */
+    .wm {
+      position: absolute; top: .8rem; right: 1.8rem;
+      font-family: var(--font); font-size: 7rem; font-weight: 900;
+      color: rgba(13,148,136,.06); line-height: 1; pointer-events: none; user-select: none;
+    }
+    .slide-dark .wm { color: rgba(45,212,191,.07); }
+
+    /* ── INNER ── */
+    .inner { max-width: 980px; width: 100%; position: relative; }
+
+    /* ── SLIDE HEADER ── */
+    .sh {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.8rem;
+      padding-left: 1.2rem;
+      border-left: 4px solid var(--teal);
+    }
+    .sh-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .sh-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-dark); }
+    .sh-title { font-size: 1.75rem; font-weight: 800; color: var(--slate-900); letter-spacing: -.02em; line-height: 1.2; }
+
+    /* ── PORTADA ── */
+    .ptag {
+      display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--teal-glow); background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.25);
+      padding: .35rem 1rem; border-radius: 50px; margin-bottom: 2rem;
+    }
+    .ptitle { font-size: clamp(2.6rem,6vw,4.2rem); font-weight: 900; color: #fff; letter-spacing: -.03em; line-height: 1.05; margin-bottom: .8rem; }
+    .ptitle span { color: var(--teal-glow); }
+    .psub { font-size: 1.1rem; color: rgba(255,255,255,.55); margin-bottom: 2.5rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .pbadges { display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+    .pb { display: flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); padding: .45rem 1.1rem; border-radius: 50px; font-size: .83rem; color: rgba(255,255,255,.75); }
+
+    /* ── DESC ── */
+    .desc { font-size: .98rem; color: var(--slate-700); line-height: 1.8; margin-bottom: 1.4rem; }
+
+    /* ── CARDS ── */
+    .grid { display: grid; gap: 1rem; }
+    .g2 { grid-template-columns: repeat(2,1fr); }
+    .g3 { grid-template-columns: repeat(3,1fr); }
+    .g4 { grid-template-columns: repeat(4,1fr); }
+
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid rgba(13,148,136,.14); border-left: 4px solid var(--teal);
+      padding: 1.1rem 1.3rem; box-shadow: var(--shadow); transition: all .3s var(--ease);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card h4 { font-size: .88rem; font-weight: 700; color: var(--slate-900); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+    .card p  { font-size: .83rem; color: var(--slate-500); line-height: 1.6; }
+    .card.blue   { border-left-color: var(--blue); }
+    .card.orange { border-left-color: var(--orange); }
+    .card.red    { border-left-color: var(--red); }
+    .card.purple { border-left-color: var(--purple); }
+    .card.green  { border-left-color: var(--green); }
+
+    /* ── CODE BLOCK ── */
+    .code {
+      background: var(--slate-900); border-radius: var(--radius);
+      border: 1px solid rgba(13,148,136,.25); padding: 1.1rem 1.4rem;
+      font-family: var(--mono); font-size: .86rem; color: var(--teal-glow);
+      line-height: 1.9; margin: .8rem 0; position: relative;
+    }
+    .code .clabel {
+      position: absolute; top: .55rem; right: .8rem;
+      font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(45,212,191,.35);
+    }
+    .code .cm { color: rgba(255,255,255,.35); }
+    .code .cf { color: #f472b6; }
+    .code .cv { color: #fb923c; }
+    .code .cs { color: #a3e635; }
+
+    /* ── TABLE ── */
+    .tw { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .tbl th { background: var(--slate-900); color: var(--teal-glow); font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: .65rem 1rem; text-align: left; }
+    .tbl td { padding: .6rem 1rem; border-bottom: 1px solid rgba(13,148,136,.09); color: var(--slate-700); }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tr:hover td { background: rgba(13,148,136,.04); }
+
+    /* ── TAGS ── */
+    .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: .18rem .6rem; border-radius: 5px; }
+    .tg  { background: var(--teal-light);  color: var(--teal-dark); }
+    .tb  { background: #dbeafe; color: #1d4ed8; }
+    .to  { background: #fef3c7; color: #92400e; }
+    .tr  { background: #fee2e2; color: #991b1b; }
+    .tp  { background: #ede9fe; color: #5b21b6; }
+
+    /* ── STEPS ── */
+    .steps { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .steps li {
+      display: flex; align-items: flex-start; gap: .9rem;
+      background: var(--white); border-radius: var(--radius);
+      padding: .9rem 1.1rem; box-shadow: var(--shadow);
+      border: 1px solid rgba(13,148,136,.1);
+    }
+    .snum {
+      min-width: 30px; height: 30px; border-radius: 50%;
+      background: var(--teal); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .82rem; flex-shrink: 0;
+    }
+    .sbody strong { display: block; font-size: .88rem; color: var(--slate-900); margin-bottom: .15rem; }
+    .sbody span   { font-size: .83rem; color: var(--slate-500); }
+
+    /* ── AGENDA ── */
+    .agenda { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .agenda li {
+      display: flex; align-items: center; gap: .7rem;
+      background: var(--white); border-radius: 10px;
+      padding: .7rem .9rem; font-size: .88rem; color: var(--slate-700);
+      border: 1px solid rgba(13,148,136,.12); box-shadow: 0 2px 8px rgba(13,148,136,.06);
+      transition: all .3s var(--ease);
+    }
+    .agenda li:hover { border-color: var(--teal); transform: translateX(4px); }
+    .anum { width: 24px; height: 24px; border-radius: 6px; background: var(--teal-light); color: var(--teal-dark); font-size: .72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* ── TIP / WARN ── */
+    .tip  { background: #f0fdfa; border: 1px solid rgba(13,148,136,.3); border-left: 4px solid var(--teal); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .87rem; color: var(--teal-dark); line-height: 1.7; margin: .8rem 0; }
+    .warn { background: #fef3c7; border: 1px solid #fde68a; border-left: 4px solid var(--orange); border-radius: var(--radius); padding: .9rem 1.1rem; font-size: .87rem; color: #92400e; line-height: 1.7; margin: .8rem 0; }
+    .tip strong, .warn strong { display: block; margin-bottom: .2rem; }
+
+    /* ── QUIZ ── */
+    .qbox { background: var(--white); border-radius: var(--radius); border: 1px solid rgba(13,148,136,.15); padding: 1.3rem; box-shadow: var(--shadow); margin-bottom: .9rem; }
+    .qq   { font-size: .93rem; font-weight: 700; color: var(--slate-900); margin-bottom: .9rem; }
+    .qq span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--teal); color: #fff; font-size: .72rem; font-weight: 800; margin-right: .4rem; }
+    .qopts { display: flex; flex-direction: column; gap: .45rem; }
+    .qopt  { padding: .6rem .9rem; border-radius: 8px; cursor: pointer; font-size: .86rem; border: 2px solid var(--slate-300); background: var(--bg-light); color: var(--slate-700); transition: all .25s; text-align: left; font-family: var(--font); }
+    .qopt:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-light); }
+    .qopt.correct { border-color: var(--teal); background: #ccfbf1; color: #134e4a; font-weight: 700; }
+    .qopt.wrong   { border-color: var(--red);  background: #fee2e2; color: #991b1b; }
+    .qopt:disabled { cursor: default; }
+    .qfb  { margin-top: .7rem; font-size: .84rem; padding: .55rem .85rem; border-radius: 8px; display: none; }
+    .qfb.show { display: block; }
+    .qfb.ok  { background: #ccfbf1; color: #134e4a; }
+    .qfb.err { background: #fee2e2; color: #991b1b; }
+    .qscore { text-align: center; font-size: 1.05rem; font-weight: 700; padding: .9rem; background: var(--teal-light); border-radius: var(--radius); color: var(--teal-dark); display: none; margin-top: .8rem; }
+    .qscore.show { display: block; }
+
+    /* ── EXERCISE ── */
+    .exbox { background: var(--white); border-radius: var(--radius); border: 2px solid var(--teal-light); padding: 1.3rem; margin-bottom: .9rem; box-shadow: var(--shadow); }
+    .exbox h4 { font-size: .93rem; font-weight: 800; color: var(--slate-900); margin-bottom: .4rem; }
+    .exbox p  { font-size: .86rem; color: var(--slate-600); margin-bottom: .7rem; line-height: 1.6; }
+    .ex-input-row { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
+    .ex-input {
+      flex: 1; min-width: 200px; padding: .55rem .9rem;
+      border: 2px solid var(--slate-300); border-radius: 8px;
+      font-family: var(--mono); font-size: .88rem; color: var(--slate-900);
+      background: var(--bg-light); transition: border-color .25s;
+    }
+    .ex-input:focus { outline: none; border-color: var(--teal); }
+    .ex-btn {
+      padding: .55rem 1.3rem; border-radius: 8px; border: none;
+      background: var(--teal); color: #fff; font-family: var(--font);
+      font-size: .86rem; font-weight: 700; cursor: pointer; transition: all .25s;
+    }
+    .ex-btn:hover { background: var(--teal-dark); }
+    .exfb { font-size: .84rem; padding: .55rem .85rem; border-radius: 8px; display: none; }
+    .exfb.show { display: block; }
+    .exfb.ok  { background: #ccfbf1; color: #134e4a; }
+    .exfb.err { background: #fee2e2; color: #991b1b; }
+
+    /* ── DEMO REFERENCIA ── */
+    .ref-demo { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(13,148,136,.15); }
+    .ref-demo-head { background: var(--slate-900); padding: .7rem 1rem; display: flex; gap: .5rem; align-items: center; }
+    .ref-demo-head span { font-family: var(--mono); font-size: .8rem; color: var(--teal-glow); }
+    .ref-grid { display: grid; grid-template-columns: 40px repeat(4,1fr); }
+    .rcell {
+      border: 1px solid rgba(13,148,136,.12); padding: .45rem .6rem;
+      font-size: .82rem; text-align: center; background: var(--white);
+    }
+    .rcell.head { background: var(--slate-100); font-weight: 700; color: var(--slate-600); font-size: .75rem; }
+    .rcell.active-c { background: #ccfbf1; border-color: var(--teal); font-weight: 700; color: var(--teal-dark); }
+    .rcell.formula { background: #fef3c7; color: #92400e; font-family: var(--mono); font-size: .78rem; }
+    .rcell.abs { background: #ede9fe; color: #5b21b6; font-family: var(--mono); font-size: .78rem; }
+
+    /* ── ERROR CARDS ── */
+    .error-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid rgba(13,148,136,.12); border-left: 4px solid var(--red);
+      padding: 1rem 1.2rem; box-shadow: var(--shadow);
+    }
+    .error-card h4 { font-family: var(--mono); font-size: .95rem; color: var(--red); margin-bottom: .4rem; }
+    .error-card .causa { font-size: .82rem; color: var(--slate-600); margin-bottom: .3rem; }
+    .error-card .solucion { font-size: .82rem; color: var(--teal-dark); }
+
+    /* ── SUMMARY ── */
+    .scard { background: var(--white); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); border-top: 3px solid var(--teal); display: flex; align-items: flex-start; gap: .7rem; }
+    .scard-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .scard strong { font-size: .88rem; color: var(--slate-900); display: block; margin-bottom: .15rem; }
+    .scard span   { font-size: .81rem; color: var(--slate-500); }
+
+    /* ── PROG ── */
+    .mprog { background: var(--white); border-radius: var(--radius); padding: 1.1rem 1.3rem; box-shadow: var(--shadow); border: 1px solid rgba(13,148,136,.15); }
+    .mprog h4 { font-size: .84rem; font-weight: 700; color: var(--slate-700); margin-bottom: .7rem; }
+    .pb-wrap { height: 10px; background: var(--slate-100); border-radius: 50px; overflow: hidden; }
+    .pb-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--teal-dark), var(--teal-glow)); }
+    .pb-labels { display: flex; justify-content: space-between; font-size: .74rem; color: var(--slate-500); margin-top: .45rem; }
+
+    /* ── CIERRE ── */
+    .cbadge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.25); color: var(--teal-glow); font-size: .83rem; font-weight: 700; padding: .45rem 1.2rem; border-radius: 50px; margin-bottom: 1.8rem; }
+    .ctitle { font-size: clamp(1.9rem,5vw,3rem); font-weight: 900; color: #fff; letter-spacing: -.02em; margin-bottom: .7rem; }
+    .csub   { font-size: .98rem; color: rgba(255,255,255,.45); margin-bottom: 2.2rem; }
+    .cbtn   { display: inline-flex; align-items: center; gap: .5rem; background: var(--teal); color: #fff; font-family: var(--font); font-size: .92rem; font-weight: 700; padding: .75rem 1.9rem; border-radius: 50px; border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(13,148,136,.4); transition: all .3s; }
+    .cbtn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(13,148,136,.5); }
+
+    /* ── NAV ── */
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 1.4rem; height: 54px; background: rgba(3,26,23,.88); backdrop-filter: blur(12px); border-top: 1px solid rgba(13,148,136,.15); }
+    .nbtn { width: 34px; height: 34px; border-radius: 50%; background: rgba(13,148,136,.1); border: 1px solid rgba(13,148,136,.25); color: var(--teal-glow); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .25s; }
+    .nbtn:hover { background: rgba(13,148,136,.25); }
+    .nbtn:disabled { opacity: .3; cursor: default; }
+    .dots { display: flex; gap: .32rem; align-items: center; }
+    .dot  { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); cursor: pointer; transition: all .25s; }
+    .dot.active { background: var(--teal); transform: scale(1.4); }
+    .dot:hover:not(.active) { background: rgba(255,255,255,.38); }
+    .ncnt { font-family: var(--mono); font-size: .73rem; color: rgba(255,255,255,.38); min-width: 40px; text-align: center; }
+
+    /* ── STAGGER ── */
+    .sg > * { opacity: 0; transform: translateY(12px); animation: fu .38s ease forwards; }
+    .sg > *:nth-child(1){ animation-delay:.04s }
+    .sg > *:nth-child(2){ animation-delay:.10s }
+    .sg > *:nth-child(3){ animation-delay:.16s }
+    .sg > *:nth-child(4){ animation-delay:.22s }
+    .sg > *:nth-child(5){ animation-delay:.28s }
+    .sg > *:nth-child(6){ animation-delay:.34s }
+    .sg > *:nth-child(7){ animation-delay:.40s }
+    .sg > *:nth-child(8){ animation-delay:.46s }
+    .sg > *:nth-child(9){ animation-delay:.52s }
+    @keyframes fu { to { opacity:1; transform:translateY(0); } }
+
+    @media (max-width:768px) {
+      .slide { padding: 2rem 1.2rem 5rem; }
+      .g2,.g3,.g4 { grid-template-columns: 1fr; }
+      .agenda { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="pf" style="width:4.35%"></div></div>
+
+<div class="slides-wrapper">
+
+  <!-- ═══════════════════════════════════════════
+       S1 — PORTADA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-dark active" id="slide-1">
+    <div class="wm">03</div>
+    <div style="position:relative;z-index:2;max-width:680px;">
+      <div class="ptag">📊 Módulo 4 · Excel Básico</div>
+      <h1 class="ptitle">Operadores,<br>Referencias y<br><span>Funciones Básicas</span></h1>
+      <p class="psub">Clase 3 — Aprende a escribir fórmulas poderosas con referencias y las funciones esenciales de Excel</p>
+      <div class="pbadges">
+        <div class="pb">⚡ Módulo 4</div>
+        <div class="pb">⏱ 90 min</div>
+        <div class="pb">🎯 Nivel Básico</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S2 — AGENDA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-2">
+    <div class="wm">02</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📋</div><div><div class="sh-label">Clase 3</div><div class="sh-title">Agenda de Hoy</div></div></div>
+      <ul class="agenda sg">
+        <li><div class="anum">1</div> Repaso Clase 2 — Quiz rápido</li>
+        <li><div class="anum">2</div> Operadores Aritméticos</li>
+        <li><div class="anum">3</div> Práctica — Operadores Aritméticos</li>
+        <li><div class="anum">4</div> Operadores de Comparación</li>
+        <li><div class="anum">5</div> Operador de Concatenación (&amp;)</li>
+        <li><div class="anum">6</div> Práctica — Comparación y Concatenación</li>
+        <li><div class="anum">7</div> Referencias Relativas</li>
+        <li><div class="anum">8</div> Referencias Absolutas ($)</li>
+        <li><div class="anum">9</div> Referencias Mixtas</li>
+        <li><div class="anum">10</div> Demo Interactivo — Tipos de referencia</li>
+        <li><div class="anum">11</div> Pensamiento Lógico — Función SI</li>
+        <li><div class="anum">12</div> Funciones SUMA y PROMEDIO</li>
+        <li><div class="anum">13</div> Funciones MAX, MIN, CONTAR, CONTARA</li>
+        <li><div class="anum">14</div> Función CONTAR.SI</li>
+        <li><div class="anum">15</div> Práctica — SUMAR.SI y PROMEDIO.SI</li>
+        <li><div class="anum">16</div> Errores Comunes</li>
+        <li><div class="anum">17</div> Ejercicio Integrador 1 — Sistema de Calificaciones</li>
+        <li><div class="anum">18</div> Ejercicio Integrador 2 — Análisis de Ventas</li>
+        <li><div class="anum">19</div> Atajos Clave</li>
+        <li><div class="anum">20</div> Resumen y Cierre</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S3 — REPASO CLASE 2
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-3">
+    <div class="wm">03</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔁</div><div><div class="sh-label">Repaso</div><div class="sh-title">¿Qué recuerdas de la Clase 2?</div></div></div>
+
+      <div class="qbox">
+        <div class="qq"><span>1</span>¿Qué herramienta aplica colores automáticamente según el valor de una celda?</div>
+        <div class="qopts" id="r1-opts">
+          <button class="qopt" onclick="qz(1,'A','C')">A) Estilos de Celda</button>
+          <button class="qopt" onclick="qz(1,'B','C')">B) Validación de Datos</button>
+          <button class="qopt" onclick="qz(1,'C','C')">C) Formato Condicional</button>
+          <button class="qopt" onclick="qz(1,'D','C')">D) Copiar Formato</button>
+        </div>
+        <div class="qfb" id="r1-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>2</span>¿Qué teclas abren el diálogo "Formato de celdas" directamente?</div>
+        <div class="qopts" id="r2-opts">
+          <button class="qopt" onclick="qz(2,'A','B')">A) Ctrl + F</button>
+          <button class="qopt" onclick="qz(2,'B','B')">B) Ctrl + 1</button>
+          <button class="qopt" onclick="qz(2,'C','B')">C) Ctrl + D</button>
+          <button class="qopt" onclick="qz(2,'D','B')">D) Alt + F1</button>
+        </div>
+        <div class="qfb" id="r2-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>3</span>¿Dónde se configura una lista desplegable en Excel?</div>
+        <div class="qopts" id="r3-opts">
+          <button class="qopt" onclick="qz(3,'A','D')">A) Inicio → Formato condicional</button>
+          <button class="qopt" onclick="qz(3,'B','D')">B) Insertar → Lista</button>
+          <button class="qopt" onclick="qz(3,'C','D')">C) Revisar → Permitir edición</button>
+          <button class="qopt" onclick="qz(3,'D','D')">D) Datos → Validación de datos</button>
+        </div>
+        <div class="qfb" id="r3-fb"></div>
+      </div>
+
+      <div class="qscore" id="rscore"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S4 — OPERADORES ARITMÉTICOS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-4">
+    <div class="wm">04</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">➕</div><div><div class="sh-label">Operadores</div><div class="sh-title">Operadores Aritméticos</div></div></div>
+      <p class="desc">Los operadores aritméticos realizan cálculos matemáticos. Toda fórmula en Excel comienza con el signo <strong>=</strong></p>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>Operador</th><th>Nombre</th><th>Ejemplo</th><th>Resultado</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tg">+</span></td><td>Suma</td><td><code>=A1+B1</code></td><td>5+3 = <strong>8</strong></td><td>Sumar valores</td></tr>
+            <tr><td><span class="tag tg">-</span></td><td>Resta</td><td><code>=A1-B1</code></td><td>5-3 = <strong>2</strong></td><td>Diferencia entre valores</td></tr>
+            <tr><td><span class="tag tb">*</span></td><td>Multiplicación</td><td><code>=A1*B1</code></td><td>5*3 = <strong>15</strong></td><td>Precio × Cantidad</td></tr>
+            <tr><td><span class="tag tb">/</span></td><td>División</td><td><code>=A1/B1</code></td><td>15/3 = <strong>5</strong></td><td>Promedios manuales</td></tr>
+            <tr><td><span class="tag to">^</span></td><td>Potencia</td><td><code>=A1^2</code></td><td>5^2 = <strong>25</strong></td><td>Elevar al cuadrado</td></tr>
+            <tr><td><span class="tag to">%</span></td><td>Porcentaje</td><td><code>=A1*10%</code></td><td>100*10% = <strong>10</strong></td><td>Calcular porcentajes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>📌 Jerarquía de operadores (orden de evaluación)</strong>
+1º) Paréntesis ( )  →  2º) Potencias ^  →  3º) * y /  →  4º) + y -
+Ejemplo: =2+3*4 → resultado 14 (no 20). Para forzar el orden: =(2+3)*4 → 20</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S4b — EJERCICIO: OPERADORES ARITMÉTICOS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-4b">
+    <div class="wm">4b</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">➕</div><div><div class="sh-label">Práctica</div><div class="sh-title">Ejercicio: Operadores Aritméticos</div></div></div>
+      <p class="desc">Pon a prueba lo que aprendiste. Escribe la fórmula correcta para cada caso.</p>
+
+      <div class="exbox" id="op1">
+        <h4>🎯 Ejercicio 1 — Precio total</h4>
+        <p>A1=250 (precio), B1=4 (cantidad). Escribe la fórmula para calcular el total.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="op1-in" placeholder="=..." />
+          <button class="ex-btn" onclick="checkOp(1)">Verificar</button>
+        </div>
+        <div class="exfb" id="op1-fb"></div>
+      </div>
+
+      <div class="exbox" id="op2">
+        <h4>🎯 Ejercicio 2 — Área de un cuadrado</h4>
+        <p>A1=7 (lado). Escribe la fórmula para calcular el área (lado²).</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="op2-in" placeholder="=..." />
+          <button class="ex-btn" onclick="checkOp(2)">Verificar</button>
+        </div>
+        <div class="exfb" id="op2-fb"></div>
+      </div>
+
+      <div class="exbox" id="op3">
+        <h4>🎯 Ejercicio 3 — Precio con descuento</h4>
+        <p>A1=800 (precio), B1=15% (descuento). Fórmula para calcular el precio final después del descuento.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="op3-in" placeholder="=..." />
+          <button class="ex-btn" onclick="checkOp(3)">Verificar</button>
+        </div>
+        <div class="exfb" id="op3-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S5 — OPERADORES DE COMPARACIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-5">
+    <div class="wm">05</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">⚖️</div><div><div class="sh-label">Operadores</div><div class="sh-title">Operadores de Comparación</div></div></div>
+      <p class="desc">Los operadores de comparación comparan dos valores y devuelven <strong>VERDADERO</strong> o <strong>FALSO</strong>. Se usan principalmente dentro de funciones como SI, CONTAR.SI, SUMAR.SI, etc.</p>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>Operador</th><th>Significado</th><th>Ejemplo</th><th>Resultado si A1=10</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tg">=</span></td><td>Igual a</td><td><code>=A1=10</code></td><td>VERDADERO</td></tr>
+            <tr><td><span class="tag tr">&lt;&gt;</span></td><td>Diferente de</td><td><code>=A1&lt;&gt;5</code></td><td>VERDADERO</td></tr>
+            <tr><td><span class="tag tb">&lt;</span></td><td>Menor que</td><td><code>=A1&lt;15</code></td><td>VERDADERO</td></tr>
+            <tr><td><span class="tag tb">&gt;</span></td><td>Mayor que</td><td><code>=A1&gt;20</code></td><td>FALSO</td></tr>
+            <tr><td><span class="tag to">&lt;=</span></td><td>Menor o igual</td><td><code>=A1&lt;=10</code></td><td>VERDADERO</td></tr>
+            <tr><td><span class="tag to">&gt;=</span></td><td>Mayor o igual</td><td><code>=A1&gt;=10</code></td><td>VERDADERO</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>💡 ¿Para qué sirven?</strong>
+Los usarás constantemente dentro de la función SI:
+<code>=SI(B2&gt;=60;"Aprobado";"Reprobado")</code>
+Y en CONTAR.SI para contar celdas que cumplan una condición:
+<code>=CONTAR.SI(C2:C20;"&gt;=60")</code></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S6 — OPERADOR CONCATENACIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-6">
+    <div class="wm">06</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔗</div><div><div class="sh-label">Operadores</div><div class="sh-title">Operador de Concatenación &amp;</div></div></div>
+      <p class="desc">El operador <strong>&amp;</strong> une (concatena) texto de varias celdas o cadenas de texto en una sola. Es la forma más rápida de combinar contenido.</p>
+
+      <div class="grid g2 sg" style="margin-bottom:1.1rem;">
+        <div class="card">
+          <h4>🔤 Con operador &amp;</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cm">A1:</span> Juan
+<span class="cm">B1:</span> Pérez
+<span class="cm">C1:</span> <span class="cf">=A1&amp;" "&amp;B1</span>
+<span class="cm">→</span> <span class="cs">Juan Pérez</span></div>
+        </div>
+        <div class="card blue">
+          <h4>📋 Con CONCATENAR()</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cf">=CONCATENAR(A1;" ";B1)</span>
+<span class="cm">→</span> <span class="cs">Juan Pérez</span>
+
+<span class="cm">En Excel 365 también:</span>
+<span class="cf">=CONCAT(A1;" ";B1)</span></div>
+        </div>
+        <div class="card orange">
+          <h4>🏷️ Combinar texto y número</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cm">A1:</span> 1500
+<span class="cf">="Total: $"&amp;A1</span>
+<span class="cm">→</span> <span class="cs">Total: $1500</span>
+
+<span class="cm">Con formato numérico:</span>
+<span class="cf">="Total: $"&amp;TEXTO(A1;"#,##0.00")</span>
+<span class="cm">→</span> <span class="cs">Total: $1,500.00</span></div>
+        </div>
+        <div class="card">
+          <h4>📛 Crear código único</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cm">A1:</span> PROD   <span class="cm">B1:</span> 001
+<span class="cf">=A1&amp;"-"&amp;B1</span>
+<span class="cm">→</span> <span class="cs">PROD-001</span>
+
+<span class="cm">Útil para IDs de empleados,</span>
+<span class="cm">códigos de producto, folios.</span></div>
+        </div>
+      </div>
+
+      <div class="tip"><strong>📌 Recomendación</strong>
+Prefiere <code>&amp;</code> por su simplicidad. Usa <code>TEXTO()</code> cuando necesites controlar el formato del número dentro de la cadena.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S6b — EJERCICIO: COMPARACIÓN Y CONCATENACIÓN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-6b">
+    <div class="wm">6b</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🎯</div><div><div class="sh-label">Práctica</div><div class="sh-title">Ejercicio: Comparación y Concatenación</div></div></div>
+
+      <div class="qbox">
+        <div class="qq"><span>1</span>Si A1=45, ¿qué devuelve la fórmula <code>=A1&gt;=50</code>?</div>
+        <div class="qopts" id="cc1-opts">
+          <button class="qopt" onclick="qzCC(1,'A','B')">A) VERDADERO</button>
+          <button class="qopt" onclick="qzCC(1,'B','B')">B) FALSO</button>
+          <button class="qopt" onclick="qzCC(1,'C','B')">C) 45</button>
+          <button class="qopt" onclick="qzCC(1,'D','B')">D) Error</button>
+        </div>
+        <div class="qfb" id="cc1-fb"></div>
+      </div>
+
+      <div class="exbox" id="cc2">
+        <h4>🎯 Ejercicio 2 — Operador diferente</h4>
+        <p>A1='Norte', B1='Sur'. Escribe la fórmula que devuelva VERDADERO si son diferentes.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="cc2-in" placeholder="=..." />
+          <button class="ex-btn" onclick="checkConcat(2)">Verificar</button>
+        </div>
+        <div class="exfb" id="cc2-fb"></div>
+      </div>
+
+      <div class="exbox" id="cc3">
+        <h4>🎯 Ejercicio 3 — Concatenar con espacio</h4>
+        <p>A1='María', B1='González'. Escribe la fórmula que los combine con un espacio entre ellos.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="cc3-in" placeholder='=A1&" "&B1' />
+          <button class="ex-btn" onclick="checkConcat(3)">Verificar</button>
+        </div>
+        <div class="exfb" id="cc3-fb"></div>
+      </div>
+
+      <div class="exbox" id="cc4">
+        <h4>🎯 Ejercicio 4 — Generar código</h4>
+        <p>A1='PROD', B1='001'. Escribe la fórmula que genere el código: PROD-001</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="cc4-in" placeholder='=A1&"-"&B1' />
+          <button class="ex-btn" onclick="checkConcat(4)">Verificar</button>
+        </div>
+        <div class="exfb" id="cc4-fb"></div>
+      </div>
+
+      <div class="qscore" id="ccscore"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S7 — REFERENCIAS RELATIVAS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-7">
+    <div class="wm">07</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">↕️</div><div><div class="sh-label">Referencias</div><div class="sh-title">Referencias Relativas</div></div></div>
+      <p class="desc">Una referencia relativa cambia automáticamente cuando copias o arrastras la fórmula a otras celdas. Es el comportamiento predeterminado de Excel.</p>
+
+      <div class="ref-demo" style="margin-bottom:1.1rem;">
+        <div class="ref-demo-head"><span>📊 Ejemplo — Tabla de ventas con comisión 10%</span></div>
+        <div class="ref-grid">
+          <div class="rcell head"></div>
+          <div class="rcell head">A</div>
+          <div class="rcell head">B</div>
+          <div class="rcell head">C</div>
+          <div class="rcell head">D</div>
+          <div class="rcell head">1</div>
+          <div class="rcell head">Vendedor</div>
+          <div class="rcell head">Ventas</div>
+          <div class="rcell head">Comisión 10%</div>
+          <div class="rcell head"></div>
+          <div class="rcell head">2</div>
+          <div class="rcell">Ana</div>
+          <div class="rcell active-c">$5,000</div>
+          <div class="rcell formula">=B2*10%</div>
+          <div class="rcell">$500</div>
+          <div class="rcell head">3</div>
+          <div class="rcell">Luis</div>
+          <div class="rcell active-c">$8,200</div>
+          <div class="rcell formula">=B3*10%</div>
+          <div class="rcell">$820</div>
+          <div class="rcell head">4</div>
+          <div class="rcell">María</div>
+          <div class="rcell active-c">$3,750</div>
+          <div class="rcell formula">=B4*10%</div>
+          <div class="rcell">$375</div>
+        </div>
+      </div>
+
+      <div class="tip"><strong>💡 ¿Qué pasó?</strong>
+Al escribir <code>=B2*10%</code> en C2 y arrastrar hacia abajo, Excel ajustó automáticamente a <code>=B3*10%</code> y <code>=B4*10%</code>. Esto es una referencia relativa: la columna y la fila se ajustan según la dirección del arrastre.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S8 — REFERENCIAS ABSOLUTAS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-8">
+    <div class="wm">08</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📌</div><div><div class="sh-label">Referencias</div><div class="sh-title">Referencias Absolutas ($)</div></div></div>
+      <p class="desc">Una referencia absoluta NO cambia al copiar la fórmula. Se usa cuando una celda debe mantenerse fija, como un porcentaje de IVA, una tasa de cambio o un precio base.</p>
+
+      <div class="ref-demo" style="margin-bottom:1.1rem;">
+        <div class="ref-demo-head"><span>📊 Ejemplo — IVA fijo en celda E1</span></div>
+        <div class="ref-grid">
+          <div class="rcell head"></div>
+          <div class="rcell head">A</div>
+          <div class="rcell head">B</div>
+          <div class="rcell head">C</div>
+          <div class="rcell head">E</div>
+          <div class="rcell head">1</div>
+          <div class="rcell head">Producto</div>
+          <div class="rcell head">Precio</div>
+          <div class="rcell head">Precio + IVA</div>
+          <div class="rcell abs">IVA: 16%</div>
+          <div class="rcell head">2</div>
+          <div class="rcell">Laptop</div>
+          <div class="rcell active-c">$800</div>
+          <div class="rcell formula">=B2*(1+$E$1)</div>
+          <div class="rcell">$928</div>
+          <div class="rcell head">3</div>
+          <div class="rcell">Mouse</div>
+          <div class="rcell active-c">$25</div>
+          <div class="rcell formula">=B3*(1+$E$1)</div>
+          <div class="rcell">$29</div>
+          <div class="rcell head">4</div>
+          <div class="rcell">Teclado</div>
+          <div class="rcell active-c">$75</div>
+          <div class="rcell formula">=B4*(1+$E$1)</div>
+          <div class="rcell">$87</div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="tip"><strong>⌨️ Atajo: tecla F4</strong>
+Al editar una fórmula, selecciona la referencia y presiona <strong>F4</strong> para ciclara entre los 4 tipos:
+A1 → $A$1 → A$1 → $A1 → A1</div>
+        <div class="warn"><strong>⚠️ Error común</strong>
+Si olvidas el $ y cambias el porcentaje de IVA, tendrías que actualizarlo en cada fórmula por separado. Con referencia absoluta cambias solo E1 y todas se actualizan.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S9 — REFERENCIAS MIXTAS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-9">
+    <div class="wm">09</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🔀</div><div><div class="sh-label">Referencias</div><div class="sh-title">Referencias Mixtas</div></div></div>
+      <p class="desc">Una referencia mixta fija solo la columna o solo la fila, pero no ambas. Ideal para tablas de multiplicación o matrices de precios.</p>
+
+      <div class="grid g3 sg" style="margin-bottom:1.1rem;">
+        <div class="card">
+          <h4>📍 $A1 — Columna fija</h4>
+          <p>La columna A no cambia al copiar horizontalmente, pero la fila sí cambia al copiar verticalmente.</p>
+          <div class="code" style="margin-top:.5rem;"><span class="cf">=$A1*2</span>
+<span class="cm">→ Al arrastrar abajo:</span>
+<span class="cf">=$A2*2, =$A3*2...</span></div>
+        </div>
+        <div class="card blue">
+          <h4>📍 A$1 — Fila fija</h4>
+          <p>La fila 1 no cambia al copiar verticalmente, pero la columna sí cambia al copiar horizontalmente.</p>
+          <div class="code" style="margin-top:.5rem;"><span class="cf">=A$1*2</span>
+<span class="cm">→ Al arrastrar derecha:</span>
+<span class="cf">=B$1*2, =C$1*2...</span></div>
+        </div>
+        <div class="card orange">
+          <h4>📊 Caso de uso clásico</h4>
+          <p>Tabla de multiplicación donde la primera columna y la primera fila se fijan:</p>
+          <div class="code" style="margin-top:.5rem;"><span class="cf">=$A2*B$1</span>
+<span class="cm">Fija col A (factores izq)</span>
+<span class="cm">Fija fila 1 (factores sup)</span></div>
+        </div>
+      </div>
+
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th>Tipo</th><th>Notación</th><th>¿Qué se fija?</th><th>Atajo F4</th></tr></thead>
+          <tbody>
+            <tr><td>Relativa</td><td><code>A1</code></td><td>Nada — todo cambia</td><td>4 veces F4 (vuelve al inicio)</td></tr>
+            <tr><td>Absoluta</td><td><code>$A$1</code></td><td>Columna y fila</td><td>1 vez F4</td></tr>
+            <tr><td>Mixta col fija</td><td><code>$A1</code></td><td>Solo la columna</td><td>3 veces F4</td></tr>
+            <tr><td>Mixta fila fija</td><td><code>A$1</code></td><td>Solo la fila</td><td>2 veces F4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S10 — DEMO INTERACTIVO REFERENCIAS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-10">
+    <div class="wm">10</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🎮</div><div><div class="sh-label">Demo Interactivo</div><div class="sh-title">Identifica el Tipo de Referencia</div></div></div>
+      <p class="desc">Lee cada fórmula y selecciona el tipo de referencia correcto. Piensa: ¿qué partes tienen $ y qué significa eso?</p>
+
+      <div class="qbox">
+        <div class="qq"><span>1</span>La fórmula <code>=C5*D5</code> usa referencias…</div>
+        <div class="qopts" id="d1-opts">
+          <button class="qopt" onclick="qz2(1,'A','A')">A) Relativas — C5 y D5 cambiarán al copiar</button>
+          <button class="qopt" onclick="qz2(1,'B','A')">B) Absolutas — C5 y D5 no cambiarán</button>
+          <button class="qopt" onclick="qz2(1,'C','A')">C) Mixtas — solo la fila está fija</button>
+        </div>
+        <div class="qfb" id="d1-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>2</span>La fórmula <code>=$B$2*1.16</code> usa una referencia…</div>
+        <div class="qopts" id="d2-opts">
+          <button class="qopt" onclick="qz2(2,'A','B')">A) Relativa — B2 cambiará al copiar</button>
+          <button class="qopt" onclick="qz2(2,'B','B')">B) Absoluta — $B$2 siempre apunta a la misma celda</button>
+          <button class="qopt" onclick="qz2(2,'C','B')">C) Mixta fila fija — solo la fila 2 es fija</button>
+        </div>
+        <div class="qfb" id="d2-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>3</span>En la fórmula <code>=$A3*B$1</code>, si copias hacia abajo, ¿qué cambia?</div>
+        <div class="qopts" id="d3-opts">
+          <button class="qopt" onclick="qz2(3,'A','C')">A) Cambia la columna A</button>
+          <button class="qopt" onclick="qz2(3,'B','C')">B) Cambia la fila 1</button>
+          <button class="qopt" onclick="qz2(3,'C','C')">C) Cambia el número de fila en $A3 (→ $A4, $A5…)</button>
+        </div>
+        <div class="qfb" id="d3-fb"></div>
+      </div>
+
+      <div class="qscore" id="dscore"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S10b — TEORÍA: FUNCIÓN SI Y PENSAMIENTO CONDICIONAL
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-10b">
+    <div class="wm">10b</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🤔</div><div><div class="sh-label">Pensamiento Lógico</div><div class="sh-title">¿Por qué existe la función SI?</div></div></div>
+      <p class="desc">En la vida real, no siempre queremos el mismo resultado. Excel necesita poder DECIDIR según una condición.</p>
+
+      <div class="grid g2 sg" style="margin-bottom:1.1rem;">
+        <div class="card orange">
+          <h4>⚠️ El problema sin SI</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cm">Si necesitas evaluar 100 alumnos,</span>
+<span class="cm">sin SI tendrías que revisar cada</span>
+<span class="cm">nota manualmente y escribir el</span>
+<span class="cm">resultado a mano en cada celda:</span>
+
+<span class="cv">Fila 2:</span> <span class="cs">Aprobado</span>  <span class="cm">← lo escribes tú</span>
+<span class="cv">Fila 3:</span> <span class="cs">Reprobado</span> <span class="cm">← lo escribes tú</span>
+<span class="cv">Fila 4:</span> <span class="cs">Aprobado</span>  <span class="cm">← lo escribes tú</span>
+<span class="cm">... y así con 100 filas.</span></div>
+        </div>
+        <div class="card green">
+          <h4>✅ La solución: función SI</h4>
+          <div class="code" style="margin-top:.6rem;">
+<span class="cm">Sintaxis:</span>
+<span class="cf">=SI( condición ; valor_si_verdadero ; valor_si_falso )</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=SI(B2&gt;=60;"Aprobado";"Reprobado")</span>
+
+<span class="cm">Excel evalúa la condición y</span>
+<span class="cm">devuelve el resultado correcto</span>
+<span class="cm">automáticamente en cada fila.</span></div>
+        </div>
+      </div>
+
+      <div class="code" style="margin-bottom:1.1rem;">
+<div class="clabel">Diagrama de flujo</div>
+        ┌─────────────────────────┐
+        │  ¿Nota &gt;= 60?           │
+        └────────────┬────────────┘
+                     │
+          ┌──────────┴──────────┐
+          │ SÍ                  │ NO
+          ▼                     ▼
+    ┌──────────┐         ┌────────────┐
+    │ APROBADO │         │  REPROBADO │
+    └──────────┘         └────────────┘</div>
+
+      <div class="tip"><strong>💡 La función SI evalúa una condición</strong>
+Devuelve un valor si la condición es VERDADERA y otro si es FALSA. Es la base del pensamiento lógico en Excel.</div>
+
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th>Fórmula</th><th>Qué hace</th></tr></thead>
+          <tbody>
+            <tr><td><code>=SI(B2&gt;=60;"Aprobado";"Reprobado")</code></td><td>Si nota ≥ 60 → Aprobado, si no → Reprobado</td></tr>
+            <tr><td><code>=SI(C5&gt;50000;C5*5%;0)</code></td><td>Si ventas &gt; 50000 → bono 5%, si no → 0</td></tr>
+            <tr><td><code>=SI(D3="Ventas";"Comercial";"Interno")</code></td><td>Si depto es Ventas → Comercial, si no → Interno</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S11 — SUMA Y PROMEDIO
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-11">
+    <div class="wm">11</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">∑</div><div><div class="sh-label">Funciones Básicas</div><div class="sh-title">SUMA y PROMEDIO</div></div></div>
+      <p class="desc">Las funciones más usadas de Excel. Dominándolas puedes resolver el 80% de los cálculos cotidianos.</p>
+
+      <div class="grid g2 sg" style="margin-bottom:1.1rem;">
+        <div class="card">
+          <h4>➕ SUMA</h4>
+          <div class="code">
+<span class="cm">Sintaxis:</span>
+<span class="cf">=SUMA(rango)</span>
+
+<span class="cm">Ejemplos:</span>
+<span class="cf">=SUMA(A1:A10)</span>     <span class="cm">← rango continuo</span>
+<span class="cf">=SUMA(A1:A5,C1:C5)</span> <span class="cm">← rangos separados</span>
+<span class="cf">=SUMA(A1,B1,C1)</span>    <span class="cm">← celdas específicas</span>
+<span class="cf">=SUMA(A:A)</span>         <span class="cm">← columna completa</span>
+
+<span class="cm">Atajo: selecciona rango → Alt + =</span></div>
+        </div>
+        <div class="card blue">
+          <h4>📊 PROMEDIO</h4>
+          <div class="code">
+<span class="cm">Sintaxis:</span>
+<span class="cf">=PROMEDIO(rango)</span>
+
+<span class="cm">Ejemplos:</span>
+<span class="cf">=PROMEDIO(B2:B10)</span>  <span class="cm">← promedio del rango</span>
+<span class="cf">=PROMEDIO(B2,C2,D2)</span><span class="cm">← promedio de 3 celdas</span>
+
+<span class="cm">⚠️ Ignora celdas vacías</span>
+<span class="cm">⚠️ Ignora texto</span>
+<span class="cm">⚠️ NO ignora ceros</span></div>
+        </div>
+        <div class="card orange">
+          <h4>🎯 SUMAR.SI</h4>
+          <div class="code">
+<span class="cm">Suma solo si se cumple condición</span>
+<span class="cf">=SUMAR.SI(rango_criterio; criterio; rango_suma)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=SUMAR.SI(A2:A10;"Ventas";B2:B10)</span>
+<span class="cm">→ Suma B solo donde A = "Ventas"</span></div>
+        </div>
+        <div class="card purple">
+          <h4>📈 PROMEDIO.SI</h4>
+          <div class="code">
+<span class="cm">Promedio solo si se cumple condición</span>
+<span class="cf">=PROMEDIO.SI(rango_criterio; criterio; rango_prom)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=PROMEDIO.SI(C2:C20;"&gt;=60";C2:C20)</span>
+<span class="cm">→ Promedio solo de notas ≥ 60</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S12 — MAX, MIN, CONTAR, CONTARA
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-12">
+    <div class="wm">12</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📊</div><div><div class="sh-label">Funciones Básicas</div><div class="sh-title">MAX, MIN, CONTAR y CONTARA</div></div></div>
+
+      <div class="grid g2 sg" style="margin-bottom:1.1rem;">
+        <div class="card">
+          <h4>🔺 MAX — Valor máximo</h4>
+          <div class="code">
+<span class="cf">=MAX(rango)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=MAX(B2:B20)</span>
+<span class="cm">→ Devuelve el número más alto</span>
+<span class="cm">→ Ignora texto y celdas vacías</span>
+
+<span class="cm">Caso de uso: mejor nota,</span>
+<span class="cm">venta máxima del mes</span></div>
+        </div>
+        <div class="card blue">
+          <h4>🔻 MIN — Valor mínimo</h4>
+          <div class="code">
+<span class="cf">=MIN(rango)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=MIN(B2:B20)</span>
+<span class="cm">→ Devuelve el número más bajo</span>
+
+<span class="cm">Caso de uso: temperatura mínima,</span>
+<span class="cm">precio más bajo, nota más baja</span></div>
+        </div>
+        <div class="card orange">
+          <h4>🔢 CONTAR — Cuenta números</h4>
+          <div class="code">
+<span class="cf">=CONTAR(rango)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=CONTAR(A1:A20)</span>
+<span class="cm">→ Cuenta solo celdas con números</span>
+<span class="cm">→ Ignora texto y celdas vacías</span>
+
+<span class="cm">⚠️ Las fechas SÍ cuentan</span>
+<span class="cm">(Excel las guarda como números)</span></div>
+        </div>
+        <div class="card purple">
+          <h4>📝 CONTARA — Cuenta no vacías</h4>
+          <div class="code">
+<span class="cf">=CONTARA(rango)</span>
+
+<span class="cm">Ejemplo:</span>
+<span class="cf">=CONTARA(A1:A20)</span>
+<span class="cm">→ Cuenta celdas con CUALQUIER</span>
+<span class="cm">  contenido (texto, números, etc.)</span>
+<span class="cm">→ Solo ignora las vacías</span></div>
+        </div>
+      </div>
+
+      <div class="tip"><strong>📌 Diferencia clave CONTAR vs CONTARA</strong>
+<code>=CONTAR(A1:A5)</code> donde hay: 10, "Hola", 25, "", 30 → resultado: <strong>3</strong> (solo cuenta los números)
+<code>=CONTARA(A1:A5)</code> con los mismos datos → resultado: <strong>4</strong> (cuenta todo excepto la celda vacía)</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S13 — CONTAR.SI
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-13">
+    <div class="wm">13</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🎯</div><div><div class="sh-label">Funciones Básicas</div><div class="sh-title">Función CONTAR.SI</div></div></div>
+      <p class="desc">CONTAR.SI cuenta las celdas de un rango que cumplen una condición. Es una de las funciones más útiles para análisis de datos.</p>
+
+      <div class="code" style="margin-bottom:1.1rem;">
+<div class="clabel">Sintaxis</div>
+<span class="cf">=CONTAR.SI(rango; criterio)</span>
+
+<span class="cm">rango</span>   → el rango donde buscar
+<span class="cm">criterio</span> → la condición (número, texto, expresión con operador)</div>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>Ejemplo</th><th>Qué cuenta</th></tr></thead>
+          <tbody>
+            <tr><td><code>=CONTAR.SI(A2:A20;"Ventas")</code></td><td>Celdas donde el texto es exactamente "Ventas"</td></tr>
+            <tr><td><code>=CONTAR.SI(B2:B20;"&gt;=60")</code></td><td>Números iguales o mayores a 60</td></tr>
+            <tr><td><code>=CONTAR.SI(C2:C20;"&lt;0")</code></td><td>Números negativos</td></tr>
+            <tr><td><code>=CONTAR.SI(D2:D20;D1)</code></td><td>Celdas iguales al valor en D1 (referencia)</td></tr>
+            <tr><td><code>=CONTAR.SI(E2:E20;"*Excel*")</code></td><td>Celdas que contienen la palabra "Excel"</td></tr>
+            <tr><td><code>=CONTAR.SI(F2:F20;"")</code></td><td>Celdas vacías</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>💡 Para múltiples condiciones: CONTAR.SI.CONJUNTO</strong>
+<code>=CONTAR.SI.CONJUNTO(A2:A20;"Ventas"; B2:B20;"&gt;=1000")</code>
+→ Cuenta filas donde A = "Ventas" Y B ≥ 1000 al mismo tiempo.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S13b — EJERCICIO: SUMAR.SI Y PROMEDIO.SI
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-13b">
+    <div class="wm">13b</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📊</div><div><div class="sh-label">Práctica</div><div class="sh-title">Ejercicio: SUMAR.SI y PROMEDIO.SI</div></div></div>
+      <p class="desc">Usa la siguiente tabla de ventas por región para responder los ejercicios.</p>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th></th><th>A — Vendedor</th><th>B — Región</th><th>C — Ventas</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Vendedor</td><td>Región</td><td>Ventas</td></tr>
+            <tr><td><strong>2</strong></td><td>Andrea</td><td>Norte</td><td>62,000</td></tr>
+            <tr><td><strong>3</strong></td><td>Bernardo</td><td>Sur</td><td>38,000</td></tr>
+            <tr><td><strong>4</strong></td><td>Claudia</td><td>Norte</td><td>51,000</td></tr>
+            <tr><td><strong>5</strong></td><td>David</td><td>Este</td><td>72,000</td></tr>
+            <tr><td><strong>6</strong></td><td>Elena</td><td>Oeste</td><td>40,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exbox" id="cond1">
+        <h4>🎯 Ejercicio 1 — SUMAR.SI</h4>
+        <p>Suma solo las ventas de la región 'Norte' (rango B2:B6 para criterio, C2:C6 para suma).</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="cond1-in" placeholder="=SUMAR.SI(...)" />
+          <button class="ex-btn" onclick="checkCond(1)">Verificar</button>
+        </div>
+        <div class="exfb" id="cond1-fb"></div>
+      </div>
+
+      <div class="exbox" id="cond2">
+        <h4>🎯 Ejercicio 2 — PROMEDIO.SI</h4>
+        <p>Calcula el promedio de ventas de la región 'Sur'.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="cond2-in" placeholder="=PROMEDIO.SI(...)" />
+          <button class="ex-btn" onclick="checkCond(2)">Verificar</button>
+        </div>
+        <div class="exfb" id="cond2-fb"></div>
+      </div>
+
+      <div class="qbox">
+        <div class="qq"><span>3</span>¿Cuántos vendedores son de la región 'Norte'?</div>
+        <div class="qopts" id="cond3-opts">
+          <button class="qopt" onclick="qzCond3('A','B')">A) =CONTAR(A2:A6;"Norte")</button>
+          <button class="qopt" onclick="qzCond3('B','B')">B) =CONTAR.SI(B2:B6;"Norte")</button>
+          <button class="qopt" onclick="qzCond3('C','B')">C) =SUMA.SI(B2:B6;"Norte")</button>
+          <button class="qopt" onclick="qzCond3('D','B')">D) =CONTARA(B2:B6)</button>
+        </div>
+        <div class="qfb" id="cond3-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S14 — ERRORES COMUNES
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-14">
+    <div class="wm">14</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">⚠️</div><div><div class="sh-label">Errores Comunes</div><div class="sh-title">Errores Frecuentes en Fórmulas</div></div></div>
+      <p class="desc">Excel muestra códigos de error cuando algo está mal en una fórmula. Aprende a reconocerlos y solucionarlos.</p>
+
+      <div class="grid g2 sg">
+        <div class="error-card">
+          <h4>#¡DIV/0!</h4>
+          <div class="causa">📌 Causa: División entre cero o celda vacía<br><code>=A1/0</code> o <code>=A1/B1</code> donde B1 está vacía</div>
+          <div class="solucion">✅ Solución: <code>=SI(B1=0;"—";A1/B1)</code></div>
+        </div>
+        <div class="error-card">
+          <h4>#¡VALOR!</h4>
+          <div class="causa">📌 Causa: Operación matemática con texto<br><code>="hola"+5</code> o <code>=A1+B1</code> donde B1 tiene texto</div>
+          <div class="solucion">✅ Solución: Verificar que las celdas tengan el tipo correcto</div>
+        </div>
+        <div class="error-card">
+          <h4>#¡REF!</h4>
+          <div class="causa">📌 Causa: Referencia inválida (celda eliminada)<br>Si eliminas la fila/columna a la que apunta la fórmula</div>
+          <div class="solucion">✅ Solución: Revisar y corregir las referencias de la fórmula</div>
+        </div>
+        <div class="error-card">
+          <h4>#¿NOMBRE?</h4>
+          <div class="causa">📌 Causa: Nombre de función mal escrito<br><code>=SUMMA(A1:A10)</code> en lugar de <code>=SUMA(A1:A10)</code></div>
+          <div class="solucion">✅ Solución: Verificar ortografía. Excel sugiere funciones al escribir.</div>
+        </div>
+        <div class="error-card">
+          <h4>#N/A</h4>
+          <div class="causa">📌 Causa: Valor no encontrado (BUSCARV, COINCIDIR)<br>El valor buscado no existe en la tabla</div>
+          <div class="solucion">✅ Solución: <code>=SI.ERROR(BUSCARV(...);"No encontrado")</code></div>
+        </div>
+        <div class="error-card">
+          <h4>######</h4>
+          <div class="causa">📌 Causa: La columna es demasiado angosta para mostrar el valor</div>
+          <div class="solucion">✅ Solución: Ampliar el ancho de la columna (doble clic en el borde del encabezado)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S15 — EJERCICIO INTEGRADOR
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-15">
+    <div class="wm">15</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🏋️</div><div><div class="sh-label">Ejercicio Integrador</div><div class="sh-title">Sistema de Calificaciones</div></div></div>
+      <p class="desc">Basándote en la siguiente tabla, escribe la fórmula correcta para cada caso.</p>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E (Promedio)</th></tr></thead>
+          <tbody>
+            <tr><td>Nombre</td><td>Parcial 1</td><td>Parcial 2</td><td>Parcial 3</td><td>Promedio</td></tr>
+            <tr><td>Ana</td><td>85</td><td>92</td><td>78</td><td>?</td></tr>
+            <tr><td>Luis</td><td>55</td><td>62</td><td>70</td><td>?</td></tr>
+            <tr><td>María</td><td>95</td><td>88</td><td>91</td><td>?</td></tr>
+            <tr><td>Carlos</td><td>40</td><td>55</td><td>48</td><td>?</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exbox" id="ei1">
+        <h4>🎯 Ejercicio 1 — Promedio de parciales de Ana (fila 2)</h4>
+        <p>Escribe la fórmula para calcular el promedio de B2, C2 y D2:</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="ei1-in" placeholder="=PROMEDIO(...)" />
+          <button class="ex-btn" onclick="checkEI(1)">Verificar</button>
+        </div>
+        <div class="exfb" id="ei1-fb"></div>
+      </div>
+
+      <div class="exbox" id="ei2">
+        <h4>🎯 Ejercicio 2 — Nota máxima de toda la clase (columna B)</h4>
+        <p>Escribe la fórmula para encontrar la nota más alta de los parciales 1 (B2:B5):</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="ei2-in" placeholder="=MAX(...)" />
+          <button class="ex-btn" onclick="checkEI(2)">Verificar</button>
+        </div>
+        <div class="exfb" id="ei2-fb"></div>
+      </div>
+
+      <div class="exbox" id="ei3">
+        <h4>🎯 Ejercicio 3 — Contar cuántos estudiantes aprobaron el Parcial 1 (nota ≥ 60)</h4>
+        <p>Escribe la fórmula para contar las notas ≥ 60 en el rango B2:B5:</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="ei3-in" placeholder='=CONTAR.SI(...)' />
+          <button class="ex-btn" onclick="checkEI(3)">Verificar</button>
+        </div>
+        <div class="exfb" id="ei3-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S15b — EJERCICIO INTEGRADOR 2: ANÁLISIS DE VENTAS
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-15b">
+    <div class="wm">15b</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">🏆</div><div><div class="sh-label">Ejercicio Integrador</div><div class="sh-title">Análisis de Ventas con Comisiones</div></div></div>
+      <p class="desc">Combina todo lo aprendido: referencias absolutas, función SI y funciones condicionales.</p>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>A — Vendedor</th><th>B — Región</th><th>C — Ventas</th><th>D — Meta</th><th>E — Comisión</th><th>F — ¿Cumplió?</th></tr></thead>
+          <tbody>
+            <tr><td><em>Fila 1:</em></td><td></td><td></td><td>50,000</td><td>Comisión:</td><td><strong>8%</strong> ← F1</td></tr>
+            <tr><td>Rosa</td><td>Norte</td><td>62,000</td><td>50,000</td><td style="color:var(--teal-dark);font-weight:700;">?</td><td style="color:var(--teal-dark);font-weight:700;">?</td></tr>
+            <tr><td>Pedro</td><td>Sur</td><td>38,000</td><td>50,000</td><td style="color:var(--teal-dark);font-weight:700;">?</td><td style="color:var(--teal-dark);font-weight:700;">?</td></tr>
+            <tr><td>Claudia</td><td>Norte</td><td>71,000</td><td>50,000</td><td style="color:var(--teal-dark);font-weight:700;">?</td><td style="color:var(--teal-dark);font-weight:700;">?</td></tr>
+            <tr><td>David</td><td>Este</td><td>45,000</td><td>50,000</td><td style="color:var(--teal-dark);font-weight:700;">?</td><td style="color:var(--teal-dark);font-weight:700;">?</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exbox" id="int2-1">
+        <h4>🎯 Ejercicio 1 — Comisión de Rosa (E2)</h4>
+        <p>Fórmula: Ventas × porcentaje fijo en F1. Usa referencia absoluta para F1.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="int2-1-in" placeholder="=C2*$F$1" />
+          <button class="ex-btn" onclick="checkInt2(1)">Verificar</button>
+        </div>
+        <div class="exfb" id="int2-1-fb"></div>
+      </div>
+
+      <div class="exbox" id="int2-2">
+        <h4>🎯 Ejercicio 2 — ¿Cumplió meta? (F2)</h4>
+        <p>Si las ventas son ≥ la meta en D2, mostrar 'Sí', si no mostrar 'No'.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="int2-2-in" placeholder='=SI(C2>=D2;"Sí";"No")' />
+          <button class="ex-btn" onclick="checkInt2(2)">Verificar</button>
+        </div>
+        <div class="exfb" id="int2-2-fb"></div>
+      </div>
+
+      <div class="exbox" id="int2-3">
+        <h4>🎯 Ejercicio 3 — Total ventas región Norte</h4>
+        <p>Suma solo las ventas de vendedores de la región Norte.</p>
+        <div class="ex-input-row">
+          <input class="ex-input" id="int2-3-in" placeholder="=SUMAR.SI(...)" />
+          <button class="ex-btn" onclick="checkInt2(3)">Verificar</button>
+        </div>
+        <div class="exfb" id="int2-3-fb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S16 — ATAJOS CLAVE
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-16">
+    <div class="wm">16</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">⌨️</div><div><div class="sh-label">Atajos</div><div class="sh-title">Atajos Clave de Fórmulas</div></div></div>
+
+      <div class="tw" style="margin-bottom:1.1rem;">
+        <table class="tbl">
+          <thead><tr><th>Atajo</th><th>Acción</th><th>Cuándo usarlo</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="tag tg">F4</span></td>
+              <td>Ciclar tipos de referencia</td>
+              <td>Al editar fórmula, para convertir A1 → $A$1 → A$1 → $A1</td>
+            </tr>
+            <tr>
+              <td><span class="tag tb">Alt + =</span></td>
+              <td>Autosuma</td>
+              <td>Para insertar =SUMA() automáticamente en el rango detectado</td>
+            </tr>
+            <tr>
+              <td><span class="tag to">F2</span></td>
+              <td>Editar celda activa</td>
+              <td>Entra al modo edición sin tener que hacer doble clic</td>
+            </tr>
+            <tr>
+              <td><span class="tag tp">Ctrl + `</span></td>
+              <td>Mostrar/ocultar fórmulas</td>
+              <td>Ver todas las fórmulas en lugar de los resultados</td>
+            </tr>
+            <tr>
+              <td><span class="tag tg">Ctrl + Enter</span></td>
+              <td>Rellenar selección</td>
+              <td>Aplica la misma fórmula a todas las celdas seleccionadas</td>
+            </tr>
+            <tr>
+              <td><span class="tag tb">Ctrl + D</span></td>
+              <td>Copiar hacia abajo</td>
+              <td>Copia la fórmula de la celda superior a las seleccionadas abajo</td>
+            </tr>
+            <tr>
+              <td><span class="tag to">Ctrl + R</span></td>
+              <td>Copiar hacia la derecha</td>
+              <td>Copia la fórmula de la celda izquierda hacia la derecha</td>
+            </tr>
+            <tr>
+              <td><span class="tag tr">Escape</span></td>
+              <td>Cancelar edición</td>
+              <td>Cancela los cambios de la celda en edición</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>💡 Consejo profesional</strong>
+Memorizando F4, Alt+= y F2 ya manejas el 90% de la navegación de fórmulas. El resto lo aprenderás con la práctica.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S17 — RESUMEN
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-light" id="slide-17">
+    <div class="wm">17</div>
+    <div class="inner">
+      <div class="sh"><div class="sh-icon">📚</div><div><div class="sh-label">Resumen</div><div class="sh-title">Lo que Aprendiste Hoy</div></div></div>
+
+      <div class="grid g2 sg" style="margin-bottom:1.4rem;">
+        <div class="scard"><div class="scard-icon">➕</div><div><strong>Operadores Aritméticos</strong><span>+, -, *, /, ^, % — la base de todos los cálculos en Excel</span></div></div>
+        <div class="scard"><div class="scard-icon">⚖️</div><div><strong>Operadores de Comparación</strong><span>=, &lt;&gt;, &lt;, &gt;, &lt;=, &gt;= — devuelven VERDADERO o FALSO</span></div></div>
+        <div class="scard"><div class="scard-icon">🔗</div><div><strong>Concatenación con &amp;</strong><span>Une texto de celdas: <code>=A1&amp;" "&amp;B1</code></span></div></div>
+        <div class="scard"><div class="scard-icon">↕️</div><div><strong>Referencias Relativas</strong><span>Se ajustan al copiar — ideal para cálculos en filas repetidas</span></div></div>
+        <div class="scard"><div class="scard-icon">📌</div><div><strong>Referencias Absolutas ($)</strong><span>No cambian al copiar — F4 para ciclár entre tipos</span></div></div>
+        <div class="scard"><div class="scard-icon">∑</div><div><strong>Funciones Básicas</strong><span>SUMA, PROMEDIO, MAX, MIN, CONTAR, CONTARA, CONTAR.SI</span></div></div>
+        <div class="scard"><div class="scard-icon">⚠️</div><div><strong>Errores Comunes</strong><span>#DIV/0!, #VALOR!, #REF!, #¿NOMBRE?, #N/A, ######</span></div></div>
+        <div class="scard"><div class="scard-icon">⌨️</div><div><strong>Atajos Esenciales</strong><span>F4, Alt+=, F2, Ctrl+`, Ctrl+Enter, Ctrl+D</span></div></div>
+      </div>
+
+      <div class="mprog">
+        <h4>📈 Progreso del Módulo 4</h4>
+        <div class="pb-wrap"><div class="pb-fill" style="width:37.5%;"></div></div>
+        <div class="pb-labels"><span>Clase 3 de 8 completadas</span><span>37.5%</span></div>
+      </div>
+
+      <div class="tip" style="margin-top:.8rem;"><strong>➡️ Siguiente: Clase 4 — Funciones Lógicas y de Búsqueda</strong>
+Aprenderás SI, SI anidado, SI.CONJUNTO, funciones Y/O/NO y la poderosa función BUSCARV.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S18 — CIERRE
+  ═══════════════════════════════════════════ -->
+  <div class="slide slide-dark" id="slide-18">
+    <div class="wm">18</div>
+    <div style="position:relative;z-index:2;max-width:580px;text-align:center;">
+      <div class="cbadge">✅ Clase 3 Completada</div>
+      <h2 class="ctitle">¡Muy bien hecho!</h2>
+      <p class="csub">Ahora puedes escribir fórmulas con referencias inteligentes y usar las funciones esenciales para analizar cualquier conjunto de datos.</p>
+      <button class="cbtn" onclick="alert('Abre clase4_excel.html para continuar')">
+        Clase 4: Funciones Lógicas y Búsqueda →
+      </button>
+    </div>
+  </div>
+
+</div><!-- /slides-wrapper -->
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <button class="nbtn" id="btn-prev" onclick="prev()" title="Anterior (←)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <span class="ncnt" id="ncnt">1 / 23</span>
+  <button class="nbtn" id="btn-next" onclick="next()" title="Siguiente (→)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</nav>
+
+<script>
+  /* ── NAVEGACIÓN BASADA EN ÍNDICES POSICIONALES DOM ── */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const TOTAL  = slides.length; // 23 slides
+  let cur = 0; // índice 0-based
+
+  /* dots */
+  const dc = document.getElementById('dots');
+  slides.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => go(i);
+    dc.appendChild(d);
+  });
+
+  function go(n) {
+    if (n < 0 || n >= TOTAL || n === cur) return;
+    const prevEl = slides[cur];
+    const nextEl = slides[n];
+    prevEl.classList.remove('active');
+    prevEl.classList.add(n > cur ? 'exit-up' : 'exit-down');
+    setTimeout(() => prevEl.classList.remove('exit-up','exit-down'), 420);
+    nextEl.classList.add('active');
+    nextEl.scrollTop = 0;
+    nextEl.querySelectorAll('.sg > *').forEach(el => {
+      el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+    });
+    cur = n; upd();
+  }
+
+  function next(){ go(cur+1); }
+  function prev(){ go(cur-1); }
+
+  function upd(){
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === cur));
+    document.getElementById('ncnt').textContent = (cur+1) + ' / ' + TOTAL;
+    document.getElementById('pf').style.width = ((cur+1)/TOTAL*100) + '%';
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').disabled = cur === TOTAL-1;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+
+  /* ── QUIZ REPASO ── */
+  const rDone = {1:false,2:false,3:false};
+  let rOk = 0;
+  const rMsg = {
+    1:{ok:'✅ Correcto. El Formato Condicional aplica colores automáticamente según reglas definidas.',
+       err:'❌ Incorrecto. La respuesta es C) Formato Condicional — aplica colores basándose en el valor de la celda.'},
+    2:{ok:'✅ Correcto. Ctrl + 1 abre directamente el diálogo "Formato de celdas".',
+       err:'❌ Incorrecto. La respuesta es B) Ctrl + 1 — el atajo más rápido para formato de celdas.'},
+    3:{ok:'✅ Correcto. Las listas desplegables se crean en Datos → Validación de datos → Lista.',
+       err:'❌ Incorrecto. La respuesta es D) Datos → Validación de datos → tipo Lista.'}
+  };
+
+  function qz(q, chosen, correct){
+    if (rDone[q]) return; rDone[q] = true;
+    const opts = document.querySelectorAll('#r'+q+'-opts .qopt');
+    const letters = ['A','B','C','D'];
+    opts.forEach((b,i) => { b.disabled=true; if(letters[i]===correct)b.classList.add('correct'); else if(letters[i]===chosen)b.classList.add('wrong'); });
+    const fb = document.getElementById('r'+q+'-fb');
+    const ok = chosen === correct;
+    if (ok) rOk++;
+    fb.className = 'qfb show ' + (ok?'ok':'err');
+    fb.textContent = rMsg[q][ok?'ok':'err'];
+    if (rDone[1] && rDone[2] && rDone[3]){
+      const sc = document.getElementById('rscore');
+      sc.className = 'qscore show';
+      sc.textContent = '🎯 Resultado: '+rOk+'/3 correctas. '+(rOk===3?'¡Perfecto! Listo para la Clase 3.':rOk===2?'Muy bien. Repasa el punto incorrecto.':'Repasa la Clase 2 antes de continuar.');
+    }
+  }
+
+  /* ── QUIZ DEMO REFERENCIAS ── */
+  const dDone = {1:false,2:false,3:false};
+  let dOk = 0;
+  const dMsg = {
+    1:{ok:'✅ Correcto. Sin $ en ninguna parte, ambas referencias son relativas y cambian al copiar.',
+       err:'❌ Incorrecto. Sin signos $, C5 y D5 son relativas — cambiarán al copiar la fórmula.'},
+    2:{ok:'✅ Correcto. $B$2 tiene $ en columna y fila, por lo que nunca cambia al copiar.',
+       err:'❌ Incorrecto. $B$2 es absoluta — los dos $ fijan tanto la columna B como la fila 2.'},
+    3:{ok:'✅ Correcto. En $A3, la columna A está fija ($A) pero la fila 3 es relativa, cambia al copiar hacia abajo.',
+       err:'❌ Incorrecto. En $A3: la columna A está fija pero la fila es relativa — al copiar abajo se convierte en $A4, $A5...'}
+  };
+
+  function qz2(q, chosen, correct){
+    if (dDone[q]) return; dDone[q] = true;
+    const opts = document.querySelectorAll('#d'+q+'-opts .qopt');
+    const letters = ['A','B','C'];
+    opts.forEach((b,i) => { b.disabled=true; if(letters[i]===correct)b.classList.add('correct'); else if(letters[i]===chosen)b.classList.add('wrong'); });
+    const fb = document.getElementById('d'+q+'-fb');
+    const ok = chosen === correct;
+    if (ok) dOk++;
+    fb.className = 'qfb show ' + (ok?'ok':'err');
+    fb.textContent = dMsg[q][ok?'ok':'err'];
+    if (dDone[1] && dDone[2] && dDone[3]){
+      const sc = document.getElementById('dscore');
+      sc.className = 'qscore show';
+      sc.textContent = '🎯 Resultado: '+dOk+'/3 correctas. '+(dOk===3?'¡Excelente dominio de referencias!':dOk===2?'Bien. Repasa el tipo que falló.':'Revisa las diferencias entre referencia relativa, absoluta y mixta.');
+    }
+  }
+
+  /* ── EJERCICIO INTEGRADOR 1 ── */
+  function norm(s){ return s.trim().toUpperCase().replace(/\s/g,'').replace(/;/g,','); }
+
+  function checkEI(n){
+    const val = norm(document.getElementById('ei'+n+'-in').value);
+    const fb  = document.getElementById('ei'+n+'-fb');
+    let ok = false, msg = '';
+
+    if (n===1){
+      ok = val.includes('PROMEDIO') && (val.includes('B2:D2') || val.includes('B2,C2,D2'));
+      msg = ok
+        ? '✅ Correcto. =PROMEDIO(B2:D2) calcula (85+92+78)/3 = 85. Resultado de Ana: 85.'
+        : '❌ Revisa: La fórmula debe usar PROMEDIO con el rango B2:D2 → =PROMEDIO(B2:D2)';
+    } else if (n===2){
+      ok = val.includes('MAX') && val.includes('B2') && (val.includes('B5') || val.includes('B2:B5'));
+      msg = ok
+        ? '✅ Correcto. =MAX(B2:B5) encuentra la nota más alta entre {85,55,95,40} = 95.'
+        : '❌ Revisa: Usa =MAX(B2:B5) para encontrar el valor máximo en ese rango.';
+    } else if (n===3){
+      ok = val.includes('CONTAR.SI') && (val.includes('B2:B5') || val.includes('B2')) && (val.includes('>=60') || val.includes('">=60"'));
+      msg = ok
+        ? '✅ Correcto. =CONTAR.SI(B2:B5;">=60") cuenta {85,95} que son ≥60 → resultado: 2 (Luis con 55 y Carlos con 40 no cuentan).'
+        : '❌ Revisa: Usa =CONTAR.SI(B2:B5;">=60"). El criterio va entre comillas cuando incluye operadores.';
+    }
+
+    fb.className = 'exfb show ' + (ok?'ok':'err');
+    fb.textContent = msg;
+  }
+
+  /* ── EJERCICIO: OPERADORES ARITMÉTICOS ── */
+  function checkOp(n){
+    const val = norm(document.getElementById('op'+n+'-in').value);
+    const fb  = document.getElementById('op'+n+'-fb');
+    let ok = false, msg = '';
+
+    if (n===1){
+      ok = val === '=A1*B1';
+      msg = ok
+        ? '✅ Correcto. =A1*B1 multiplica precio × cantidad. Con A1=250 y B1=4 el resultado es 1000.'
+        : '❌ Revisa: La fórmula correcta es =A1*B1 (multiplicación de precio por cantidad).';
+    } else if (n===2){
+      ok = (val === '=A1^2') || (val === '=A1*A1');
+      msg = ok
+        ? '✅ Correcto. ' + (val==='=A1^2' ? '=A1^2 usa el operador de potencia.' : '=A1*A1 multiplica el lado por sí mismo.') + ' Con A1=7 el área es 49.'
+        : '❌ Revisa: Puedes usar =A1^2 (potencia) o =A1*A1 (multiplicación). Con lado=7 el resultado es 49.';
+    } else if (n===3){
+      ok = (val === '=A1*(1-B1)') || (val === '=A1-A1*B1') || (val === '=A1*(1-0.15)');
+      msg = ok
+        ? '✅ Correcto. Con A1=800 y B1=15%, el precio final es 680. Puedes usar =A1*(1-B1), =A1-A1*B1 o =A1*(1-0.15).'
+        : '❌ Revisa: La fórmula para precio con descuento es =A1*(1-B1) o equivalentes. Con A1=800 y B1=15%, resultado=680.';
+    }
+
+    fb.className = 'exfb show ' + (ok?'ok':'err');
+    fb.textContent = msg;
+  }
+
+  /* ── EJERCICIO: COMPARACIÓN Y CONCATENACIÓN ── */
+  const ccDone = {1:false};
+
+  function qzCC(q, chosen, correct){
+    if (ccDone[q]) return; ccDone[q] = true;
+    const opts = document.querySelectorAll('#cc'+q+'-opts .qopt');
+    const letters = ['A','B','C','D'];
+    opts.forEach((b,i) => { b.disabled=true; if(letters[i]===correct)b.classList.add('correct'); else if(letters[i]===chosen)b.classList.add('wrong'); });
+    const fb = document.getElementById('cc'+q+'-fb');
+    const ok = chosen === correct;
+    fb.className = 'qfb show ' + (ok?'ok':'err');
+    fb.textContent = ok
+      ? '✅ Correcto. 45 NO es mayor o igual a 50, por lo que la condición es FALSA.'
+      : '❌ Incorrecto. La respuesta es B) FALSO — 45 es menor que 50, por lo que =A1>=50 devuelve FALSO.';
+  }
+
+  function checkConcat(n){
+    const rawVal = document.getElementById('cc'+n+'-in').value;
+    const val = norm(rawVal);
+    const fb  = document.getElementById('cc'+n+'-fb');
+    let ok = false, msg = '';
+
+    if (n===2){
+      ok = val === '=A1<>B1';
+      msg = ok
+        ? '✅ Correcto. =A1<>B1 devuelve VERDADERO si los valores son diferentes. "Norte"<>"Sur" → VERDADERO.'
+        : '❌ Revisa: Usa el operador <> (diferente de). La fórmula es =A1<>B1.';
+    } else if (n===3){
+      // Para concatenación con espacio usamos el valor original (sin eliminar espacios)
+      const rawNorm = rawVal.trim().toUpperCase().replace(/;/g,',');
+      ok = /^=A1&"\s+"&B1$/i.test(rawNorm) ||
+           rawNorm === '=A1&" "&B1' ||
+           rawNorm.replace(/\s/g,'') === '=CONCATENAR(A1,""&" "&"",B1)' ||
+           (rawNorm.includes('A1') && rawNorm.includes('&') && rawNorm.includes('B1') && /"[ ]+"/.test(rawNorm));
+      msg = ok
+        ? '✅ Correcto. =A1&" "&B1 une el nombre y apellido con un espacio entre ellos: "María González".'
+        : '❌ Revisa: Usa =A1&" "&B1 para unir con espacio. El espacio entre comillas es necesario.';
+    } else if (n===4){
+      ok = val === '=A1&"-"&B1';
+      msg = ok
+        ? '✅ Correcto. =A1&"-"&B1 genera el código "PROD-001" uniendo ambas celdas con un guion.'
+        : '❌ Revisa: Usa =A1&"-"&B1. El guion entre comillas actúa como separador.';
+    }
+
+    fb.className = 'exfb show ' + (ok?'ok':'err');
+    fb.textContent = msg;
+  }
+
+  /* ── EJERCICIO: SUMAR.SI Y PROMEDIO.SI ── */
+  const cond3Done = {done:false};
+
+  function checkCond(n){
+    const val = norm(document.getElementById('cond'+n+'-in').value);
+    const fb  = document.getElementById('cond'+n+'-fb');
+    let ok = false, msg = '';
+
+    if (n===1){
+      ok = val.includes('SUMAR.SI') && val.includes('B2:B6') && val.includes('"NORTE"') && val.includes('C2:C6');
+      msg = ok
+        ? '✅ Correcto. =SUMAR.SI(B2:B6;"Norte";C2:C6) suma 62,000 (Andrea) + 51,000 (Claudia) = 113,000.'
+        : '❌ Revisa: =SUMAR.SI(B2:B6;"Norte";C2:C6). Rango criterio=B2:B6, criterio="Norte", rango suma=C2:C6.';
+    } else if (n===2){
+      ok = val.includes('PROMEDIO.SI') && val.includes('B2:B6') && val.includes('"SUR"') && val.includes('C2:C6');
+      msg = ok
+        ? '✅ Correcto. =PROMEDIO.SI(B2:B6;"Sur";C2:C6) calcula el promedio de Bernardo: 38,000.'
+        : '❌ Revisa: =PROMEDIO.SI(B2:B6;"Sur";C2:C6). Rango criterio=B2:B6, criterio="Sur", rango promedio=C2:C6.';
+    }
+
+    fb.className = 'exfb show ' + (ok?'ok':'err');
+    fb.textContent = msg;
+  }
+
+  function qzCond3(chosen, correct){
+    if (cond3Done.done) return; cond3Done.done = true;
+    const opts = document.querySelectorAll('#cond3-opts .qopt');
+    const letters = ['A','B','C','D'];
+    opts.forEach((b,i) => { b.disabled=true; if(letters[i]===correct)b.classList.add('correct'); else if(letters[i]===chosen)b.classList.add('wrong'); });
+    const fb = document.getElementById('cond3-fb');
+    const ok = chosen === correct;
+    fb.className = 'qfb show ' + (ok?'ok':'err');
+    fb.textContent = ok
+      ? '✅ Correcto. =CONTAR.SI(B2:B6;"Norte") cuenta las celdas en B que son "Norte" → resultado: 2 (Andrea y Claudia).'
+      : '❌ Incorrecto. La respuesta es B) =CONTAR.SI(B2:B6;"Norte") — cuenta las celdas que contienen "Norte".';
+  }
+
+  /* ── EJERCICIO INTEGRADOR 2 ── */
+  function checkInt2(n){
+    const val = norm(document.getElementById('int2-'+n+'-in').value);
+    const fb  = document.getElementById('int2-'+n+'-fb');
+    let ok = false, msg = '';
+
+    if (n===1){
+      ok = val === '=C2*$F$1';
+      msg = ok
+        ? '✅ Correcto. =C2*$F$1 multiplica las ventas de Rosa por el porcentaje fijo en F1 (8%). El $ fija F1 al copiar.'
+        : '❌ Revisa: La fórmula es =C2*$F$1. Los signos $ fijan la celda F1 para que no cambie al copiar hacia abajo.';
+    } else if (n===2){
+      ok = (val.includes('SI') && val.includes('C2') && val.includes('D2') && (val.includes('"SI"') || val.includes('"SÍ"') || val.includes('"NO"'))) ||
+           (val === '=SI(C2>=D2,"SÍ","NO")') || (val === '=SI(C2>=D2,"SI","NO")') ||
+           (val === '=SI(C2>=$D2,"SÍ","NO")') || (val === '=SI(C2>=$D2,"SI","NO")');
+      // verificación más flexible
+      const hasSI = val.includes('SI(');
+      const hasCond = val.includes('C2') && val.includes('D2') && val.includes('>=');
+      ok = hasSI && hasCond;
+      msg = ok
+        ? '✅ Correcto. La función SI evalúa si las ventas superan la meta y devuelve "Sí" o "No" según corresponda.'
+        : '❌ Revisa: =SI(C2>=D2;"Sí";"No"). Compara ventas (C2) con la meta (D2) usando la función SI.';
+    } else if (n===3){
+      ok = val.includes('SUMAR.SI') && val.includes('B2') && val.includes('"NORTE"') && val.includes('C2');
+      msg = ok
+        ? '✅ Correcto. =SUMAR.SI(B2:B5;"Norte";C2:C5) suma las ventas de Rosa (62,000) + Claudia (71,000) = 133,000.'
+        : '❌ Revisa: =SUMAR.SI(B2:B5;"Norte";C2:C5). Busca "Norte" en la columna B y suma los valores de C.';
+    }
+
+    fb.className = 'exfb show ' + (ok?'ok':'err');
+    fb.textContent = msg;
+  }
+
+  upd();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+﻿ID;Producto;Categoría;Precio;Unidades Vendidas;Ingresos;País;Fecha
+1;Camiseta básica;Ropa;15.99;1200;19188;Argentina;15/01/2026
+2;Zapatillas deportivas;Calzado;89.99;850;76491.5;Chile;10/02/2026
+3;Auriculares Bluetooth;Electrónica;45.50;950;43225;México;05/03/2026
+4;Mochila urbana;Accesorios;39.99;670;26793.3;Colombia;28/01/2026
+5;Reloj inteligente;Electrónica;129.99;540;70194.6;Perú;18/02/2026
+6;Gorra casual;Accesorios;12.50;1500;18750;Argentina;12/03/2026
+7;Notebook 14 pulgadas;Electrónica;899.99;300;269997;Chile;20/01/2026
+8;Silla ergonómica;Hogar;199.99;220;43997.8;México;25/02/2026
+9;Botella térmica;Hogar;25.00;980;24500;Colombia;08/03/2026
+10;Lentes de sol;Moda;59.99;410;24595.9;Perú;30/01/2026

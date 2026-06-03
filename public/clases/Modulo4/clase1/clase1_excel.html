@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 1 — Introducción a Excel | Módulo 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-dark: #0f1117;
+  --bg-light: #f7f8fc;
+  --green-main: #217346;
+  --green-alt: #1F6B3A;
+  --green-neon: #16c265;
+  --green-pale: #e8f5ee;
+  --border-dark: #1e2530;
+  --text-dark: #0f1117;
+  --text-muted: #6b7280;
+  --text-light: #f7f8fc;
+  --card-bg: #ffffff;
+  --card-border: #e5e7eb;
+  --nav-h: 72px;
+  --bar-h: 4px;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  /* Zone highlight colors */
+  --z1: #3b82f6;
+  --z2: #8b5cf6;
+  --z3: #f59e0b;
+  --z4: #ef4444;
+  --z5: #06b6d4;
+  --z6: #ec4899;
+  --z7: #10b981;
+  --z8: #f97316;
+  --z9: #6366f1;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background: var(--bg-dark);
+}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.barra-progreso {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--bar-h);
+  background: rgba(33,115,70,0.18);
+  z-index: 1000;
+}
+.barra-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-main), var(--green-neon));
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  width: 7.14%;
+}
+
+/* ============================================================
+   SLIDE CONTAINER
+   ============================================================ */
+.slides-wrapper {
+  position: fixed;
+  inset: var(--bar-h) 0 var(--nav-h) 0;
+  overflow: hidden;
+}
+
+.slide {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--green-main) transparent;
+}
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: var(--green-main); border-radius: 2px; }
+
+.slide.active {
+  display: flex;
+  flex-direction: column;
+  animation: slideEnter 0.45s cubic-bezier(.4,0,.2,1) forwards;
+}
+.slide.exit {
+  display: flex;
+  flex-direction: column;
+  animation: slideExit 0.3s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes slideEnter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideExit {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-12px); }
+}
+
+/* Dark slides */
+.slide-dark {
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+/* Light slides */
+.slide-light {
+  background: var(--bg-light);
+  color: var(--text-dark);
+}
+
+/* ============================================================
+   SLIDE INNER LAYOUT
+   ============================================================ */
+.slide-inner {
+  flex: 1;
+  padding: 48px 64px 32px;
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Watermark slide number */
+.slide-num-watermark {
+  position: absolute;
+  top: 16px; right: 40px;
+  font-family: var(--font-sans);
+  font-size: 140px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(33,115,70,0.07);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.slide-dark .slide-num-watermark {
+  color: rgba(22,194,101,0.08);
+}
+
+/* ============================================================
+   SLIDE HEADER (content slides)
+   ============================================================ */
+.slide-header {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 36px;
+  padding-left: 20px;
+  border-left: 4px solid var(--green-main);
+}
+.slide-header .label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-main);
+  margin-bottom: 6px;
+}
+.slide-header h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.15;
+}
+.slide-dark .slide-header h2 { color: var(--text-light); }
+
+/* ============================================================
+   STAGGER ANIMATIONS
+   ============================================================ */
+.stagger > * {
+  opacity: 0;
+  animation: fadeUp 0.5s cubic-bezier(.4,0,.2,1) forwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.12s; }
+.stagger > *:nth-child(3) { animation-delay: 0.19s; }
+.stagger > *:nth-child(4) { animation-delay: 0.26s; }
+.stagger > *:nth-child(5) { animation-delay: 0.33s; }
+.stagger > *:nth-child(6) { animation-delay: 0.40s; }
+.stagger > *:nth-child(7) { animation-delay: 0.47s; }
+.stagger > *:nth-child(8) { animation-delay: 0.54s; }
+.stagger > *:nth-child(9) { animation-delay: 0.61s; }
+.stagger > *:nth-child(10) { animation-delay: 0.68s; }
+.stagger > *:nth-child(11) { animation-delay: 0.75s; }
+.stagger > *:nth-child(12) { animation-delay: 0.82s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   BOTTOM NAVIGATION
+   ============================================================ */
+.nav-inferior {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: rgba(15,17,23,0.97);
+  border-top: 1px solid var(--border-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 999;
+  backdrop-filter: blur(12px);
+}
+
+.nav-btn {
+  width: 40px; height: 40px;
+  border: 1px solid #2a3040;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-light);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.nav-btn:hover {
+  background: var(--green-main);
+  border-color: var(--green-main);
+  transform: scale(1.08);
+}
+.nav-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+  transform: none;
+}
+.nav-btn svg { width: 16px; height: 16px; }
+
+.puntos {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 420px;
+  justify-content: center;
+}
+.punto {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #2a3040;
+  cursor: pointer;
+  transition: all 0.25s;
+  flex-shrink: 0;
+}
+.punto.active {
+  background: var(--green-neon);
+  transform: scale(1.4);
+}
+.punto:hover:not(.active) {
+  background: var(--green-main);
+  transform: scale(1.2);
+}
+
+.contador {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #4b5563;
+  min-width: 42px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(33,115,70,0.12);
+}
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* GRIDS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.grid-6 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+
+/* ============================================================
+   TERMINAL TABLE
+   ============================================================ */
+.terminal-table {
+  background: var(--bg-dark);
+  border-radius: 12px;
+  border: 1px solid var(--border-dark);
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+.terminal-table .t-header {
+  display: grid;
+  padding: 10px 20px;
+  background: #161b24;
+  border-bottom: 1px solid var(--border-dark);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4b5563;
+}
+.terminal-table .t-row {
+  display: grid;
+  padding: 11px 20px;
+  border-bottom: 1px solid rgba(30,37,48,0.7);
+  font-size: 13px;
+  color: var(--green-neon);
+  align-items: center;
+  transition: background 0.15s;
+}
+.terminal-table .t-row:last-child { border-bottom: none; }
+.terminal-table .t-row:hover { background: rgba(22,194,101,0.05); }
+.terminal-table .t-row .key {
+  color: #f7f8fc;
+  font-weight: 500;
+}
+.terminal-table .t-row .dim {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* KBD */
+kbd {
+  display: inline-block;
+  background: #1e2530;
+  color: var(--green-neon);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #2d3748;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   SLIDE 1 — PORTADA
+   ============================================================ */
+#slide-1 {
+  background-color: var(--bg-dark);
+}
+.portada-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.35;
+}
+.portada-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 64px 48px;
+  gap: 20px;
+}
+.modulo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(33,115,70,0.2);
+  border: 1px solid rgba(33,115,70,0.5);
+  color: var(--green-neon);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  padding: 6px 16px;
+  border-radius: 100px;
+}
+.portada-titulo {
+  font-size: clamp(40px, 7vw, 80px);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.portada-titulo span {
+  color: var(--green-neon);
+}
+.portada-subtitulo {
+  font-size: clamp(16px, 2vw, 20px);
+  color: rgba(247,248,252,0.55);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.portada-badges {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+.pbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(247,248,252,0.8);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+}
+.portada-line {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green-main), var(--green-neon));
+  border-radius: 2px;
+  margin: 8px auto;
+}
+
+/* ============================================================
+   SLIDE 2 — AGENDA
+   ============================================================ */
+.agenda-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.agenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.agenda-item:hover {
+  border-color: var(--green-main);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(33,115,70,0.1);
+}
+.agenda-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--green-main);
+  background: var(--green-pale);
+  min-width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.agenda-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.agenda-text { font-size: 13.5px; font-weight: 600; color: var(--text-dark); line-height: 1.35; }
+
+/* ============================================================
+   SLIDE 3 — ¿QUÉ ES EXCEL?
+   ============================================================ */
+.definicion-box {
+  background: linear-gradient(135deg, var(--green-main), var(--green-alt));
+  border-radius: 14px;
+  padding: 24px 28px;
+  color: white;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.definicion-box::before {
+  content: '≡';
+  position: absolute;
+  right: 24px; top: 10px;
+  font-size: 80px;
+  opacity: 0.1;
+  font-weight: 800;
+  line-height: 1;
+}
+.definicion-box p {
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.tl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tl-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--green-main);
+  border: 3px solid var(--bg-light);
+  box-shadow: 0 0 0 2px var(--green-main);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: white;
+  z-index: 1;
+  position: relative;
+}
+.tl-year {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--green-main);
+}
+.tl-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 70px;
+}
+.tl-line {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green-main), var(--green-alt));
+  min-width: 32px;
+  margin-bottom: 26px;
+}
+
+/* ============================================================
+   SLIDE 4 — DIAGRAMA INTERFAZ
+   ============================================================ */
+.diagrama-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+.excel-mockup {
+  background: #ffffff;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  cursor: pointer;
+  user-select: none;
+}
+.ez {
+  cursor: pointer;
+  transition: background 0.15s, outline 0.15s;
+}
+.ez:hover { filter: brightness(0.93); }
+.ez.highlighted { outline: 2px solid currentColor; outline-offset: -1px; }
+
+/* Zone: Barra de título */
+.ez-titulo {
+  background: #2b579a;
+  color: white;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+/* Zone: Ribbon */
+.ez-ribbon {
+  background: #f3f2f1;
+  border-bottom: 1px solid #d1d5db;
+  padding: 0;
+}
+.ribbon-tabs {
+  display: flex;
+  gap: 0;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid #d1d5db;
+  background: #f3f2f1;
+}
+.ribbon-tab {
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 3px 3px 0 0;
+  color: #323130;
+  cursor: pointer;
+}
+.ribbon-tab.active-tab {
+  background: white;
+  color: #217346;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+  border-bottom: none;
+  margin-bottom: -1px;
+}
+.ribbon-buttons {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  align-items: center;
+}
+.ribbon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 9px;
+  color: #323130;
+  min-width: 32px;
+}
+.ribbon-btn-icon { font-size: 16px; }
+/* Zone: Formula bar */
+.ez-formula-bar {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #d1d5db;
+  background: white;
+}
+.ez-nombre {
+  width: 68px;
+  padding: 4px 8px;
+  border-right: 1px solid #d1d5db;
+  font-size: 11px;
+  color: #323130;
+  background: white;
+  font-family: var(--font-mono);
+}
+.ez-formula {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #323130;
+  background: white;
+  font-family: var(--font-mono);
+}
+/* Grid area */
+.grid-area {
+  display: flex;
+  flex-direction: column;
+}
+.grid-row {
+  display: flex;
+}
+.col-headers {
+  display: flex;
+  background: #f3f2f1;
+  border-bottom: 1px solid #d1d5db;
+  padding-left: 32px;
+}
+.col-header-cell {
+  min-width: 64px;
+  padding: 3px 0;
+  text-align: center;
+  font-size: 11px;
+  color: #323130;
+  border-right: 1px solid #d1d5db;
+}
+.row-header {
+  min-width: 32px;
+  background: #f3f2f1;
+  border-right: 1px solid #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #323130;
+  flex-shrink: 0;
+  border-bottom: 1px solid #d1d5db;
+}
+.data-cell {
+  min-width: 64px;
+  height: 20px;
+  border-right: 1px solid #d1d5db;
+  border-bottom: 1px solid #d1d5db;
+  padding: 2px 4px;
+  font-size: 10px;
+  color: #323130;
+  font-family: var(--font-mono);
+}
+.data-cell.active-cell {
+  background: #e8f5ee;
+  border: 2px solid var(--green-main);
+}
+/* Sheet tabs */
+.ez-sheet-tabs {
+  display: flex;
+  align-items: center;
+  background: #f3f2f1;
+  border-top: 1px solid #d1d5db;
+  padding: 0 8px;
+  gap: 2px;
+}
+.sheet-tab {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #323130;
+  border: 1px solid transparent;
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+}
+.sheet-tab.active-sheet {
+  background: white;
+  border-color: #d1d5db;
+  border-bottom: none;
+  color: var(--green-main);
+  font-weight: 600;
+}
+/* Status bar */
+.ez-status {
+  background: #217346;
+  color: white;
+  padding: 3px 12px;
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Side panel */
+.diagrama-panel {
+  background: var(--bg-dark);
+  border-radius: 10px;
+  border: 1px solid var(--border-dark);
+  padding: 20px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.panel-hint {
+  text-align: center;
+  color: #4b5563;
+  font-size: 13px;
+  margin: auto;
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+.panel-content { display: none; flex-direction: column; gap: 10px; }
+.panel-content.visible { display: flex; }
+.panel-zone-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 500;
+  display: inline-block;
+  align-self: flex-start;
+}
+.panel-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-light);
+}
+.panel-desc {
+  font-size: 13px;
+  color: #9ca3af;
+  line-height: 1.6;
+}
+.panel-tip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green-neon);
+  background: rgba(22,194,101,0.08);
+  border: 1px solid rgba(22,194,101,0.2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: auto;
+}
+
+/* ============================================================
+   SLIDE 5 — CONCEPTOS CLAVE
+   ============================================================ */
+.concepto-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  transition: all 0.22s;
+  position: relative;
+  overflow: hidden;
+}
+.concepto-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(33,115,70,0.12);
+  border-color: var(--green-main);
+}
+.concepto-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--green-main);
+  border-radius: 3px 0 0 3px;
+}
+.concepto-icon { font-size: 24px; margin-bottom: 8px; }
+.concepto-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+.concepto-en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green-main);
+  margin-bottom: 8px;
+}
+.concepto-example {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-dark);
+  color: var(--green-neon);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-dark);
+  margin-top: 8px;
+}
+
+.address-builder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-dark);
+  border-radius: 12px;
+  padding: 18px 24px;
+  margin-top: 20px;
+  border: 1px solid var(--border-dark);
+  flex-wrap: wrap;
+}
+.addr-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.addr-box {
+  background: #1e2530;
+  border: 1px solid var(--green-main);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--green-neon);
+  min-width: 60px;
+  text-align: center;
+}
+.addr-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #4b5563;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.addr-op {
+  font-size: 24px;
+  color: #4b5563;
+  font-weight: 300;
+  margin-bottom: 18px;
+}
+.addr-result .addr-box {
+  background: var(--green-main);
+  color: white;
+  border-color: var(--green-alt);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   SLIDE 6 — TIPOS DE DATOS
+   ============================================================ */
+.tipo-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.22s;
+}
+.tipo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(33,115,70,0.12);
+}
+.tipo-icon-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tipo-icon { font-size: 22px; }
+.tipo-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+.tipo-cell {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green-neon);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tipo-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   SLIDE 7 — NAVEGACIÓN ATAJOS
+   ============================================================ */
+/* Uses terminal-table styles */
+
+/* ============================================================
+   SLIDE 8 — CREAR Y GUARDAR
+   ============================================================ */
+.steps-flow {
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+.step-item {
+  flex: 1;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 0;
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: all 0.2s;
+}
+.step-item:first-child { border-radius: 12px 0 0 12px; }
+.step-item:last-child { border-radius: 0 12px 12px 0; }
+.step-item:hover { background: var(--green-pale); border-color: var(--green-main); }
+.step-num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--green-main);
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-icon { font-size: 28px; }
+.step-title { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.step-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+.step-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  color: var(--green-main);
+  font-size: 20px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.format-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+.format-card {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-dark);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.format-ext {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--green-neon);
+}
+.format-name { font-size: 13px; font-weight: 600; color: var(--text-light); }
+.format-desc { font-size: 12px; color: #6b7280; line-height: 1.45; }
+
+.cloud-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(90deg, rgba(33,115,70,0.15), rgba(22,194,101,0.05));
+  border: 1px solid rgba(33,115,70,0.3);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: var(--text-dark);
+}
+.cloud-tip-icon { font-size: 24px; flex-shrink: 0; }
+.cloud-tip-text { font-size: 13px; line-height: 1.5; }
+.cloud-tip-text strong { color: var(--green-main); }
+
+/* ============================================================
+   SLIDE 9 — PLANTILLAS
+   ============================================================ */
+.plantilla-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px 14px;
+  text-align: center;
+  transition: all 0.22s;
+  cursor: pointer;
+}
+.plantilla-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(33,115,70,0.14);
+  border-color: var(--green-main);
+}
+.plantilla-icon { font-size: 32px; margin-bottom: 8px; }
+.plantilla-name { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+
+.access-path {
+  background: var(--bg-dark);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--green-neon);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-dark);
+  margin-top: 16px;
+}
+.path-sep { color: #4b5563; }
+
+/* ============================================================
+   SLIDE 10 — QUIZ
+   ============================================================ */
+.quiz-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 24px;
+  align-items: start;
+}
+.quiz-question-area {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.quiz-q-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green-main);
+  font-weight: 500;
+}
+.quiz-q-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.35;
+  background: var(--green-pale);
+  border-left: 4px solid var(--green-main);
+  padding: 14px 18px;
+  border-radius: 0 10px 10px 0;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quiz-opt {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--green-main);
+  background: var(--green-pale);
+  transform: translateX(4px);
+}
+.quiz-opt.correct {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #065f46;
+}
+.quiz-opt.incorrect {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+.quiz-opt:disabled { cursor: default; }
+.quiz-feedback {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: #d1fae5; color: #065f46; border: 1px solid #059669; }
+.quiz-feedback.fail { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+.quiz-nav-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.quiz-btn {
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quiz-btn-primary {
+  background: var(--green-main);
+  color: white;
+}
+.quiz-btn-primary:hover { background: var(--green-alt); transform: translateY(-2px); }
+.quiz-btn-secondary {
+  background: var(--card-bg);
+  color: var(--text-dark);
+  border: 1px solid var(--card-border);
+}
+.quiz-btn-secondary:hover { border-color: var(--green-main); }
+.quiz-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+.quiz-sidebar {
+  background: var(--bg-dark);
+  border-radius: 12px;
+  border: 1px solid var(--border-dark);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quiz-score-display {
+  text-align: center;
+  padding: 16px;
+  background: rgba(22,194,101,0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(22,194,101,0.2);
+}
+.quiz-score-num {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--green-neon);
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+.quiz-score-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-family: var(--font-mono);
+  margin-top: 4px;
+}
+.quiz-progress-dots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.q-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #1e2530;
+  border: 1px solid var(--border-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4b5563;
+  transition: all 0.2s;
+}
+.q-dot.active { border-color: var(--green-neon); color: var(--green-neon); }
+.q-dot.done-ok { background: #059669; border-color: #059669; color: white; }
+.q-dot.done-fail { background: #dc2626; border-color: #dc2626; color: white; }
+.quiz-resultado {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.quiz-resultado.show { display: flex; }
+.resultado-badge {
+  text-align: center;
+  padding: 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-alt));
+  color: white;
+}
+.resultado-badge .rnum { font-size: 36px; font-weight: 800; }
+.resultado-badge .rtxt { font-size: 13px; opacity: 0.85; }
+
+/* ============================================================
+   SLIDE 11 — ATAJOS ESENCIALES
+   ============================================================ */
+.atajos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.atajo-category {
+  background: var(--bg-dark);
+  border-radius: 12px;
+  border: 1px solid var(--border-dark);
+  overflow: hidden;
+}
+.atajo-cat-header {
+  padding: 10px 16px;
+  background: rgba(33,115,70,0.2);
+  border-bottom: 1px solid var(--border-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-neon);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.atajo-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 16px;
+  border-bottom: 1px solid rgba(30,37,48,0.6);
+  transition: background 0.15s;
+}
+.atajo-row:last-child { border-bottom: none; }
+.atajo-row:hover { background: rgba(22,194,101,0.05); }
+.atajo-action {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* ============================================================
+   SLIDE 12 — BUENAS PRÁCTICAS
+   ============================================================ */
+.practica-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: all 0.22s;
+}
+.practica-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(33,115,70,0.1);
+  border-color: var(--green-main);
+}
+.practica-num {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-alt));
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.practica-icon { font-size: 22px; flex-shrink: 0; }
+.practica-text { font-size: 14px; font-weight: 600; color: var(--text-dark); line-height: 1.4; }
+.practica-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+
+/* ============================================================
+   SLIDE 13 — RESUMEN
+   ============================================================ */
+.resumen-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s;
+  text-align: center;
+}
+.resumen-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(33,115,70,0.12);
+}
+.resumen-icon { font-size: 28px; margin-bottom: 6px; }
+.resumen-term {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--green-main);
+  margin-bottom: 4px;
+}
+.resumen-def { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+.curso-progress-section {
+  margin-top: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.curso-prog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+.curso-prog-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green-main);
+  font-weight: 500;
+}
+.prog-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 100px;
+  overflow: hidden;
+}
+.prog-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-main), var(--green-neon));
+  border-radius: 100px;
+  width: 12.5%;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+.prog-classes {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.prog-class {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.prog-class.done { background: var(--green-pale); color: var(--green-main); border: 1px solid var(--green-main); }
+.prog-class.pending { background: #f3f4f6; color: #9ca3af; border: 1px solid #e5e7eb; }
+
+.siguiente-clase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--green-main), var(--green-alt));
+  border-radius: 12px;
+  padding: 16px 20px;
+  color: white;
+  margin-top: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.siguiente-clase:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(33,115,70,0.4); }
+.sig-label { font-size: 11px; opacity: 0.75; font-weight: 500; margin-bottom: 2px; }
+.sig-title { font-size: 15px; font-weight: 700; }
+.sig-arrow { font-size: 22px; font-weight: 700; }
+
+/* ============================================================
+   SLIDE 14 — CIERRE
+   ============================================================ */
+.cierre-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 64px 48px;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+.cierre-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-alt));
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 24px;
+  border-radius: 100px;
+  box-shadow: 0 4px 20px rgba(33,115,70,0.4);
+}
+.cierre-titulo {
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.cierre-mensaje {
+  font-size: 16px;
+  color: rgba(247,248,252,0.6);
+  max-width: 480px;
+  line-height: 1.65;
+}
+.cierre-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.22s;
+  backdrop-filter: blur(8px);
+}
+.cierre-next:hover {
+  background: var(--green-main);
+  border-color: var(--green-main);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(33,115,70,0.5);
+}
+.cierre-stars {
+  display: flex;
+  gap: 6px;
+  font-size: 22px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .slide-inner { padding: 32px 28px 24px; }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-3 { grid-template-columns: repeat(2,1fr); }
+  .grid-6 { grid-template-columns: repeat(2,1fr); }
+  .agenda-grid { grid-template-columns: 1fr; }
+  .atajos-grid { grid-template-columns: 1fr; }
+  .diagrama-layout { grid-template-columns: 1fr; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  .steps-flow { flex-direction: column; }
+  .step-arrow { transform: rotate(90deg); align-self: center; }
+  .format-cards { grid-template-columns: 1fr; }
+  .slide-num-watermark { font-size: 80px; }
+  .portada-titulo { font-size: clamp(32px, 8vw, 56px); }
+  .puntos { max-width: 260px; }
+}
+
+@media (max-width: 600px) {
+  .slide-inner { padding: 24px 16px 16px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .nav-inferior { gap: 12px; }
+  .puntos { display: none; }
+}
+
+/* Print styles for Slide 11 */
+@media print {
+  .nav-inferior, .barra-progreso { display: none !important; }
+  .slides-wrapper { position: static; inset: auto; overflow: visible; }
+  .slide { display: none !important; }
+  #slide-11 { display: flex !important; position: static !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="barra-progreso">
+  <div class="barra-fill" id="barra-fill"></div>
+</div>
+
+<!-- SLIDES WRAPPER -->
+<div class="slides-wrapper">
+
+  <!-- ============================================================
+       SLIDE 1 — PORTADA
+       ============================================================ -->
+  <div class="slide slide-dark active" id="slide-1" data-slide="1">
+    <!-- SVG Cell Grid Background -->
+    <svg class="portada-bg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <defs>
+        <pattern id="cellgrid" width="64" height="24" patternUnits="userSpaceOnUse">
+          <rect width="64" height="24" fill="none" stroke="#217346" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="colheader" width="64" height="24" patternUnits="userSpaceOnUse" x="0" y="0">
+          <rect width="64" height="24" fill="rgba(33,115,70,0.08)" stroke="#217346" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <!-- Column headers row -->
+      <rect x="32" y="0" width="100%" height="24" fill="url(#colheader)"/>
+      <!-- Row headers column -->
+      <rect x="0" y="0" width="32" height="100%" fill="rgba(33,115,70,0.05)"/>
+      <!-- Main grid -->
+      <rect x="32" y="24" width="100%" height="100%" fill="url(#cellgrid)"/>
+      <!-- Vertical lines every 64px starting at 32 -->
+      <line x1="32" y1="0" x2="32" y2="100%" stroke="#217346" stroke-width="1" opacity="0.4"/>
+    </svg>
+
+    <div class="portada-content stagger">
+      <div>
+        <span class="modulo-badge">⬛ MÓDULO 4</span>
+      </div>
+      <div class="portada-line"></div>
+      <h1 class="portada-titulo">
+        Introducción<br>a <span>Excel</span>
+      </h1>
+      <p class="portada-subtitulo">Clase 1 — Interfaz y Navegación</p>
+      <div class="portada-badges">
+        <span class="pbadge">📊 Módulo 4</span>
+        <span class="pbadge">⏱ 90 minutos</span>
+        <span class="pbadge">🎯 Nivel Básico</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 2 — AGENDA
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-2" data-slide="2">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">02</div>
+      <div class="slide-header">
+        <div class="label">Clase 1 · Sesión de hoy</div>
+        <h2>Agenda de la Clase</h2>
+      </div>
+      <div class="agenda-grid stagger">
+        <div class="agenda-item">
+          <div class="agenda-num">01</div>
+          <span class="agenda-icon">📘</span>
+          <span class="agenda-text">¿Qué es Excel y para qué se usa?</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">02</div>
+          <span class="agenda-icon">🖥️</span>
+          <span class="agenda-text">La Interfaz de Excel: zonas y elementos</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">03</div>
+          <span class="agenda-icon">📦</span>
+          <span class="agenda-text">Conceptos clave: libro, hoja, celda, rango</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">04</div>
+          <span class="agenda-icon">🔢</span>
+          <span class="agenda-text">Tipos de datos en Excel</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">05</div>
+          <span class="agenda-icon">⌨️</span>
+          <span class="agenda-text">Navegación básica con teclado</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">06</div>
+          <span class="agenda-icon">💾</span>
+          <span class="agenda-text">Crear y guardar archivos de Excel</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">07</div>
+          <span class="agenda-icon">📄</span>
+          <span class="agenda-text">Plantillas prediseñadas de Excel</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">08</div>
+          <span class="agenda-icon">🧩</span>
+          <span class="agenda-text">Ejercicio interactivo: identifica la interfaz</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">09</div>
+          <span class="agenda-icon">⚡</span>
+          <span class="agenda-text">Atajos de teclado esenciales</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">10</div>
+          <span class="agenda-icon">✅</span>
+          <span class="agenda-text">Buenas prácticas desde el inicio</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">11</div>
+          <span class="agenda-icon">🗂️</span>
+          <span class="agenda-text">Resumen y conceptos aprendidos</span>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-num">12</div>
+          <span class="agenda-icon">🚀</span>
+          <span class="agenda-text">Próximos pasos: Clase 2 — Datos y Formato</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 3 — ¿QUÉ ES EXCEL?
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-3" data-slide="3">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">03</div>
+      <div class="slide-header">
+        <div class="label">Fundamentos</div>
+        <h2>¿Qué es Microsoft Excel?</h2>
+      </div>
+      <div class="stagger">
+        <div class="definicion-box">
+          <p>Excel es una <strong>aplicación de hojas de cálculo</strong> desarrollada por Microsoft. Permite organizar datos en filas y columnas, realizar cálculos automáticos con fórmulas, crear gráficos y analizar información de manera eficiente.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-icon">💰</div>
+            <div class="card-title">Finanzas</div>
+            <div class="card-desc">Presupuestos, gastos personales, balances y proyecciones financieras.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <div class="card-title">Análisis de Datos</div>
+            <div class="card-desc">Ordenar, filtrar y visualizar datos para tomar decisiones informadas.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">📋</div>
+            <div class="card-title">Gestión de Proyectos</div>
+            <div class="card-desc">Cronogramas, tareas, seguimiento de avances y recursos.</div>
+          </div>
+          <div class="card">
+            <div class="card-icon">📈</div>
+            <div class="card-title">Reportes</div>
+            <div class="card-desc">Informes visuales con gráficos, tablas y dashboards.</div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">Línea de Tiempo de Excel</p>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot">85</div>
+              <div class="tl-year">1985</div>
+              <div class="tl-label">Primera versión (Mac)</div>
+            </div>
+            <div class="tl-line"></div>
+            <div class="tl-item">
+              <div class="tl-dot">93</div>
+              <div class="tl-year">1993</div>
+              <div class="tl-label">Excel 5.0 (Windows)</div>
+            </div>
+            <div class="tl-line"></div>
+            <div class="tl-item">
+              <div class="tl-dot">03</div>
+              <div class="tl-year">2003</div>
+              <div class="tl-label">Office Excel 2003</div>
+            </div>
+            <div class="tl-line"></div>
+            <div class="tl-item">
+              <div class="tl-dot">13</div>
+              <div class="tl-year">2013</div>
+              <div class="tl-label">Flash Fill y Power Query</div>
+            </div>
+            <div class="tl-line"></div>
+            <div class="tl-item">
+              <div class="tl-dot">365</div>
+              <div class="tl-year">365</div>
+              <div class="tl-label">Microsoft 365 Cloud</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 4 — INTERFAZ (DIAGRAMA INTERACTIVO)
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-4" data-slide="4">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">04</div>
+      <div class="slide-header">
+        <div class="label">Visual · Interactivo</div>
+        <h2>La Interfaz de Excel</h2>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;margin-left:20px;">Haz clic en cada zona coloreada para ver su descripción →</p>
+      <div class="diagrama-layout">
+        <!-- MOCKUP -->
+        <div class="excel-mockup">
+          <!-- Barra de título -->
+          <div class="ez ez-titulo" id="ez-titulo" onclick="selectZone('titulo')" title="Barra de Título" style="color:var(--z1)">
+            <span style="font-size:14px;">📗</span>
+            <span style="flex:1;">Libro1 — Excel</span>
+            <span style="opacity:0.6;">— □ ✕</span>
+          </div>
+
+          <!-- Ribbon -->
+          <div class="ez ez-ribbon" id="ez-ribbon" onclick="selectZone('ribbon')" title="Cinta de opciones">
+            <div class="ribbon-tabs">
+              <div class="ribbon-tab active-tab">Inicio</div>
+              <div class="ribbon-tab">Insertar</div>
+              <div class="ribbon-tab">Fórmulas</div>
+              <div class="ribbon-tab">Datos</div>
+              <div class="ribbon-tab">Vista</div>
+            </div>
+            <div class="ribbon-buttons">
+              <div class="ribbon-btn"><span class="ribbon-btn-icon">✂️</span>Cortar</div>
+              <div class="ribbon-btn"><span class="ribbon-btn-icon">📋</span>Copiar</div>
+              <div class="ribbon-btn"><span class="ribbon-btn-icon">📌</span>Pegar</div>
+              <div style="width:1px;height:32px;background:#d1d5db;margin:0 4px;"></div>
+              <div class="ribbon-btn"><span class="ribbon-btn-icon" style="font-weight:900;font-style:normal;">B</span>Negrita</div>
+              <div class="ribbon-btn"><span class="ribbon-btn-icon" style="font-style:italic;">I</span>Cursiva</div>
+              <div class="ribbon-btn"><span class="ribbon-btn-icon" style="text-decoration:underline;">U</span>Subrayado</div>
+            </div>
+          </div>
+
+          <!-- Cuadro de nombres + Barra de fórmulas -->
+          <div class="ez-formula-bar">
+            <div class="ez ez-nombre" id="ez-nombre" onclick="selectZone('nombre')" title="Cuadro de Nombres" style="cursor:pointer;">B5</div>
+            <div style="padding:4px 6px;color:#9ca3af;font-size:14px;border-right:1px solid #d1d5db;">ƒx</div>
+            <div class="ez ez-formula" id="ez-formula" onclick="selectZone('formula')" title="Barra de Fórmulas" style="cursor:pointer;">=SUMA(A1:A4)</div>
+          </div>
+
+          <!-- Grid area -->
+          <div class="grid-area">
+            <!-- Column headers -->
+            <div class="ez col-headers" id="ez-colheaders" onclick="selectZone('colheaders')" title="Encabezados de Columna">
+              <div class="col-header-cell">A</div>
+              <div class="col-header-cell">B</div>
+              <div class="col-header-cell">C</div>
+              <div class="col-header-cell">D</div>
+              <div class="col-header-cell">E</div>
+            </div>
+            <!-- Rows -->
+            <div class="grid-row">
+              <div class="ez row-header" id="ez-rowheader" onclick="selectZone('rowheaders')" title="Encabezados de Fila">1</div>
+              <div class="data-cell">Nombre</div>
+              <div class="data-cell">Ventas</div>
+              <div class="data-cell">Mes</div>
+              <div class="data-cell">Total</div>
+              <div class="data-cell"></div>
+            </div>
+            <div class="grid-row">
+              <div class="ez row-header" onclick="selectZone('rowheaders')" style="cursor:pointer;">2</div>
+              <div class="data-cell">Ana</div>
+              <div class="data-cell ez active-cell" id="ez-celda" onclick="selectZone('celda')" title="Celda Activa" style="cursor:pointer;">1500</div>
+              <div class="data-cell">Enero</div>
+              <div class="data-cell">1500</div>
+              <div class="data-cell"></div>
+            </div>
+            <div class="grid-row">
+              <div class="ez row-header" onclick="selectZone('rowheaders')" style="cursor:pointer;">3</div>
+              <div class="data-cell">Luis</div>
+              <div class="data-cell">2300</div>
+              <div class="data-cell">Enero</div>
+              <div class="data-cell">2300</div>
+              <div class="data-cell"></div>
+            </div>
+            <div class="grid-row">
+              <div class="ez row-header" onclick="selectZone('rowheaders')" style="cursor:pointer;">4</div>
+              <div class="data-cell"></div>
+              <div class="data-cell"></div>
+              <div class="data-cell"></div>
+              <div class="data-cell"></div>
+              <div class="data-cell"></div>
+            </div>
+          </div>
+
+          <!-- Sheet tabs -->
+          <div class="ez ez-sheet-tabs" id="ez-sheetTabs" onclick="selectZone('sheets')" title="Pestañas de Hoja" style="cursor:pointer;">
+            <div class="sheet-tab active-sheet">Hoja1</div>
+            <div class="sheet-tab">Hoja2</div>
+            <div class="sheet-tab">Hoja3</div>
+            <span style="color:#9ca3af;font-size:16px;margin-left:4px;">+</span>
+          </div>
+
+          <!-- Status bar -->
+          <div class="ez ez-status" id="ez-statusBar" onclick="selectZone('status')" title="Barra de Estado" style="cursor:pointer;">
+            <span>Listo</span>
+            <span>Suma: 3800 · Promedio: 1900 · Recuento: 2</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="diagrama-panel">
+          <div class="panel-hint" id="panel-hint">
+            👆 Haz clic en cualquier<br>zona del diagrama<br>para ver su descripción
+          </div>
+          <div class="panel-content" id="panel-content">
+            <div class="panel-zone-label" id="panel-label">—</div>
+            <div class="panel-title" id="panel-title">—</div>
+            <div class="panel-desc" id="panel-desc">—</div>
+            <div class="panel-tip" id="panel-tip">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 5 — CONCEPTOS CLAVE
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-5" data-slide="5">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">05</div>
+      <div class="slide-header">
+        <div class="label">Vocabulario esencial</div>
+        <h2>Conceptos Clave de Excel</h2>
+      </div>
+      <div class="grid-3 stagger" style="margin-bottom:24px;">
+        <div class="concepto-card">
+          <div class="concepto-icon">📗</div>
+          <div class="concepto-name">Libro</div>
+          <div class="concepto-en">Workbook</div>
+          <div class="card-desc">El archivo completo de Excel. Puede contener múltiples hojas de cálculo.</div>
+          <div class="concepto-example">→ MiPresupuesto.xlsx</div>
+        </div>
+        <div class="concepto-card">
+          <div class="concepto-icon">📑</div>
+          <div class="concepto-name">Hoja</div>
+          <div class="concepto-en">Sheet / Worksheet</div>
+          <div class="card-desc">Cada pestaña dentro de un libro. Es la cuadrícula donde trabajas.</div>
+          <div class="concepto-example">→ Hoja1, Enero, Ventas</div>
+        </div>
+        <div class="concepto-card">
+          <div class="concepto-icon">➡️</div>
+          <div class="concepto-name">Fila</div>
+          <div class="concepto-en">Row</div>
+          <div class="card-desc">Agrupación horizontal de celdas. Se identifica con un número.</div>
+          <div class="concepto-example">→ Fila 1, Fila 5, Fila 100</div>
+        </div>
+        <div class="concepto-card">
+          <div class="concepto-icon">⬇️</div>
+          <div class="concepto-name">Columna</div>
+          <div class="concepto-en">Column</div>
+          <div class="card-desc">Agrupación vertical de celdas. Se identifica con una letra.</div>
+          <div class="concepto-example">→ Columna A, B, C... Z, AA</div>
+        </div>
+        <div class="concepto-card">
+          <div class="concepto-icon">🟩</div>
+          <div class="concepto-name">Celda</div>
+          <div class="concepto-en">Cell</div>
+          <div class="card-desc">La intersección de una fila y una columna. Es la unidad básica.</div>
+          <div class="concepto-example">→ B5 = col. B, fila 5</div>
+        </div>
+        <div class="concepto-card">
+          <div class="concepto-icon">🔲</div>
+          <div class="concepto-name">Rango</div>
+          <div class="concepto-en">Range</div>
+          <div class="card-desc">Un grupo de celdas adyacentes, seleccionadas como un bloque.</div>
+          <div class="concepto-example">→ A1:C10 (rectángulo)</div>
+        </div>
+      </div>
+
+      <div class="address-builder stagger">
+        <div class="addr-part">
+          <div class="addr-box">B</div>
+          <div class="addr-label">Columna</div>
+        </div>
+        <div class="addr-op">+</div>
+        <div class="addr-part">
+          <div class="addr-box">5</div>
+          <div class="addr-label">Fila</div>
+        </div>
+        <div class="addr-op">=</div>
+        <div class="addr-part addr-result">
+          <div class="addr-box">B5</div>
+          <div class="addr-label" style="color:var(--green-neon);">Dirección</div>
+        </div>
+        <div style="margin-left:16px;flex:1;">
+          <p style="font-size:13px;color:#9ca3af;line-height:1.6;">La <strong style="color:var(--green-neon);">dirección de celda</strong> siempre se forma con la letra de la columna seguida del número de fila.<br>Ejemplos: <kbd>A1</kbd> <kbd>C12</kbd> <kbd>Z100</kbd> <kbd>AA5</kbd></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 6 — TIPOS DE DATOS
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-6" data-slide="6">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">06</div>
+      <div class="slide-header">
+        <div class="label">Fundamentos · Datos</div>
+        <h2>Tipos de Datos en Excel</h2>
+      </div>
+      <div class="grid-3 stagger" style="margin-bottom:20px;">
+        <div class="tipo-card">
+          <div class="tipo-icon-name">
+            <span class="tipo-icon">🔢</span>
+            <span class="tipo-name">Número</span>
+          </div>
+          <div class="tipo-cell">1500.75</div>
+          <div class="tipo-desc">Valores numéricos enteros o decimales. Excel los alinea a la derecha por defecto.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon-name">
+            <span class="tipo-icon">🔤</span>
+            <span class="tipo-name">Texto</span>
+          </div>
+          <div class="tipo-cell">"Hola Mundo"</div>
+          <div class="tipo-desc">Cadenas de caracteres. Se alinean a la izquierda. No se usan en cálculos.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon-name">
+            <span class="tipo-icon">📅</span>
+            <span class="tipo-name">Fecha</span>
+          </div>
+          <div class="tipo-cell">01/04/2026</div>
+          <div class="tipo-desc">Almacenadas como números seriales. Permiten calcular diferencias de días.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon-name">
+            <span class="tipo-icon">⚡</span>
+            <span class="tipo-name">Fórmula</span>
+          </div>
+          <div class="tipo-cell">=SUMA(A1:A10)</div>
+          <div class="tipo-desc">Comienzan con <kbd>=</kbd>. Realizan cálculos automáticos con funciones o referencias.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon-name">
+            <span class="tipo-icon">☑️</span>
+            <span class="tipo-name">Booleano</span>
+          </div>
+          <div class="tipo-cell">VERDADERO / FALSO</div>
+          <div class="tipo-desc">Valores lógicos. Resultado de comparaciones. Se usan en funciones SI, Y, O.</div>
+        </div>
+        <div class="tipo-card" style="background:var(--bg-dark);border-color:var(--border-dark);">
+          <div style="font-size:13px;font-weight:700;color:var(--green-neon);margin-bottom:8px;">Tip importante</div>
+          <div style="font-size:12px;color:#9ca3af;line-height:1.6;">Excel detecta el tipo automáticamente. Si escribes <kbd>01/04/2026</kbd> lo convierte a fecha. Para forzar texto antepón comilla: <kbd>'01234</kbd></div>
+        </div>
+      </div>
+
+      <div class="terminal-table stagger">
+        <div class="t-header" style="grid-template-columns:1fr 2fr 1fr;">
+          <span>Tipo</span><span>Ejemplo</span><span>Alineación</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:1fr 2fr 1fr;">
+          <span class="key">Número</span><span>1500, -25, 3.14</span><span class="dim">Derecha →</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:1fr 2fr 1fr;">
+          <span class="key">Texto</span><span>"Nombre", "Excel"</span><span class="dim">← Izquierda</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:1fr 2fr 1fr;">
+          <span class="key">Fecha</span><span>01/04/2026</span><span class="dim">Derecha →</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:1fr 2fr 1fr;">
+          <span class="key">Fórmula</span><span>=A1+B1</span><span class="dim">Según resultado</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:1fr 2fr 1fr;">
+          <span class="key">Booleano</span><span>VERDADERO/FALSO</span><span class="dim">Centrado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 7 — NAVEGACIÓN BÁSICA
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-7" data-slide="7">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">07</div>
+      <div class="slide-header">
+        <div class="label">Productividad · Teclado</div>
+        <h2>Navegación Básica</h2>
+      </div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;margin-left:20px;">Dominar estos atajos te permitirá moverte por la hoja de cálculo sin usar el ratón.</p>
+      <div class="terminal-table stagger">
+        <div class="t-header" style="grid-template-columns:200px 1fr;">
+          <span>Atajo</span><span>Acción</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Ctrl</kbd> + <kbd>Inicio</kbd></span>
+          <span>Ir a la celda A1 (inicio de la hoja)</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Ctrl</kbd> + <kbd>Fin</kbd></span>
+          <span>Ir a la última celda con datos</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Ctrl</kbd> + <kbd>→</kbd></span>
+          <span>Saltar al último dato en la fila actual</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Ctrl</kbd> + <kbd>↓</kbd></span>
+          <span>Saltar al último dato en la columna actual</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>F2</kbd></span>
+          <span>Activar modo edición en la celda actual</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Enter</kbd></span>
+          <span>Confirmar entrada y bajar a la celda siguiente</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Tab</kbd></span>
+          <span>Confirmar entrada y moverse a la celda de la derecha</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Escape</kbd></span>
+          <span>Cancelar la edición sin guardar cambios</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Delete</kbd></span>
+          <span>Borrar el contenido de la celda seleccionada</span>
+        </div>
+        <div class="t-row" style="grid-template-columns:200px 1fr;">
+          <span class="key"><kbd>Ctrl</kbd> + <kbd>G</kbd> / <kbd>F5</kbd></span>
+          <span>Abrir "Ir a..." — navegar a una celda específica</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 8 — CREAR Y GUARDAR
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-8" data-slide="8">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">08</div>
+      <div class="slide-header">
+        <div class="label">Flujo de trabajo</div>
+        <h2>Crear y Guardar Archivos</h2>
+      </div>
+      <div class="stagger">
+        <div class="steps-flow" style="margin-bottom:4px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-icon">📄</div>
+            <div class="step-title">Nuevo Libro</div>
+            <div class="step-desc">Archivo → Nuevo o <kbd>Ctrl+N</kbd> para crear un libro en blanco</div>
+          </div>
+          <div class="step-arrow">›</div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-icon">✏️</div>
+            <div class="step-title">Agregar Datos</div>
+            <div class="step-desc">Haz clic en una celda y escribe. Presiona Enter o Tab para continuar</div>
+          </div>
+          <div class="step-arrow">›</div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-icon">💾</div>
+            <div class="step-title">Guardar</div>
+            <div class="step-desc"><kbd>Ctrl+S</kbd> para guardar. La primera vez elige nombre y formato</div>
+          </div>
+        </div>
+
+        <div class="format-cards" style="margin-top:20px;">
+          <div class="format-card">
+            <div class="format-ext">.xlsx</div>
+            <div class="format-name">Libro de Excel</div>
+            <div class="format-desc">Formato principal. Guarda fórmulas, formatos y gráficos. Recomendado para trabajo diario.</div>
+          </div>
+          <div class="format-card">
+            <div class="format-ext">.csv</div>
+            <div class="format-name">Valores separados</div>
+            <div class="format-desc">Formato de texto plano. Ideal para importar/exportar datos a otros sistemas o bases de datos.</div>
+          </div>
+          <div class="format-card">
+            <div class="format-ext">.pdf</div>
+            <div class="format-name">Documento PDF</div>
+            <div class="format-desc">Para compartir de forma segura sin que puedan editar. Archivo → Exportar → PDF.</div>
+          </div>
+        </div>
+
+        <div class="cloud-tip">
+          <div class="cloud-tip-icon">☁️</div>
+          <div class="cloud-tip-text">
+            <strong>Tip: Autoguardado en la nube</strong> — Si usas <strong>Microsoft 365 con OneDrive</strong>, activa el interruptor "Autoguardado" en la esquina superior izquierda. Excel guardará los cambios automáticamente cada pocos segundos, protegiendo tu trabajo.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 9 — PLANTILLAS
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-9" data-slide="9">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">09</div>
+      <div class="slide-header">
+        <div class="label">Productividad</div>
+        <h2>Plantillas de Excel</h2>
+      </div>
+      <div class="stagger">
+        <div class="definicion-box" style="margin-bottom:20px;">
+          <p><strong>Una plantilla</strong> es un libro de Excel prediseñado con formato, estructura y fórmulas listas para usar. Te ahorra tiempo al no tener que construir todo desde cero.</p>
+        </div>
+
+        <div class="grid-6" style="margin-bottom:20px;">
+          <div class="plantilla-card">
+            <div class="plantilla-icon">💰</div>
+            <div class="plantilla-name">Presupuesto Familiar</div>
+          </div>
+          <div class="plantilla-card">
+            <div class="plantilla-icon">📋</div>
+            <div class="plantilla-name">Control de Asistencia</div>
+          </div>
+          <div class="plantilla-card">
+            <div class="plantilla-icon">🧾</div>
+            <div class="plantilla-name">Factura</div>
+          </div>
+          <div class="plantilla-card">
+            <div class="plantilla-icon">📦</div>
+            <div class="plantilla-name">Inventario</div>
+          </div>
+          <div class="plantilla-card">
+            <div class="plantilla-icon">📅</div>
+            <div class="plantilla-name">Calendario</div>
+          </div>
+          <div class="plantilla-card">
+            <div class="plantilla-icon">👥</div>
+            <div class="plantilla-name">Nómina</div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">¿Cómo acceder a las plantillas?</p>
+          <div class="access-path">
+            <span>📁</span>
+            <span style="color:#4b5563;">Archivo</span>
+            <span class="path-sep">›</span>
+            <span>Nuevo</span>
+            <span class="path-sep">›</span>
+            <span>Buscar plantillas en línea...</span>
+            <span class="path-sep">›</span>
+            <span style="color:white;">Seleccionar y Crear</span>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;padding:14px 18px;background:var(--green-pale);border-radius:10px;border:1px solid rgba(33,115,70,0.2);">
+          <p style="font-size:13px;color:var(--green-alt);line-height:1.55;"><strong>💡 Consejo:</strong> Puedes guardar tus propios libros como plantilla con <strong>Archivo → Guardar Como → Tipo: Plantilla de Excel (.xltx)</strong>. Así podrás reutilizar tu trabajo fácilmente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 10 — QUIZ INTERACTIVO
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-10" data-slide="10">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">10</div>
+      <div class="slide-header">
+        <div class="label">Ejercicio interactivo</div>
+        <h2>Identificar la Interfaz</h2>
+      </div>
+      <div class="quiz-layout">
+        <div class="quiz-question-area">
+          <div class="quiz-q-num" id="quiz-q-num">Pregunta 1 de 5</div>
+          <div class="quiz-q-text" id="quiz-q-text">Muestra la dirección de la celda activa, como A1</div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+          <div class="quiz-nav-btns">
+            <button class="quiz-btn quiz-btn-primary" id="quiz-check-btn" onclick="checkQuizAnswer()">Comprobar</button>
+            <button class="quiz-btn quiz-btn-secondary" id="quiz-next-btn" onclick="nextQuizQuestion()" style="display:none;">Siguiente →</button>
+            <button class="quiz-btn quiz-btn-primary" id="quiz-result-btn" onclick="showQuizResult()" style="display:none;">Ver Resultado</button>
+          </div>
+        </div>
+
+        <div class="quiz-sidebar">
+          <div class="quiz-score-display">
+            <div class="quiz-score-num" id="quiz-score">0</div>
+            <div class="quiz-score-label">de 5 correctas</div>
+          </div>
+          <div>
+            <p style="font-size:11px;color:#6b7280;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Progreso</p>
+            <div class="quiz-progress-dots" id="quiz-dots"></div>
+          </div>
+          <div class="quiz-resultado" id="quiz-resultado">
+            <div class="resultado-badge">
+              <div class="rnum" id="quiz-final-score">0/5</div>
+              <div class="rtxt" id="quiz-final-msg">¡Buen intento!</div>
+            </div>
+            <button class="quiz-btn quiz-btn-secondary" onclick="resetQuiz()" style="width:100%;margin-top:4px;">🔄 Reintentar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 11 — ATAJOS ESENCIALES
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-11" data-slide="11">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">11</div>
+      <div class="slide-header">
+        <div class="label">Referencia rápida · Imprimible</div>
+        <h2>Atajos Esenciales</h2>
+      </div>
+      <div class="atajos-grid stagger">
+        <!-- Navegación -->
+        <div class="atajo-category">
+          <div class="atajo-cat-header">🧭 Navegación</div>
+          <div class="atajo-row">
+            <kbd>F5</kbd>
+            <span class="atajo-action">Ir a celda específica (cuadro "Ir a...")</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Inicio</kbd>
+            <span class="atajo-action">Ir a la celda A1</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Fin</kbd>
+            <span class="atajo-action">Ir a la última celda usada</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Flechas</kbd>
+            <span class="atajo-action">Saltar al borde del bloque de datos</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+RePág/AvPág</kbd>
+            <span class="atajo-action">Moverse entre hojas</span>
+          </div>
+        </div>
+        <!-- Edición -->
+        <div class="atajo-category">
+          <div class="atajo-cat-header">✏️ Edición</div>
+          <div class="atajo-row">
+            <kbd>F2</kbd>
+            <span class="atajo-action">Editar celda activa</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Delete</kbd>
+            <span class="atajo-action">Borrar contenido de celdas</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Z</kbd>
+            <span class="atajo-action">Deshacer última acción</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Y</kbd>
+            <span class="atajo-action">Rehacer acción deshecha</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Enter</kbd>
+            <span class="atajo-action">Confirmar en rango seleccionado</span>
+          </div>
+        </div>
+        <!-- Formato -->
+        <div class="atajo-category">
+          <div class="atajo-cat-header">🎨 Formato</div>
+          <div class="atajo-row">
+            <kbd>Ctrl+1</kbd>
+            <span class="atajo-action">Abrir ventana Formato de Celdas</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+B</kbd>
+            <span class="atajo-action">Aplicar / quitar Negrita</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+I</kbd>
+            <span class="atajo-action">Aplicar / quitar Cursiva</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+U</kbd>
+            <span class="atajo-action">Aplicar / quitar Subrayado</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+Shift+$</kbd>
+            <span class="atajo-action">Formato moneda</span>
+          </div>
+        </div>
+        <!-- Guardar/Archivo -->
+        <div class="atajo-category">
+          <div class="atajo-cat-header">💾 Guardar / Archivo</div>
+          <div class="atajo-row">
+            <kbd>Ctrl+S</kbd>
+            <span class="atajo-action">Guardar el libro actual</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+N</kbd>
+            <span class="atajo-action">Nuevo libro en blanco</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+A</kbd>
+            <span class="atajo-action">Abrir un libro existente</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+P</kbd>
+            <span class="atajo-action">Imprimir / Vista previa</span>
+          </div>
+          <div class="atajo-row">
+            <kbd>Ctrl+W</kbd>
+            <span class="atajo-action">Cerrar el libro actual</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 12 — BUENAS PRÁCTICAS
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-12" data-slide="12">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">12</div>
+      <div class="slide-header">
+        <div class="label">Calidad · Organización</div>
+        <h2>Buenas Prácticas</h2>
+      </div>
+      <div class="grid-2 stagger">
+        <div class="practica-card">
+          <div class="practica-num">1</div>
+          <div>
+            <div class="practica-text">📝 Usa nombres descriptivos para libros y hojas</div>
+            <div class="practica-sub">Ej: "Ventas_Enero_2026.xlsx" en vez de "Libro1.xlsx". La hoja: "Resumen" en vez de "Hoja1".</div>
+          </div>
+        </div>
+        <div class="practica-card">
+          <div class="practica-num">2</div>
+          <div>
+            <div class="practica-text">💾 Guarda frecuentemente con Ctrl+S</div>
+            <div class="practica-sub">No esperes terminar para guardar. Un corte de luz puede hacerte perder horas de trabajo.</div>
+          </div>
+        </div>
+        <div class="practica-card">
+          <div class="practica-num">3</div>
+          <div>
+            <div class="practica-text">📊 Usa la primera fila como encabezados</div>
+            <div class="practica-sub">Fila 1: Nombre, Apellido, Fecha, Monto... Los encabezados permiten filtrar y ordenar correctamente.</div>
+          </div>
+        </div>
+        <div class="practica-card">
+          <div class="practica-num">4</div>
+          <div>
+            <div class="practica-text">🚫 No mezcles tipos de datos en una columna</div>
+            <div class="practica-sub">Una columna debe tener solo un tipo: fechas, números o texto. Mezclarlos rompe fórmulas y filtros.</div>
+          </div>
+        </div>
+        <div class="practica-card">
+          <div class="practica-num">5</div>
+          <div>
+            <div class="practica-text">⬛ Evita celdas combinadas innecesariamente</div>
+            <div class="practica-sub">Las celdas combinadas dificultan ordenar, filtrar y usar tablas dinámicas. Úsalas solo para títulos.</div>
+          </div>
+        </div>
+        <div class="practica-card">
+          <div class="practica-num">6</div>
+          <div>
+            <div class="practica-text">🎨 Usa colores con moderación y significado</div>
+            <div class="practica-sub">Asigna un significado claro: verde = ok, rojo = problema, amarillo = revisar. Sé consistente.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 13 — RESUMEN
+       ============================================================ -->
+  <div class="slide slide-light" id="slide-13" data-slide="13">
+    <div class="slide-inner">
+      <div class="slide-num-watermark">13</div>
+      <div class="slide-header">
+        <div class="label">Lo que aprendimos hoy</div>
+        <h2>Resumen de la Clase 1</h2>
+      </div>
+      <div class="grid-3 stagger" style="margin-bottom:20px;">
+        <div class="resumen-card">
+          <div class="resumen-icon">📗</div>
+          <div class="resumen-term">Interfaz de Excel</div>
+          <div class="resumen-def">Barra de título, Ribbon, Cuadro de nombres, Barra de fórmulas, Celdas, Hojas y Barra de estado.</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-icon">📦</div>
+          <div class="resumen-term">Libro, Hoja, Celda</div>
+          <div class="resumen-def">El libro contiene hojas. Las hojas tienen celdas. Una celda se identifica con columna + fila: B5.</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-icon">🔢</div>
+          <div class="resumen-term">Tipos de Datos</div>
+          <div class="resumen-def">Número, Texto, Fecha, Fórmula y Booleano. Excel detecta el tipo automáticamente.</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-icon">⌨️</div>
+          <div class="resumen-term">Navegación</div>
+          <div class="resumen-def">Ctrl+Inicio/Fin, F2 para editar, Enter/Tab para confirmar, Escape para cancelar.</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-icon">💾</div>
+          <div class="resumen-term">Guardar Archivos</div>
+          <div class="resumen-def">.xlsx para trabajo, .csv para intercambio, .pdf para compartir. Ctrl+S siempre.</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-icon">✅</div>
+          <div class="resumen-term">Buenas Prácticas</div>
+          <div class="resumen-def">Nombres descriptivos, encabezados en fila 1, un tipo de dato por columna, guardar frecuente.</div>
+        </div>
+      </div>
+
+      <div class="curso-progress-section stagger">
+        <div class="curso-prog-header">
+          <span>Progreso del Módulo 4</span>
+          <span class="curso-prog-count">1 / 8 clases completadas</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-bar-fill" id="prog-bar-fill"></div>
+        </div>
+        <div class="prog-classes">
+          <span class="prog-class done">Clase 1 ✓</span>
+          <span class="prog-class pending">Clase 2</span>
+          <span class="prog-class pending">Clase 3</span>
+          <span class="prog-class pending">Clase 4</span>
+          <span class="prog-class pending">Clase 5</span>
+          <span class="prog-class pending">Clase 6</span>
+          <span class="prog-class pending">Clase 7</span>
+          <span class="prog-class pending">Clase 8</span>
+        </div>
+      </div>
+
+      <div class="siguiente-clase stagger" onclick="irASlide(13)">
+        <div>
+          <div class="sig-label">A continuación</div>
+          <div class="sig-title">Clase 2 — Datos y Formato</div>
+        </div>
+        <div class="sig-arrow">→</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 14 — CIERRE
+       ============================================================ -->
+  <div class="slide slide-dark" id="slide-14" data-slide="14">
+    <svg class="portada-bg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <defs>
+        <pattern id="cellgrid2" width="64" height="24" patternUnits="userSpaceOnUse">
+          <rect width="64" height="24" fill="none" stroke="#217346" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect x="32" y="24" width="100%" height="100%" fill="url(#cellgrid2)"/>
+      <line x1="32" y1="0" x2="32" y2="100%" stroke="#217346" stroke-width="1" opacity="0.3"/>
+    </svg>
+
+    <div class="cierre-content stagger">
+      <div class="cierre-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+      <div class="cierre-badge">🎉 ¡Clase 1 completada!</div>
+      <h2 class="cierre-titulo">
+        ¡Excelente<br>trabajo hoy!
+      </h2>
+      <p class="cierre-mensaje">
+        Has aprendido la base de Excel: la interfaz, los conceptos fundamentales, los tipos de datos y cómo organizarte desde el inicio. ¡Esto es solo el comienzo!
+      </p>
+      <div class="portada-line"></div>
+      <div class="cierre-next" onclick="alert('¡Hasta la próxima clase!')">
+        <span>Clase 2 — Datos y Formato</span>
+        <span>→</span>
+      </div>
+      <p style="font-size:12px;color:rgba(247,248,252,0.3);font-family:var(--font-mono);margin-top:8px;">Módulo 4 · Curso Microsoft Excel · Clases Avanza</p>
+    </div>
+  </div>
+
+</div><!-- /slides-wrapper -->
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="nav-inferior">
+  <button class="nav-btn" id="btn-prev" onclick="anterior()" title="Anterior (←)" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+  </button>
+
+  <div class="puntos" id="puntos-container"></div>
+
+  <span class="contador" id="contador-display">1 / 14</span>
+
+  <button class="nav-btn" id="btn-next" onclick="siguiente()" title="Siguiente (→)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </button>
+</nav>
+
+<script>
+/* ============================================================
+   SLIDE SYSTEM
+   ============================================================ */
+let slideActual = 0;
+const totalSlides = 14;
+
+function irASlide(n) {
+  if (n < 0 || n >= totalSlides) return;
+
+  const slides = document.querySelectorAll('.slide');
+  const puntos = document.querySelectorAll('.punto');
+
+  // Exit current
+  const current = slides[slideActual];
+  current.classList.remove('active');
+  current.classList.add('exit');
+  setTimeout(() => {
+    current.classList.remove('exit');
+    current.style.display = 'none';
+  }, 280);
+
+  slideActual = n;
+
+  // Enter new
+  const next = slides[slideActual];
+  next.style.display = '';
+  // Force reflow
+  void next.offsetWidth;
+  next.classList.add('active');
+
+  // Scroll to top
+  next.scrollTop = 0;
+
+  // Update dots
+  puntos.forEach((p, i) => {
+    p.classList.toggle('active', i === slideActual);
+  });
+
+  // Update counter
+  document.getElementById('contador-display').textContent = (slideActual + 1) + ' / ' + totalSlides;
+
+  // Update progress bar
+  const pct = ((slideActual + 1) / totalSlides * 100).toFixed(2);
+  document.getElementById('barra-fill').style.width = pct + '%';
+
+  // Nav button states
+  document.getElementById('btn-prev').disabled = slideActual === 0;
+  document.getElementById('btn-next').disabled = slideActual === totalSlides - 1;
+
+  // Re-animate stagger elements
+  const staggerEls = next.querySelectorAll('.stagger > *');
+  staggerEls.forEach(el => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+
+  // Special: animate progress bar on slide 13
+  if (slideActual === 12) {
+    setTimeout(() => {
+      const fill = document.getElementById('prog-bar-fill');
+      if (fill) fill.style.width = '12.5%';
+    }, 600);
+  }
+}
+
+function siguiente() { irASlide(slideActual + 1); }
+function anterior() { irASlide(slideActual - 1); }
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault();
+    siguiente();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    anterior();
+  }
+});
+
+/* ============================================================
+   BUILD DOTS
+   ============================================================ */
+function buildDots() {
+  const container = document.getElementById('puntos-container');
+  container.innerHTML = '';
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'punto' + (i === 0 ? ' active' : '');
+    dot.title = 'Slide ' + (i + 1);
+    dot.addEventListener('click', () => irASlide(i));
+    container.appendChild(dot);
+  }
+}
+
+/* ============================================================
+   SLIDE 4 — ZONE DATA & INTERACTION
+   ============================================================ */
+const zoneData = {
+  titulo: {
+    color: 'var(--z1)',
+    label: 'Barra de Título',
+    title: 'Barra de Título',
+    desc: 'Muestra el nombre del archivo actual y el nombre de la aplicación "Excel". También contiene los botones de minimizar, maximizar y cerrar la ventana.',
+    tip: '💡 Si ves un asterisco (*) junto al nombre, hay cambios sin guardar.'
+  },
+  ribbon: {
+    color: 'var(--z2)',
+    label: 'Cinta de Opciones',
+    title: 'Cinta de Opciones (Ribbon)',
+    desc: 'La barra de herramientas principal. Está organizada en fichas (Inicio, Insertar, Fórmulas, Datos, etc.) y cada una tiene grupos de comandos relacionados.',
+    tip: '💡 Presiona Alt para activar los accesos de teclado del Ribbon.'
+  },
+  nombre: {
+    color: 'var(--z3)',
+    label: 'Cuadro de Nombres',
+    title: 'Cuadro de Nombres',
+    desc: 'Muestra la referencia (dirección) de la celda activa, como A1 o B5. También puedes escribir aquí una dirección para navegar directamente a esa celda.',
+    tip: '💡 Escribe A1 aquí y presiona Enter para ir a esa celda.'
+  },
+  formula: {
+    color: 'var(--z4)',
+    label: 'Barra de Fórmulas',
+    title: 'Barra de Fórmulas',
+    desc: 'Muestra el contenido real de la celda activa. Si la celda tiene una fórmula, aquí verás =SUMA(A1:A10) aunque en la celda se muestre el resultado 100.',
+    tip: '💡 Haz clic aquí para editar el contenido de la celda.'
+  },
+  colheaders: {
+    color: 'var(--z5)',
+    label: 'Encabezados de Columna',
+    title: 'Encabezados de Columna',
+    desc: 'Las letras (A, B, C...) que identifican cada columna. Excel tiene 16,384 columnas (A hasta XFD). Al hacer clic, seleccionas toda la columna.',
+    tip: '💡 Haz clic en una letra para seleccionar toda la columna.'
+  },
+  rowheaders: {
+    color: 'var(--z6)',
+    label: 'Encabezados de Fila',
+    title: 'Encabezados de Fila',
+    desc: 'Los números (1, 2, 3...) que identifican cada fila. Excel tiene 1,048,576 filas. Al hacer clic, seleccionas toda la fila.',
+    tip: '💡 Haz clic en un número para seleccionar toda la fila.'
+  },
+  celda: {
+    color: 'var(--z7)',
+    label: 'Celda Activa',
+    title: 'Celda Activa',
+    desc: 'La celda seleccionada actualmente, resaltada con un borde verde. Es donde se ingresarán los datos al escribir. Su dirección aparece en el Cuadro de Nombres.',
+    tip: '💡 La celda activa muestra su contenido en la Barra de Fórmulas.'
+  },
+  sheets: {
+    color: 'var(--z8)',
+    label: 'Pestañas de Hoja',
+    title: 'Pestañas de Hoja',
+    desc: 'Ubicadas en la parte inferior, permiten navegar entre las diferentes hojas del libro. Haz clic derecho para renombrar, agregar, eliminar o mover hojas.',
+    tip: '💡 Doble clic en una pestaña para renombrarla.'
+  },
+  status: {
+    color: 'var(--z9)',
+    label: 'Barra de Estado',
+    title: 'Barra de Estado',
+    desc: 'Barra verde en la parte inferior que muestra información contextual: suma, promedio, recuento de las celdas seleccionadas y el nivel de zoom actual.',
+    tip: '💡 Haz clic derecho en la barra de estado para personalizar qué muestra.'
+  }
+};
+
+let activeZone = null;
+
+function selectZone(zoneId) {
+  const data = zoneData[zoneId];
+  if (!data) return;
+
+  // Remove previous highlight
+  if (activeZone) {
+    const prevEl = document.getElementById('ez-' + activeZone) ||
+                   document.getElementById('ez-' + activeZone + 's') ||
+                   document.getElementById('ez-colheaders') ||
+                   document.getElementById('ez-rowheader');
+    document.querySelectorAll('.ez.highlighted').forEach(el => {
+      el.classList.remove('highlighted');
+      el.style.color = '';
+    });
+  }
+
+  // Highlight new zone
+  const idMap = {
+    titulo: 'ez-titulo',
+    ribbon: 'ez-ribbon',
+    nombre: 'ez-nombre',
+    formula: 'ez-formula',
+    colheaders: 'ez-colheaders',
+    rowheaders: 'ez-rowheader',
+    celda: 'ez-celda',
+    sheets: 'ez-sheetTabs',
+    status: 'ez-statusBar'
+  };
+  const el = document.getElementById(idMap[zoneId]);
+  if (el) {
+    el.classList.add('highlighted');
+    el.style.color = data.color;
+    el.style.outlineColor = data.color;
+  }
+
+  activeZone = zoneId;
+
+  // Update panel
+  document.getElementById('panel-hint').style.display = 'none';
+  const content = document.getElementById('panel-content');
+  content.classList.add('visible');
+
+  const lbl = document.getElementById('panel-label');
+  lbl.textContent = data.label;
+  lbl.style.background = data.color + '22';
+  lbl.style.color = data.color;
+
+  document.getElementById('panel-title').textContent = data.title;
+  document.getElementById('panel-desc').textContent = data.desc;
+  document.getElementById('panel-tip').textContent = data.tip;
+}
+
+/* ============================================================
+   SLIDE 10 — QUIZ
+   ============================================================ */
+const quizPreguntas = [
+  {
+    text: 'Muestra la dirección de la celda activa, como A1',
+    options: ['Barra de fórmulas', 'Cuadro de nombres', 'Barra de estado', 'Barra de título'],
+    correct: 1
+  },
+  {
+    text: 'Contiene las fichas: Inicio, Insertar, Fórmulas...',
+    options: ['Barra de menú', 'Panel de tareas', 'Cinta de opciones', 'Barra de herramientas'],
+    correct: 2
+  },
+  {
+    text: 'Donde escribes o editas el contenido de una celda',
+    options: ['Cuadro de nombres', 'Barra de estado', 'Cinta de opciones', 'Barra de fórmulas'],
+    correct: 3
+  },
+  {
+    text: 'Letra que identifica una columna vertical',
+    options: ['Número de fila', 'Encabezado de columna', 'Etiqueta de celda', 'Índice de hoja'],
+    correct: 1
+  },
+  {
+    text: 'Pestaña al fondo que permite cambiar entre hojas',
+    options: ['Marcador de libro', 'Vista de hoja', 'Pestaña de hoja', 'Panel de navegación'],
+    correct: 2
+  }
+];
+
+let quizEstado = {
+  preguntaActual: 0,
+  respuestas: Array(5).fill(null),
+  seleccion: null,
+  comprobado: false,
+  correctas: 0
+};
+
+function renderQuiz() {
+  const q = quizPreguntas[quizEstado.preguntaActual];
+  document.getElementById('quiz-q-num').textContent =
+    'Pregunta ' + (quizEstado.preguntaActual + 1) + ' de 5';
+  document.getElementById('quiz-q-text').textContent = q.text;
+
+  const optsEl = document.getElementById('quiz-options');
+  optsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (quizEstado.comprobado) return;
+      quizEstado.seleccion = i;
+      document.querySelectorAll('.quiz-opt').forEach(b => b.style.borderColor = '');
+      btn.style.borderColor = 'var(--green-main)';
+      btn.style.background = 'var(--green-pale)';
+    });
+    optsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback';
+  fb.textContent = '';
+
+  quizEstado.seleccion = null;
+  quizEstado.comprobado = false;
+
+  document.getElementById('quiz-check-btn').style.display = '';
+  document.getElementById('quiz-check-btn').disabled = false;
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  document.getElementById('quiz-result-btn').style.display = 'none';
+
+  // Update dots
+  updateQuizDots();
+}
+
+function checkQuizAnswer() {
+  if (quizEstado.seleccion === null) {
+    alert('Por favor selecciona una opción.');
+    return;
+  }
+  const q = quizPreguntas[quizEstado.preguntaActual];
+  const isCorrect = quizEstado.seleccion === q.correct;
+  quizEstado.comprobado = true;
+  quizEstado.respuestas[quizEstado.preguntaActual] = isCorrect;
+  if (isCorrect) quizEstado.correctas++;
+
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    btn.style.borderColor = '';
+    btn.style.background = '';
+    if (i === q.correct) btn.classList.add('correct');
+    if (i === quizEstado.seleccion && !isCorrect) btn.classList.add('incorrect');
+  });
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'ok' : 'fail');
+  fb.textContent = isCorrect
+    ? '✅ ¡Correcto! ' + q.options[q.correct] + ' es la respuesta correcta.'
+    : '❌ Incorrecto. La respuesta correcta es: ' + q.options[q.correct] + '.';
+
+  document.getElementById('quiz-score').textContent = quizEstado.correctas;
+  document.getElementById('quiz-check-btn').style.display = 'none';
+
+  updateQuizDots();
+
+  if (quizEstado.preguntaActual < quizPreguntas.length - 1) {
+    document.getElementById('quiz-next-btn').style.display = '';
+  } else {
+    document.getElementById('quiz-result-btn').style.display = '';
+  }
+}
+
+function nextQuizQuestion() {
+  quizEstado.preguntaActual++;
+  renderQuiz();
+}
+
+function showQuizResult() {
+  const score = quizEstado.correctas;
+  document.getElementById('quiz-final-score').textContent = score + '/5';
+  let msg = '';
+  if (score === 5) msg = '¡Perfecto! Dominas la interfaz.';
+  else if (score >= 3) msg = '¡Buen trabajo! Sigue practicando.';
+  else msg = 'Revisa las zonas y vuelve a intentarlo.';
+  document.getElementById('quiz-final-msg').textContent = msg;
+
+  document.getElementById('quiz-resultado').classList.add('show');
+  document.getElementById('quiz-check-btn').style.display = 'none';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  document.getElementById('quiz-result-btn').style.display = 'none';
+
+  updateQuizDots();
+}
+
+function resetQuiz() {
+  quizEstado = {
+    preguntaActual: 0,
+    respuestas: Array(5).fill(null),
+    seleccion: null,
+    comprobado: false,
+    correctas: 0
+  };
+  document.getElementById('quiz-score').textContent = '0';
+  document.getElementById('quiz-resultado').classList.remove('show');
+  buildQuizDots();
+  renderQuiz();
+}
+
+function buildQuizDots() {
+  const container = document.getElementById('quiz-dots');
+  container.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot' + (i === 0 ? ' active' : '');
+    dot.id = 'qdot-' + i;
+    dot.textContent = i + 1;
+    container.appendChild(dot);
+  }
+}
+
+function updateQuizDots() {
+  for (let i = 0; i < 5; i++) {
+    const dot = document.getElementById('qdot-' + i);
+    if (!dot) continue;
+    dot.className = 'q-dot';
+    if (quizEstado.respuestas[i] === true) dot.classList.add('done-ok');
+    else if (quizEstado.respuestas[i] === false) dot.classList.add('done-fail');
+    else if (i === quizEstado.preguntaActual) dot.classList.add('active');
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  buildDots();
+  buildQuizDots();
+  renderQuiz();
+
+  // Ensure first slide is showing
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s, i) => {
+    if (i !== 0) s.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>

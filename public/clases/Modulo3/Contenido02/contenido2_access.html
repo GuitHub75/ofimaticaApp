@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contenido — Entidades, Relaciones y Normalización | Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azul-primario: #2563eb;
+            --azul-oscuro: #1e40af;
+            --azul-claro: #dbeafe;
+            --azul-suave: #eff6ff;
+            --gris-50: #f8fafc;
+            --gris-100: #f1f5f9;
+            --gris-200: #e2e8f0;
+            --gris-300: #cbd5e1;
+            --gris-500: #64748b;
+            --gris-700: #334155;
+            --gris-800: #1e293b;
+            --gris-900: #0f172a;
+            --blanco: #ffffff;
+            --verde: #10b981;
+            --naranja: #f59e0b;
+            --rojo: #ef4444;
+            --morado: #8b5cf6;
+            --teal: #0d9488;
+            --fuente-principal: 'Inter', sans-serif;
+            --fuente-codigo: 'Fira Code', monospace;
+            --espaciado-seccion: 5rem;
+            --radio-borde: 12px;
+            --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --sombra-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            --transicion: all 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
+
+        body {
+            font-family: var(--fuente-principal);
+            line-height: 1.7;
+            color: var(--gris-800);
+            background-color: var(--blanco);
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gris-200);
+            z-index: 1000;
+            padding: 0 2rem;
+        }
+
+        .nav-contenedor {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--azul-primario);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-enlaces {
+            display: flex;
+            list-style: none;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-enlaces a {
+            text-decoration: none;
+            color: var(--gris-700);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            transition: var(--transicion);
+            white-space: nowrap;
+        }
+
+        .nav-enlaces a:hover {
+            color: var(--azul-primario);
+            background-color: var(--azul-suave);
+        }
+
+        /* HEADER */
+        header {
+            margin-top: 70px;
+            background: linear-gradient(135deg, #0d9488 0%, #2563eb 50%, #7c3aed 100%);
+            color: var(--blanco);
+            padding: 5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        header p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            max-width: 650px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        .header-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* LAYOUT */
+        .contenedor {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: var(--espaciado-seccion) 0;
+        }
+
+        .fondo-gris {
+            background-color: var(--gris-50);
+        }
+
+        .fondo-azul {
+            background-color: var(--azul-suave);
+        }
+
+        .fondo-teal {
+            background-color: #f0fdfa;
+        }
+
+        .titulo-seccion {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .titulo-seccion h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gris-900);
+            margin-bottom: 0.75rem;
+        }
+
+        .titulo-seccion .emoji-titulo {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .titulo-seccion p {
+            color: var(--gris-500);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .linea-decorativa {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--teal), var(--azul-primario));
+            border-radius: 2px;
+            margin: 1rem auto 0;
+        }
+
+        /* TARJETAS */
+        .grid-tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            padding: 2rem;
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            transition: var(--transicion);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--sombra-lg);
+            border-color: var(--azul-primario);
+        }
+
+        .tarjeta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--teal), var(--azul-primario));
+        }
+
+        .tarjeta-verde::before {
+            background: var(--verde);
+        }
+
+        .tarjeta-naranja::before {
+            background: var(--naranja);
+        }
+
+        .tarjeta-morada::before {
+            background: var(--morado);
+        }
+
+        .tarjeta-roja::before {
+            background: var(--rojo);
+        }
+
+        .tarjeta-teal::before {
+            background: var(--teal);
+        }
+
+        .tarjeta .icono {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .tarjeta h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gris-900);
+            margin-bottom: 0.75rem;
+        }
+
+        .tarjeta p {
+            color: var(--gris-500);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* INFO BOX */
+        .info-box {
+            background: var(--azul-suave);
+            border: 1px solid var(--azul-claro);
+            border-left: 4px solid var(--azul-primario);
+            border-radius: var(--radio-borde);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .info-box h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box p {
+            color: var(--gris-700);
+            font-size: 0.95rem;
+        }
+
+        .info-box-verde {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            border-left-color: var(--verde);
+        }
+
+        .info-box-verde h4 {
+            color: #065f46;
+        }
+
+        .info-box-naranja {
+            background: #fffbeb;
+            border-color: #fde68a;
+            border-left-color: var(--naranja);
+        }
+
+        .info-box-naranja h4 {
+            color: #92400e;
+        }
+
+        .info-box-rojo {
+            background: #fef2f2;
+            border-color: #fecaca;
+            border-left-color: var(--rojo);
+        }
+
+        .info-box-rojo h4 {
+            color: #991b1b;
+        }
+
+        .info-box-teal {
+            background: #f0fdfa;
+            border-color: #99f6e4;
+            border-left-color: var(--teal);
+        }
+
+        .info-box-teal h4 {
+            color: #134e4a;
+        }
+
+        /* HIGHLIGHT */
+        .highlight {
+            background: var(--azul-claro);
+            color: var(--azul-oscuro);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .highlight-verde {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        .highlight-naranja {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .highlight-rojo {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .highlight-morado {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        /* TABLAS */
+        .tabla-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra);
+        }
+
+        .tabla-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .tabla-wrapper th {
+            background: var(--azul-primario);
+            color: var(--blanco);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .tabla-wrapper td {
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid var(--gris-200);
+            background: var(--blanco);
+        }
+
+        .tabla-wrapper tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tabla-wrapper tr:hover td {
+            background: var(--gris-50);
+        }
+
+        .pk-badge {
+            background: var(--naranja);
+            color: var(--blanco);
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .fk-badge {
+            background: var(--morado);
+            color: var(--blanco);
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .tabla-header-verde th {
+            background: var(--verde);
+        }
+
+        .tabla-header-naranja th {
+            background: var(--naranja);
+        }
+
+        .tabla-header-morada th {
+            background: var(--morado);
+        }
+
+        .tabla-header-teal th {
+            background: var(--teal);
+        }
+
+        /* FORMAS NORMALES */
+        .forma-normal-card {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            padding: 2rem;
+            box-shadow: var(--sombra);
+            border: 2px solid var(--gris-200);
+            margin-bottom: 2rem;
+            transition: var(--transicion);
+        }
+
+        .forma-normal-card:hover {
+            border-color: var(--azul-primario);
+            box-shadow: var(--sombra-lg);
+        }
+
+        .fn-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--azul-primario), var(--teal));
+            color: var(--blanco);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .fn-verde {
+            background: linear-gradient(135deg, var(--verde), var(--teal));
+        }
+
+        .fn-naranja {
+            background: linear-gradient(135deg, var(--naranja), #f97316);
+        }
+
+        .fn-morada {
+            background: linear-gradient(135deg, var(--morado), #7c3aed);
+        }
+
+        .forma-normal-card h3 {
+            font-size: 1.3rem;
+            color: var(--gris-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .forma-normal-card .regla {
+            color: var(--gris-700);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--gris-50);
+            border-radius: 8px;
+            border-left: 3px solid var(--azul-primario);
+        }
+
+        /* COMPARACIÓN ANTES/DESPUÉS */
+        .comparacion {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        @media (max-width: 700px) {
+            .comparacion {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comp-antes {
+            border: 2px solid var(--rojo);
+            border-radius: var(--radio-borde);
+            overflow: hidden;
+        }
+
+        .comp-despues {
+            border: 2px solid var(--verde);
+            border-radius: var(--radio-borde);
+            overflow: hidden;
+        }
+
+        .comp-header {
+            padding: 0.75rem 1rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comp-header-antes {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .comp-header-despues {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        /* HERRAMIENTAS ER */
+        .herramientas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .herramienta-card {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            padding: 1.75rem;
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            transition: var(--transicion);
+            text-align: center;
+        }
+
+        .herramienta-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--sombra-lg);
+        }
+
+        .herramienta-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .herramienta-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gris-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .herramienta-card p {
+            font-size: 0.85rem;
+            color: var(--gris-500);
+            margin-bottom: 1rem;
+        }
+
+        .btn-herramienta {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transicion);
+        }
+
+        .btn-azul {
+            background: var(--azul-primario);
+            color: var(--blanco);
+        }
+
+        .btn-azul:hover {
+            background: var(--azul-oscuro);
+        }
+
+        .btn-verde {
+            background: var(--verde);
+            color: var(--blanco);
+        }
+
+        .btn-verde:hover {
+            background: #059669;
+        }
+
+        .btn-naranja {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-naranja:hover {
+            background: #d97706;
+        }
+
+        .btn-teal {
+            background: var(--teal);
+            color: var(--blanco);
+        }
+
+        .btn-teal:hover {
+            background: #0f766e;
+        }
+
+        /* EJERCICIOS */
+        .ejercicio-card {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            padding: 2rem;
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            margin-bottom: 1.5rem;
+            transition: var(--transicion);
+            position: relative;
+        }
+
+        .ejercicio-card:hover {
+            box-shadow: var(--sombra-lg);
+            border-color: var(--teal);
+        }
+
+        .ejercicio-numero {
+            position: absolute;
+            top: -14px;
+            left: 1.5rem;
+            background: linear-gradient(135deg, var(--teal), var(--azul-primario));
+            color: var(--blanco);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+        }
+
+        .ejercicio-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gris-900);
+            margin-bottom: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .ejercicio-card p {
+            color: var(--gris-700);
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tipo-ejercicio {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .tipo-normalizacion {
+            background: #dbeafe;
+            color: var(--azul-oscuro);
+        }
+
+        .tipo-diagrama {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .tipo-practica {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        .tipo-analisis {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* TABLA DATOS EJEMPLO */
+        .tabla-problema {
+            border: 2px dashed var(--rojo);
+            border-radius: var(--radio-borde);
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .tabla-problema-header {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* PASOS */
+        .pasos-normalizacion {
+            counter-reset: paso;
+            list-style: none;
+            padding: 0;
+        }
+
+        .pasos-normalizacion li {
+            counter-increment: paso;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            transition: var(--transicion);
+        }
+
+        .pasos-normalizacion li:hover {
+            border-color: var(--teal);
+        }
+
+        .pasos-normalizacion li::before {
+            content: counter(paso);
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--teal);
+            color: var(--blanco);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .pasos-normalizacion li div h4 {
+            font-size: 1rem;
+            color: var(--gris-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .pasos-normalizacion li div p {
+            font-size: 0.9rem;
+            color: var(--gris-500);
+        }
+
+        /* DIAGRAMA ER VISUAL */
+        .er-container {
+            background: var(--blanco);
+            border: 2px dashed var(--gris-300);
+            border-radius: var(--radio-borde);
+            padding: 2.5rem 1.5rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .er-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: nowrap;
+            min-width: 600px;
+        }
+
+        .er-entidad {
+            border-radius: 10px;
+            padding: 1.2rem 1.5rem;
+            min-width: 150px;
+            text-align: center;
+            color: var(--blanco);
+            font-weight: 600;
+            box-shadow: var(--sombra);
+            position: relative;
+        }
+
+        .er-entidad h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .er-atrib {
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            margin: 0.15rem 0;
+            display: block;
+        }
+
+        .er-atrib-pk {
+            text-decoration: underline;
+            font-weight: 700;
+        }
+
+        .er-azul {
+            background: linear-gradient(135deg, var(--azul-primario), var(--azul-oscuro));
+        }
+
+        .er-verde {
+            background: linear-gradient(135deg, var(--verde), #059669);
+        }
+
+        .er-morado {
+            background: linear-gradient(135deg, var(--morado), #7c3aed);
+        }
+
+        .er-teal {
+            background: linear-gradient(135deg, var(--teal), #0f766e);
+        }
+
+        .er-naranja {
+            background: linear-gradient(135deg, var(--naranja), #d97706);
+        }
+
+        .er-conector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+
+        .er-linea {
+            width: 50px;
+            height: 3px;
+            background: var(--gris-300);
+        }
+
+        .er-rombo {
+            width: 100px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .er-rombo::before {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: var(--naranja);
+            transform: rotate(45deg);
+            border-radius: 5px;
+            z-index: 0;
+        }
+
+        .er-rombo span {
+            position: relative;
+            z-index: 1;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--blanco);
+            text-align: center;
+        }
+
+        .er-cardinalidad {
+            font-size: 0.72rem;
+            color: var(--gris-500);
+            font-weight: 700;
+            font-family: var(--fuente-codigo);
+            margin: 2px 0;
+        }
+
+        /* BOTONES */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transicion);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primario {
+            background: var(--azul-primario);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover {
+            background: var(--azul-oscuro);
+            transform: translateY(-2px);
+            box-shadow: var(--sombra);
+        }
+
+        .btn-secundario {
+            background: var(--gris-100);
+            color: var(--gris-700);
+            border: 1px solid var(--gris-300);
+        }
+
+        .btn-secundario:hover {
+            background: var(--gris-200);
+            transform: translateY(-2px);
+        }
+
+        .botones-grupo {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        /* UTILS */
+        .texto-centro {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 1rem;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 2rem;
+        }
+
+        /* SIMBOLOGÍA ER */
+        .simbologia-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .simbolo-card {
+            background: var(--blanco);
+            border: 1px solid var(--gris-200);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: var(--sombra);
+        }
+
+        .simbolo-figura {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .simbolo-card h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gris-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .simbolo-card p {
+            font-size: 0.8rem;
+            color: var(--gris-500);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--gris-900);
+            color: var(--gris-300);
+            padding: 3rem 2rem 1.5rem;
+        }
+
+        .footer-contenido {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-col h4 {
+            color: var(--blanco);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .footer-col p {
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-col ul li a {
+            color: var(--gris-300);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transicion);
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--blanco);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--gris-700);
+            padding-top: 1.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--gris-500);
+        }
+
+        /* PROGRESS TRACKER */
+        .progreso-clase {
+            background: var(--azul-suave);
+            border: 1px solid var(--azul-claro);
+            border-radius: var(--radio-borde);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .progreso-clase h4 {
+            color: var(--azul-oscuro);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .progreso-items {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .progreso-item {
+            background: var(--blanco);
+            border: 2px solid var(--gris-200);
+            border-radius: 8px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gris-500);
+        }
+
+        .progreso-item.activo {
+            border-color: var(--teal);
+            background: #f0fdfa;
+            color: var(--teal);
+        }
+
+        .progreso-item.completado {
+            border-color: var(--verde);
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        /* QUIZ INTERACTIVO */
+        .quiz-contenedor {
+            background: var(--blanco);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra);
+            border: 1px solid var(--gris-200);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--teal), var(--azul-primario));
+            color: var(--blanco);
+            padding: 1.5rem 2rem;
+        }
+
+        .quiz-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .quiz-header p {
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+
+        .quiz-body {
+            padding: 2rem;
+        }
+
+        .pregunta-quiz {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--gris-200);
+        }
+
+        .pregunta-quiz:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .pregunta-quiz p {
+            font-weight: 600;
+            color: var(--gris-900);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .opciones-quiz {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .opcion-quiz {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gris-200);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transicion);
+            background: var(--blanco);
+            text-align: left;
+            font-family: var(--fuente-principal);
+        }
+
+        .opcion-quiz:hover {
+            border-color: var(--teal);
+            background: #f0fdfa;
+        }
+
+        .opcion-quiz.correcta {
+            border-color: var(--verde);
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        .opcion-quiz.incorrecta {
+            border-color: var(--rojo);
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .quiz-resultado {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .quiz-btn {
+            padding: 0.75rem 2rem;
+            background: var(--teal);
+            color: var(--blanco);
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transicion);
+        }
+
+        .quiz-btn:hover {
+            background: #0f766e;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-enlaces {
+                display: none;
+            }
+
+            .er-diagram {
+                min-width: 400px;
+            }
+        }
+    </style>
+</head>
+
+<body id="inicio">
+
+    <!-- NAVEGACIÓN -->
+    <nav>
+        <div class="nav-contenedor">
+            <a href="#inicio" class="nav-logo">🗄️ <span>BD & Access</span> <small
+                    style="font-weight:400;color:var(--gris-500);">Contenido</small></a>
+            <ul class="nav-enlaces">
+                <li><a href="#repaso">🔁 Repaso</a></li>
+                <li><a href="#entidades">🧩 Entidades</a></li>
+                <li><a href="#normalizacion">📐 Normalización</a></li>
+                <li><a href="#fn1">1FN</a></li>
+                <li><a href="#fn2">2FN</a></li>
+                <li><a href="#fn3">3FN</a></li>
+                <li><a href="#diagramas">🔗 Diagramas ER</a></li>
+                <li><a href="#herramientas">🛠️ Herramientas</a></li>
+                <li><a href="#ejercicios">✏️ Ejercicios</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header>
+        <h1>📐 Contenido 2 — Entidades, Relaciones y Normalización</h1>
+        <p>Aprenderemos a identificar entidades, entender sus relaciones y organizar bien la información antes de
+            construir cualquier base de datos.</p>
+        <div class="header-badges">
+            <span class="badge">🧩 Entidades y Atributos</span>
+            <span class="badge">🔗 Relaciones y Cardinalidad</span>
+            <span class="badge">📐 Normalización (1FN, 2FN, 3FN)</span>
+            <span class="badge">🛠️ Diagramas con draw.io</span>
+            <span class="badge">✏️ 10 Ejercicios prácticos</span>
+        </div>
+    </header>
+
+    <!-- ===========================
+     REPASO DE CLASE ANTERIOR
+     =========================== -->
+    <section id="repaso" class="fondo-gris">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">🔁</span>
+                <h2>Repaso Rápido</h2>
+                <p>Antes de avanzar, recordemos los conceptos más importantes de la clase anterior.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="grid-tarjetas">
+                <div class="tarjeta tarjeta-azul">
+                    <span class="icono">🗄️</span>
+                    <h3>Base de Datos</h3>
+                    <p>Colección organizada de datos almacenados en <strong>tablas</strong>. En las próximas clases
+                        usaremos Access para crear y gestionar estas tablas de forma visual.</p>
+                </div>
+                <div class="tarjeta tarjeta-verde">
+                    <span class="icono">🔑</span>
+                    <h3>Clave Primaria (PK)</h3>
+                    <p>Campo único que identifica cada registro. Ej: <span class="highlight">id_cliente</span>. Nunca
+                        puede repetirse ni estar vacío en una tabla.</p>
+                </div>
+                <div class="tarjeta tarjeta-morada">
+                    <span class="icono">🔗</span>
+                    <h3>Clave Foránea (FK)</h3>
+                    <p>Campo que <strong>conecta</strong> dos tablas. Contiene el valor de la clave primaria de otra
+                        tabla, creando así una relación entre ellas.</p>
+                </div>
+                <div class="tarjeta tarjeta-naranja">
+                    <span class="icono">📊</span>
+                    <h3>Tipos de Relaciones</h3>
+                    <p><strong>1:1</strong> Una persona tiene un pasaporte.<br>
+                        <strong>1:N</strong> Un cliente tiene muchos pedidos.<br>
+                        <strong>N:M</strong> Muchos alumnos toman muchos cursos.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-box mt-2">
+                <h4>💡 ¿Por qué es importante organizar bien las tablas?</h4>
+                <p>Cuando diseñamos mal una base de datos, terminamos con <strong>datos repetidos, errores y dificultad
+                        para actualizar información</strong>. La normalización nos ayuda a evitar estos problemas antes
+                    de construir cualquier sistema. ¡De eso trata esta clase!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     ENTIDADES Y ATRIBUTOS
+     =========================== -->
+    <section id="entidades">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">🧩</span>
+                <h2>Entidades, Atributos y Relaciones</h2>
+                <p>Antes de diseñar cualquier base de datos, necesitamos identificar qué cosas vamos a guardar y cómo se
+                    conectan entre sí.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="grid-tarjetas">
+                <div class="tarjeta tarjeta-azul">
+                    <span class="icono">📦</span>
+                    <h3>¿Qué es una Entidad?</h3>
+                    <p>Es cualquier <strong>"cosa"</strong> del mundo real sobre la que queremos guardar información. Se
+                        convierte en una <strong>tabla</strong> en nuestra base de datos.</p>
+                    <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+                        <span class="highlight">CLIENTE</span>
+                        <span class="highlight">PRODUCTO</span>
+                        <span class="highlight">EMPLEADO</span>
+                        <span class="highlight">FACTURA</span>
+                        <span class="highlight">ALUMNO</span>
+                    </div>
+                </div>
+                <div class="tarjeta tarjeta-verde">
+                    <span class="icono">🏷️</span>
+                    <h3>¿Qué son los Atributos?</h3>
+                    <p>Son las <strong>características</strong> o datos que guardamos de cada entidad. Se convierten en
+                        los <strong>campos (columnas)</strong> de la tabla.</p>
+                    <p style="margin-top:0.75rem;font-size:0.85rem;">Ej: La entidad <span
+                            class="highlight">CLIENTE</span> tiene atributos: <em>nombre, apellido, teléfono,
+                            email</em>.</p>
+                </div>
+                <div class="tarjeta tarjeta-teal">
+                    <span class="icono">🔗</span>
+                    <h3>¿Qué es una Relación?</h3>
+                    <p>Es el <strong>vínculo</strong> que existe entre dos entidades. Describe cómo se relacionan entre
+                        sí.</p>
+                    <p style="margin-top:0.75rem;font-size:0.85rem;">Ej: Un <span class="highlight">CLIENTE</span>
+                        <em>"realiza"</em> un <span class="highlight">PEDIDO</span>. La palabra del medio ("realiza") es
+                        el nombre de la relación.
+                    </p>
+                </div>
+            </div>
+
+            <!-- IDENTIFICANDO ENTIDADES -->
+            <h3 class="texto-centro mt-2 mb-2" style="font-size: 1.2rem; color: var(--gris-900);">🔍 ¿Cómo identificar
+                entidades en un problema real?</h3>
+
+            <div class="info-box-teal info-box">
+                <h4>💡 Truco práctico: buscá los SUSTANTIVOS</h4>
+                <p>En el enunciado de un problema, los <strong>sustantivos</strong> (personas, cosas, lugares,
+                    conceptos) suelen ser las entidades. Los <strong>verbos</strong> que los conectan suelen ser las
+                    relaciones.</p>
+            </div>
+
+            <div
+                style="background:var(--gris-50);border:1px solid var(--gris-200);border-radius:var(--radio-borde);padding:1.75rem;margin:1.5rem 0;">
+                <h4 style="color:var(--gris-900);margin-bottom:1rem;">📝 Ejemplo: "Una farmacia vende medicamentos a sus
+                    clientes. Cada venta tiene una fecha y un total."</h4>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
+                    <div
+                        style="background:var(--azul-suave);border:1px solid var(--azul-claro);border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:1.5rem;">💊</div>
+                        <strong style="color:var(--azul-oscuro);">MEDICAMENTO</strong><br>
+                        <small style="color:var(--gris-500);">(sustantivo → entidad)</small>
+                    </div>
+                    <div
+                        style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:1.5rem;">🧑</div>
+                        <strong style="color:#065f46;">CLIENTE</strong><br>
+                        <small style="color:var(--gris-500);">(sustantivo → entidad)</small>
+                    </div>
+                    <div
+                        style="background:#ede9fe;border:1px solid #ddd6fe;border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:1.5rem;">🧾</div>
+                        <strong style="color:#5b21b6;">VENTA</strong><br>
+                        <small style="color:var(--gris-500);">(sustantivo → entidad)</small>
+                    </div>
+                </div>
+                <p style="margin-top:1rem;font-size:0.88rem;color:var(--gris-500);">Las relaciones serían: CLIENTE
+                    <em>"realiza"</em> VENTA · VENTA <em>"incluye"</em> MEDICAMENTO.
+                </p>
+            </div>
+
+            <!-- ATRIBUTOS ESPECIALES -->
+            <h3 class="texto-centro mt-2 mb-2" style="font-size: 1.2rem; color: var(--gris-900);">⭐ Tipos de Atributos
+                importantes</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;">
+                <div class="info-box" style="margin:0;">
+                    <h4>🔑 Atributo Clave (PK)</h4>
+                    <p>Identifica de forma <strong>única</strong> a cada registro. No puede repetirse. En un diagrama ER
+                        se muestra <u>subrayado</u>.<br>Ej: <span class="highlight">id_cliente</span>, <span
+                            class="highlight">DNI</span></p>
+                </div>
+                <div class="info-box-verde info-box" style="margin:0;">
+                    <h4>📋 Atributo Simple</h4>
+                    <p>Tiene un solo valor y no se puede dividir más.<br>Ej: <span
+                            class="highlight highlight-verde">nombre</span>, <span
+                            class="highlight highlight-verde">precio</span>, <span
+                            class="highlight highlight-verde">fecha</span></p>
+                </div>
+                <div class="info-box-naranja info-box" style="margin:0;">
+                    <h4>🔗 Atributo Foráneo (FK)</h4>
+                    <p>Es la clave primaria de <strong>otra tabla</strong> que se pone aquí para crear el vínculo entre
+                        ambas.<br>Ej: <span class="highlight highlight-naranja">id_cliente</span> dentro de la tabla
+                        PEDIDO</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     ¿QUÉ ES NORMALIZACIÓN?
+     =========================== -->
+    <section id="normalizacion" class="fondo-gris">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">📐</span>
+                <h2>¿Qué es la Normalización?</h2>
+                <p>Un proceso para organizar mejor las tablas y evitar problemas al guardar información.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+                <div>
+                    <h3 style="color:var(--gris-900); margin-bottom: 1rem;">🎯 ¿Para qué sirve?</h3>
+                    <p style="color:var(--gris-700); margin-bottom: 1rem;">Imagina que tienes una tabla donde guardas en
+                        una misma celda el nombre y apellido del cliente, el producto y su precio, todo junto. ¿Qué pasa
+                        si ese producto cambia de precio? ¡Tendrías que cambiarlo en cientos de filas!</p>
+                    <p style="color:var(--gris-700);">La <strong>normalización</strong> divide la información en tablas
+                        bien organizadas, de modo que cada dato se guarda <em>una sola vez</em> en el lugar correcto.
+                    </p>
+
+                    <div class="info-box-teal info-box mt-1">
+                        <h4>✅ Ventajas de normalizar</h4>
+                        <p>
+                            🚫 Sin datos repetidos innecesariamente<br>
+                            🔄 Fácil de actualizar información<br>
+                            📦 Menos espacio ocupado<br>
+                            🐛 Menos errores e inconsistencias
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color:var(--gris-900); margin-bottom: 1rem;">⚠️ Problemas sin normalizar</h3>
+                    <div class="tabla-problema">
+                        <div class="tabla-problema-header">❌ Tabla PEDIDO sin normalizar (¡Problemática!)</div>
+                        <div style="overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                                <thead>
+                                    <tr style="background:#fee2e2;">
+                                        <th style="padding:0.5rem;border:1px solid #fca5a5;color:#991b1b;">id</th>
+                                        <th style="padding:0.5rem;border:1px solid #fca5a5;color:#991b1b;">cliente</th>
+                                        <th style="padding:0.5rem;border:1px solid #fca5a5;color:#991b1b;">tel_cliente
+                                        </th>
+                                        <th style="padding:0.5rem;border:1px solid #fca5a5;color:#991b1b;">producto</th>
+                                        <th style="padding:0.5rem;border:1px solid #fca5a5;color:#991b1b;">precio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">Ana López</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">555-1234</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">Laptop</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">$800</td>
+                                    </tr>
+                                    <tr style="background:#fff7f7;">
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">2</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;"><strong
+                                                style="color:var(--rojo);">Ana López</strong></td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;"><strong
+                                                style="color:var(--rojo);">555-1234</strong></td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">Mouse</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">$25</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">3</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">Carlos Ruiz</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">555-9876</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">Laptop</td>
+                                        <td style="padding:0.5rem;border:1px solid #fca5a5;">$800</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82rem;color:var(--rojo);margin-top:0.5rem;">☝️ Los datos de "Ana López" y
+                        "Laptop" se repiten. Si su teléfono cambia, hay que editarlo en múltiples filas.</p>
+                </div>
+            </div>
+
+            <!-- PASOS -->
+            <h3 class="texto-centro mt-2 mb-2" style="font-size: 1.3rem; color: var(--gris-900);">🪜 Las 3 Formas
+                Normales que vamos a ver</h3>
+            <ul class="pasos-normalizacion">
+                <li>
+                    <div>
+                        <h4>Primera Forma Normal (1FN) — "Una cosa por celda"</h4>
+                        <p>Cada campo debe tener UN solo valor. No puede haber listas ni datos repetidos en una misma
+                            columna.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Segunda Forma Normal (2FN) — "Cada dato en su tabla"</h4>
+                        <p>Todos los campos que no son clave deben depender COMPLETAMENTE de la clave primaria.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Tercera Forma Normal (3FN) — "Sin dependencias indirectas"</h4>
+                        <p>Los campos no deben depender entre sí. Si un campo lo puedes deducir de otro campo (que no es
+                            la PK), hay que separarlo.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===========================
+     PRIMERA FORMA NORMAL
+     =========================== -->
+    <section id="fn1" class="fondo-gris">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">1️⃣</span>
+                <h2>Primera Forma Normal (1FN)</h2>
+                <p>"Cada celda debe tener un único valor. Sin listas, sin datos pegados."</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="forma-normal-card">
+                <span class="fn-badge">📌 Regla</span>
+                <h3>¿Cómo saber si una tabla NO cumple la 1FN?</h3>
+                <div class="regla">
+                    ❌ Una celda tiene <strong>más de un valor</strong> (Ej: teléfonos: "555-1234, 555-9876")<br>
+                    ❌ Hay <strong>columnas repetidas</strong> para el mismo tipo de dato (teléfono1, teléfono2,
+                    teléfono3)
+                </div>
+                <p style="color:var(--gris-700);">La solución es <strong>crear una nueva tabla</strong> para el dato que
+                    se repite, vinculada con una clave foránea.</p>
+            </div>
+
+            <div class="comparacion">
+                <div class="comp-antes">
+                    <div class="comp-header comp-header-antes">❌ ANTES — No cumple 1FN</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:var(--gris-100);">
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">id_alumno</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">nombre</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        telefonos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">1</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">María Torres</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        555-1111, 555-2222</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">2</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">Juan Pérez</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        555-3333</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:var(--rojo);">☝️ La celda "telefonos" tiene
+                        dos valores separados por coma.</p>
+                </div>
+                <div class="comp-despues">
+                    <div class="comp-header comp-header-despues">✅ DESPUÉS — Cumple 1FN</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_alumno</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">nombre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">María Torres</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">2</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Juan Pérez</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:0.5rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_tel</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_alumno (FK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">telefono</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">555-1111</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">2</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">555-2222</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">3</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">2</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">555-3333</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:#065f46;">✅ Cada celda tiene un único valor.
+                        Los teléfonos tienen su propia tabla.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     SEGUNDA FORMA NORMAL
+     =========================== -->
+    <section id="fn2">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">2️⃣</span>
+                <h2>Segunda Forma Normal (2FN)</h2>
+                <p>"Cada campo debe depender de toda la clave primaria, no solo de una parte."</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="forma-normal-card">
+                <span class="fn-badge fn-verde">📌 Regla</span>
+                <h3>¿Cuándo aplica la 2FN?</h3>
+                <div class="regla">
+                    La 2FN se aplica cuando la clave primaria está formada por <strong>más de un campo</strong> (clave
+                    compuesta).<br>
+                    Si un campo solo depende de <em>parte</em> de esa clave, hay que moverlo a otra tabla.
+                </div>
+                <p style="color:var(--gris-700);">En términos simples: si la información de un campo "le pertenece" a un
+                    solo elemento (no a la combinación completa), debe ir en su propia tabla.</p>
+            </div>
+
+            <div class="comparacion">
+                <div class="comp-antes">
+                    <div class="comp-header comp-header-antes">❌ ANTES — No cumple 2FN</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:var(--gris-100);">
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">id_alumno (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">id_curso (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">nota</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        nombre_curso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">1</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">10</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">85</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        Access I</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">2</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">10</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">90</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        Access I</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">1</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">11</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">70</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">Excel
+                                        II</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:var(--rojo);">☝️ "nombre_curso" depende solo
+                        de id_curso, no de la combinación (id_alumno + id_curso).</p>
+                </div>
+                <div class="comp-despues">
+                    <div class="comp-header comp-header-despues">✅ DESPUÉS — Cumple 2FN</div>
+                    <div style="overflow-x:auto;">
+                        <p style="padding:0.4rem 1rem;font-size:0.78rem;font-weight:600;color:#065f46;">Tabla
+                            INSCRIPCION:</p>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_alumno (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_curso (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">nota</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">10</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">85</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">2</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">10</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">90</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p
+                            style="padding:0.4rem 1rem;font-size:0.78rem;font-weight:600;color:#065f46;margin-top:0.5rem;">
+                            Tabla CURSO (separada):</p>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_curso (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">nombre_curso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">10</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Access I</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">11</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Excel II</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:#065f46;">✅ El nombre del curso ya no se
+                        repite; está en su propia tabla.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     TERCERA FORMA NORMAL
+     =========================== -->
+    <section id="fn3" class="fondo-gris">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">3️⃣</span>
+                <h2>Tercera Forma Normal (3FN)</h2>
+                <p>"Ningún campo no-clave debe depender de otro campo no-clave."</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="forma-normal-card">
+                <span class="fn-badge fn-naranja">📌 Regla</span>
+                <h3>¿Cómo detectar una violación de 3FN?</h3>
+                <div class="regla">
+                    Si puedes "deducir" el valor de un campo a partir de otro campo que no es la clave primaria, existe
+                    una <strong>dependencia transitiva</strong> y hay que separar esos datos.
+                </div>
+                <p style="color:var(--gris-700);">Ejemplo: Si tienes <span class="highlight">codigo_postal</span> y
+                    <span class="highlight">ciudad</span> en la misma tabla, la ciudad depende del código postal (no de
+                    la clave primaria). ¡Hay que separarlos!
+                </p>
+            </div>
+
+            <div class="comparacion">
+                <div class="comp-antes">
+                    <div class="comp-header comp-header-antes">❌ ANTES — No cumple 3FN</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:var(--gris-100);">
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">id_empleado (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">nombre</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);">id_depto</th>
+                                    <th style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        nombre_depto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">1</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">Ana</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">5</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        Ventas</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">2</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">Carlos</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">5</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        Ventas</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">3</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">Lucía</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);">3</td>
+                                    <td style="padding:0.6rem;border:1px solid var(--gris-200);color:var(--rojo);">
+                                        Sistemas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:var(--rojo);">☝️ "nombre_depto" depende de
+                        "id_depto", no del id_empleado. Si cambia el nombre del depto, hay que editar muchas filas.</p>
+                </div>
+                <div class="comp-despues">
+                    <div class="comp-header comp-header-despues">✅ DESPUÉS — Cumple 3FN</div>
+                    <div style="overflow-x:auto;">
+                        <p style="padding:0.4rem 1rem;font-size:0.78rem;font-weight:600;color:#065f46;">Tabla EMPLEADO:
+                        </p>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_empleado (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">nombre</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_depto (FK)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">1</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Ana</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">5</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">2</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Carlos</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p
+                            style="padding:0.4rem 1rem;font-size:0.78rem;font-weight:600;color:#065f46;margin-top:0.5rem;">
+                            Tabla DEPARTAMENTO (separada):</p>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:#dcfce7;">
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">id_depto (PK)</th>
+                                    <th style="padding:0.6rem;border:1px solid #bbf7d0;">nombre_depto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">5</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Ventas</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">3</td>
+                                    <td style="padding:0.6rem;border:1px solid #bbf7d0;">Sistemas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="padding:0.75rem 1rem;font-size:0.82rem;color:#065f46;">✅ Si cambia el nombre del
+                        departamento, solo se edita en 1 fila.</p>
+                </div>
+            </div>
+
+            <!-- RESUMEN FORMAS NORMALES -->
+            <div class="info-box-teal info-box mt-2">
+                <h4>🗺️ Resumen de las 3 Formas Normales</h4>
+                <p>
+                    <span class="highlight">1FN</span> → Una celda = un solo valor.<br>
+                    <span class="highlight">2FN</span> → Cada campo depende de <em>toda</em> la clave primaria
+                    (importante cuando la PK es compuesta).<br>
+                    <span class="highlight">3FN</span> → Los campos no-clave no dependen entre sí. Si puedes deducir un
+                    campo a partir de otro, sepáralos.<br><br>
+                    💡 <strong>Regla de oro:</strong> Antes de crear cualquier tabla, pensá si los datos están bien
+                    separados. Un buen diseño ahorra muchos dolores de cabeza después.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     DIAGRAMAS ER
+     =========================== -->
+    <section id="diagramas">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">🔗</span>
+                <h2>Diagramas Entidad-Relación (ER)</h2>
+                <p>Una forma visual de planificar nuestra base de datos <strong>antes de implementarla</strong>. Es el
+                    paso de diseño más importante.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <p style="color:var(--gris-700);max-width:750px;margin:0 auto 2rem;text-align:center;font-size:1rem;">
+                Un <strong>Diagrama ER</strong> es como el plano de un arquitecto antes de construir una casa. Primero
+                lo dibujamos en papel o en una herramienta online, lo revisamos bien, y recién después lo construimos en
+                la base de datos. Así evitamos errores costosos de rediseño.
+            </p>
+
+            <!-- SIMBOLOGÍA -->
+            <h3 class="texto-centro mb-2" style="font-size: 1.2rem; color: var(--gris-900);">🧩 Símbolos del Diagrama ER
+            </h3>
+            <div class="simbologia-grid">
+                <div class="simbolo-card">
+                    <div class="simbolo-figura">⬛</div>
+                    <h4>Entidad (Rectángulo)</h4>
+                    <p>Representa una <strong>tabla</strong>. Ej: CLIENTE, PRODUCTO, PEDIDO</p>
+                </div>
+                <div class="simbolo-card">
+                    <div class="simbolo-figura">🔷</div>
+                    <h4>Relación (Rombo)</h4>
+                    <p>Conecta dos entidades. Ej: "hace", "tiene", "pertenece"</p>
+                </div>
+                <div class="simbolo-card">
+                    <div class="simbolo-figura">⬭</div>
+                    <h4>Atributo (Elipse)</h4>
+                    <p>Campos o columnas de la entidad. Ej: nombre, precio, fecha</p>
+                </div>
+                <div class="simbolo-card">
+                    <div class="simbolo-figura"><u>⬭</u></div>
+                    <h4>Atributo Clave (Subrayado)</h4>
+                    <p>El campo clave primaria (PK). Va subrayado en el diagrama.</p>
+                </div>
+                <div class="simbolo-card">
+                    <div class="simbolo-figura">─</div>
+                    <h4>Línea de Conexión</h4>
+                    <p>Une los atributos a las entidades y las entidades a las relaciones.</p>
+                </div>
+            </div>
+
+            <!-- CARDINALIDAD -->
+            <h3 class="texto-centro mt-2 mb-2" style="font-size: 1.2rem; color: var(--gris-900);">📊 Cardinalidad en el
+                Diagrama</h3>
+            <div
+                style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;">
+                <div
+                    style="background:var(--blanco);border:1px solid var(--gris-200);border-radius:10px;padding:1.25rem;text-align:center;box-shadow:var(--sombra);">
+                    <div
+                        style="font-size:1.5rem;font-family:var(--fuente-codigo);font-weight:700;color:var(--azul-primario);margin-bottom:0.5rem;">
+                        1 : 1</div>
+                    <h4 style="font-size:0.9rem;color:var(--gris-900);margin-bottom:0.25rem;">Uno a Uno</h4>
+                    <p style="font-size:0.8rem;color:var(--gris-500);">Una persona ↔ Un pasaporte</p>
+                </div>
+                <div
+                    style="background:var(--blanco);border:1px solid var(--gris-200);border-radius:10px;padding:1.25rem;text-align:center;box-shadow:var(--sombra);">
+                    <div
+                        style="font-size:1.5rem;font-family:var(--fuente-codigo);font-weight:700;color:var(--teal);margin-bottom:0.5rem;">
+                        1 : N</div>
+                    <h4 style="font-size:0.9rem;color:var(--gris-900);margin-bottom:0.25rem;">Uno a Muchos</h4>
+                    <p style="font-size:0.8rem;color:var(--gris-500);">Un cliente → Varios pedidos</p>
+                </div>
+                <div
+                    style="background:var(--blanco);border:1px solid var(--gris-200);border-radius:10px;padding:1.25rem;text-align:center;box-shadow:var(--sombra);">
+                    <div
+                        style="font-size:1.5rem;font-family:var(--fuente-codigo);font-weight:700;color:var(--morado);margin-bottom:0.5rem;">
+                        N : M</div>
+                    <h4 style="font-size:0.9rem;color:var(--gris-900);margin-bottom:0.25rem;">Muchos a Muchos</h4>
+                    <p style="font-size:0.8rem;color:var(--gris-500);">Alumnos ↔ Cursos (tabla intermedia)</p>
+                </div>
+            </div>
+
+            <!-- DIAGRAMA EJEMPLO -->
+            <h3 class="texto-centro mb-2" style="font-size: 1.2rem; color: var(--gris-900);">🎯 Ejemplo: Sistema de
+                Ventas</h3>
+            <div class="er-container">
+                <div class="er-diagram">
+                    <!-- Entidad CLIENTE -->
+                    <div class="er-entidad er-azul">
+                        <h4>🧑 CLIENTE</h4>
+                        <span class="er-atrib er-atrib-pk">🔑 id_cliente</span>
+                        <span class="er-atrib">nombre</span>
+                        <span class="er-atrib">telefono</span>
+                        <span class="er-atrib">email</span>
+                    </div>
+                    <!-- Conector -->
+                    <div class="er-conector">
+                        <span class="er-cardinalidad">1</span>
+                        <div class="er-linea"></div>
+                        <div class="er-rombo"><span>hace</span></div>
+                        <div class="er-linea"></div>
+                        <span class="er-cardinalidad">N</span>
+                    </div>
+                    <!-- Entidad PEDIDO -->
+                    <div class="er-entidad er-teal">
+                        <h4>🛒 PEDIDO</h4>
+                        <span class="er-atrib er-atrib-pk">🔑 id_pedido</span>
+                        <span class="er-atrib">🔗 id_cliente (FK)</span>
+                        <span class="er-atrib">🔗 id_producto (FK)</span>
+                        <span class="er-atrib">fecha</span>
+                        <span class="er-atrib">cantidad</span>
+                    </div>
+                    <!-- Conector -->
+                    <div class="er-conector">
+                        <span class="er-cardinalidad">N</span>
+                        <div class="er-linea"></div>
+                        <div class="er-rombo"><span>incluye</span></div>
+                        <div class="er-linea"></div>
+                        <span class="er-cardinalidad">1</span>
+                    </div>
+                    <!-- Entidad PRODUCTO -->
+                    <div class="er-entidad er-verde">
+                        <h4>📦 PRODUCTO</h4>
+                        <span class="er-atrib er-atrib-pk">🔑 id_producto</span>
+                        <span class="er-atrib">nombre</span>
+                        <span class="er-atrib">precio</span>
+                        <span class="er-atrib">stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box-verde info-box">
+                <h4>💡 ¿Cómo leer el diagrama?</h4>
+                <p>
+                    <strong>Un</strong> CLIENTE puede hacer <strong>muchos</strong> PEDIDOs (1:N)<br>
+                    <strong>Un</strong> PEDIDO incluye <strong>un</strong> PRODUCTO (N:1, aunque podría ser N:M con
+                    línea de pedido)<br>
+                    La tabla PEDIDO actúa como tabla intermediaria y contiene las claves foráneas que enlazan todo.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     HERRAMIENTAS GRATUITAS
+     =========================== -->
+    <section id="herramientas" class="fondo-azul">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">🛠️</span>
+                <h2>Herramientas Gratuitas para Diagramas ER</h2>
+                <p>Plataformas online que puedes usar ahora mismo sin instalar nada.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="herramientas-grid">
+                <div class="herramienta-card">
+                    <span class="herramienta-logo">🔷</span>
+                    <h3>Lucidchart</h3>
+                    <p>Muy visual y fácil de usar. Tiene plantillas de diagramas ER listos para editar. Requiere
+                        registro gratuito.</p>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+                        <a href="https://www.lucidchart.com" target="_blank" class="btn-herramienta btn-azul">🌐
+                            Abrir</a>
+                        <span style="font-size:0.75rem;color:var(--verde);font-weight:600;align-self:center;">✅
+                            Gratis</span>
+                    </div>
+                </div>
+                <div class="herramienta-card">
+                    <span class="herramienta-logo">📐</span>
+                    <h3>draw.io / diagrams.net</h3>
+                    <p>100% gratuito, sin registro. Guarda en Google Drive o localmente. Excelente para diagramas ER.
+                    </p>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+                        <a href="https://app.diagrams.net" target="_blank" class="btn-herramienta btn-verde">🌐
+                            Abrir</a>
+                        <span style="font-size:0.75rem;color:var(--verde);font-weight:600;align-self:center;">✅ 100%
+                            Gratis</span>
+                    </div>
+                </div>
+                <div class="herramienta-card">
+                    <span class="herramienta-logo">📊</span>
+                    <h3>dbdiagram.io</h3>
+                    <p>Especializado en bases de datos. Puedes escribir el esquema con texto simple y genera el diagrama
+                        automáticamente.</p>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+                        <a href="https://dbdiagram.io" target="_blank" class="btn-herramienta btn-teal">🌐 Abrir</a>
+                        <span style="font-size:0.75rem;color:var(--verde);font-weight:600;align-self:center;">✅
+                            Gratis</span>
+                    </div>
+                </div>
+                <div class="herramienta-card">
+                    <span class="herramienta-logo">🎨</span>
+                    <h3>Canva (Diagrams)</h3>
+                    <p>Si ya usas Canva, también tiene plantillas de diagramas. Útil si prefieres algo más visual y
+                        colorido.</p>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
+                        <a href="https://www.canva.com" target="_blank" class="btn-herramienta btn-naranja">🌐 Abrir</a>
+                        <span style="font-size:0.75rem;color:var(--verde);font-weight:600;align-self:center;">✅
+                            Gratis</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box mt-2">
+                <h4>🎯 Recomendación para clase</h4>
+                <p>Para los ejercicios de hoy usaremos <strong>draw.io</strong> (diagrams.net) porque no requiere
+                    registrarse, se puede guardar el archivo y es muy intuitivo. También pueden usar
+                    <strong>Lucidchart</strong> si ya tienen cuenta.
+                </p>
+            </div>
+
+            <!-- MINI GUÍA DRAW.IO -->
+            <h3 class="texto-centro mt-2 mb-1" style="font-size: 1.2rem; color: var(--gris-900);">📖 Pasos básicos en
+                draw.io</h3>
+            <ul class="pasos-normalizacion">
+                <li>
+                    <div>
+                        <h4>Entrar a app.diagrams.net</h4>
+                        <p>No necesitas cuenta. Elige "Start without saving" o conecta con Google Drive para guardar tu
+                            trabajo.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Elegir plantilla ER</h4>
+                        <p>En la galería de plantillas busca "Entity Relationship" o "ER Diagram" y selecciona una como
+                            base.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Agregar entidades</h4>
+                        <p>Arrastra un rectángulo o usa las formas de "Entity" del panel izquierdo. Escribe el nombre de
+                            la tabla adentro.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Conectar con relaciones</h4>
+                        <p>Pasa el cursor sobre el borde de una entidad → aparece una flecha → arrástrala hacia la otra
+                            entidad para crear la línea de relación.</p>
+                    </div>
+                </li>
+                <li>
+                    <div>
+                        <h4>Exportar o compartir</h4>
+                        <p>File → Export as PNG (para imagen) o comparte el link. También puedes descargar el .xml para
+                            editarlo después.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===========================
+     QUIZ INTERACTIVO
+     =========================== -->
+    <section class="fondo-gris">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">🧠</span>
+                <h2>Quiz Rápido — ¿Lo entendiste?</h2>
+                <p>Comprueba tu comprensión antes de los ejercicios.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <div class="quiz-contenedor" style="max-width:700px;margin:0 auto;">
+                <div class="quiz-header">
+                    <h3>🎯 Preguntas de Normalización y Diagramas ER</h3>
+                    <p>Selecciona la respuesta correcta en cada pregunta.</p>
+                </div>
+                <div class="quiz-body">
+                    <!-- P1 -->
+                    <div class="pregunta-quiz" id="p1">
+                        <p>1. Una celda de la tabla tiene el valor "Rojo, Azul, Verde". ¿Qué forma normal se está
+                            violando?</p>
+                        <div class="opciones-quiz">
+                            <button class="opcion-quiz" onclick="responder('p1',this,'incorrecta')">Segunda Forma Normal
+                                (2FN)</button>
+                            <button class="opcion-quiz" onclick="responder('p1',this,'correcta')">Primera Forma Normal
+                                (1FN)</button>
+                            <button class="opcion-quiz" onclick="responder('p1',this,'incorrecta')">Tercera Forma Normal
+                                (3FN)</button>
+                        </div>
+                    </div>
+                    <!-- P2 -->
+                    <div class="pregunta-quiz" id="p2">
+                        <p>2. En un diagrama ER, ¿qué figura se usa para representar una TABLA (entidad)?</p>
+                        <div class="opciones-quiz">
+                            <button class="opcion-quiz" onclick="responder('p2',this,'incorrecta')">🔷 Rombo</button>
+                            <button class="opcion-quiz" onclick="responder('p2',this,'incorrecta')">⬭ Elipse</button>
+                            <button class="opcion-quiz" onclick="responder('p2',this,'correcta')">⬛ Rectángulo</button>
+                        </div>
+                    </div>
+                    <!-- P3 -->
+                    <div class="pregunta-quiz" id="p3">
+                        <p>3. Si tienes id_empleado → id_depto → nombre_depto (el nombre del departamento depende del id
+                            de departamento, no del empleado), ¿qué forma normal se viola?</p>
+                        <div class="opciones-quiz">
+                            <button class="opcion-quiz" onclick="responder('p3',this,'incorrecta')">1FN</button>
+                            <button class="opcion-quiz" onclick="responder('p3',this,'incorrecta')">2FN</button>
+                            <button class="opcion-quiz" onclick="responder('p3',this,'correcta')">3FN</button>
+                        </div>
+                    </div>
+                    <!-- P4 -->
+                    <div class="pregunta-quiz" id="p4">
+                        <p>4. En un sistema donde un alumno puede tomar muchos cursos y un curso puede tener muchos
+                            alumnos, ¿qué tipo de relación es?</p>
+                        <div class="opciones-quiz">
+                            <button class="opcion-quiz" onclick="responder('p4',this,'incorrecta')">1:1 (Uno a
+                                Uno)</button>
+                            <button class="opcion-quiz" onclick="responder('p4',this,'incorrecta')">1:N (Uno a
+                                Muchos)</button>
+                            <button class="opcion-quiz" onclick="responder('p4',this,'correcta')">N:M (Muchos a
+                                Muchos)</button>
+                        </div>
+                    </div>
+                    <!-- P5 -->
+                    <div class="pregunta-quiz" id="p5">
+                        <p>5. ¿Cuál de estas herramientas es 100% gratuita y no requiere registro para hacer diagramas
+                            ER?</p>
+                        <div class="opciones-quiz">
+                            <button class="opcion-quiz" onclick="responder('p5',this,'incorrecta')">Microsoft
+                                Visio</button>
+                            <button class="opcion-quiz" onclick="responder('p5',this,'correcta')">draw.io /
+                                diagrams.net</button>
+                            <button class="opcion-quiz" onclick="responder('p5',this,'incorrecta')">Adobe XD</button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-resultado" class="quiz-resultado"></div>
+                    <div class="texto-centro mt-2">
+                        <button class="quiz-btn" onclick="verificarQuiz()">✅ Ver resultados</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================
+     EJERCICIOS
+     =========================== -->
+    <section id="ejercicios">
+        <div class="contenedor">
+            <div class="titulo-seccion">
+                <span class="emoji-titulo">✏️</span>
+                <h2>10 Ejercicios Prácticos</h2>
+                <p>Actividades para resolver en clase. Algunos en papel, otros en draw.io o Lucidchart.</p>
+                <div class="linea-decorativa"></div>
+            </div>
+
+            <!-- EJ 1 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 1</span>
+                <span class="tipo-ejercicio tipo-normalizacion">📐 Normalización — 1FN</span>
+                <h3>🏥 La Clínica con datos mezclados</h3>
+                <p>La clínica "Salud Total" guarda sus pacientes en esta tabla:</p>
+                <div class="tabla-problema">
+                    <div class="tabla-problema-header">❌ Tabla PACIENTE (sin normalizar)</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                            <thead>
+                                <tr style="background:#fee2e2;">
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">id</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nombre</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">telefonos</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">enfermedades</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Pedro Gómez</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">555-1111, 555-2222</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Diabetes, Hipertensión</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">2</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Luisa Ríos</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">555-3333</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Asma</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p><strong>Tarea:</strong> Identificá qué columnas violan la 1FN y redibujá las tablas ya normalizadas.
+                    ¿Cuántas tablas nuevas necesitás crear?</p>
+            </div>
+
+            <!-- EJ 2 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 2</span>
+                <span class="tipo-ejercicio tipo-normalizacion">📐 Normalización — 2FN</span>
+                <h3>🏫 El Colegio y sus calificaciones</h3>
+                <p>Esta tabla guarda las notas de los alumnos por materia (la PK es compuesta: id_alumno + id_materia):
+                </p>
+                <div class="tabla-problema">
+                    <div class="tabla-problema-header">❌ Tabla NOTA (sin normalizar)</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                            <thead>
+                                <tr style="background:#fee2e2;">
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">id_alumno (PK)</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">id_materia (PK)</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nota</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nombre_alumno</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nombre_materia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">A</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">8</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">María</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Matemáticas</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">B</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">9</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">María</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Historia</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p><strong>Tarea:</strong> ¿Qué campos violan la 2FN? Separalos en las tablas correctas: ALUMNO, MATERIA
+                    y NOTA. Indicá la clave primaria y las foráneas de cada tabla.</p>
+            </div>
+
+            <!-- EJ 3 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 3</span>
+                <span class="tipo-ejercicio tipo-normalizacion">📐 Normalización — 3FN</span>
+                <h3>🏢 La Empresa y sus empleados</h3>
+                <p>La empresa guarda sus empleados así:</p>
+                <div class="tabla-problema">
+                    <div class="tabla-problema-header">❌ Tabla EMPLEADO (sin normalizar)</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                            <thead>
+                                <tr style="background:#fee2e2;">
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">id_emp</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nombre</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">cod_puesto</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">nombre_puesto</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">salario_base</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Sofía</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">P01</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Analista</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">$1500</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">2</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Diego</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">P01</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Analista</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">$1500</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p><strong>Tarea:</strong> Identificá la dependencia transitiva. ¿Qué ocurre si el salario del puesto
+                    "Analista" cambia? Normalizá la tabla a 3FN creando la tabla PUESTO.</p>
+            </div>
+
+            <!-- EJ 4 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 4</span>
+                <span class="tipo-ejercicio tipo-diagrama">🔗 Diagrama ER</span>
+                <h3>📚 Biblioteca Escolar en draw.io</h3>
+                <p>Usando <strong>draw.io</strong> o <strong>Lucidchart</strong>, cread un Diagrama ER para un sistema
+                    de biblioteca escolar con las siguientes entidades:</p>
+                <ul style="margin:0.75rem 0 0.75rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>📕 <strong>LIBRO</strong>: id_libro, titulo, autor, isbn, año</li>
+                    <li>🎓 <strong>ALUMNO</strong>: id_alumno, nombre, apellido, grado</li>
+                    <li>📋 <strong>PRESTAMO</strong>: id_prestamo, fecha_prestamo, fecha_devolucion, estado</li>
+                </ul>
+                <p><strong>Tarea:</strong> Dibujad el diagrama indicando las relaciones entre las entidades y la
+                    cardinalidad (1:N, N:M, etc.). Marcad las claves primarias y foráneas.</p>
+            </div>
+
+            <!-- EJ 5 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 5</span>
+                <span class="tipo-ejercicio tipo-diagrama">🔗 Diagrama ER</span>
+                <h3>🛒 Tienda Online</h3>
+                <p>Una tienda online necesita organizar su base de datos. Estas son las entidades que tiene:</p>
+                <ul style="margin:0.75rem 0 0.75rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>🧑 <strong>CLIENTE</strong>: id, nombre, email, dirección</li>
+                    <li>📦 <strong>PRODUCTO</strong>: id, nombre, precio, stock, categoría</li>
+                    <li>📜 <strong>PEDIDO</strong>: id, fecha, estado, total</li>
+                    <li>📌 <strong>DETALLE_PEDIDO</strong>: cantidad, precio_unitario</li>
+                </ul>
+                <p><strong>Tarea:</strong> Diseñad el Diagrama ER completo en draw.io. ¿Por qué es necesaria la tabla
+                    DETALLE_PEDIDO? ¿Qué tipo de relación resuelve?</p>
+            </div>
+
+            <!-- EJ 6 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 6</span>
+                <span class="tipo-ejercicio tipo-analisis">🔍 Análisis</span>
+                <h3>❓ Detecta el error</h3>
+                <p>A continuación se muestra una tabla. <strong>Identificá qué forma normal(es) se están violando y por
+                        qué.</strong></p>
+                <div class="tabla-problema">
+                    <div class="tabla-problema-header">🔍 ¿Cuántas cosas están mal aquí?</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+                            <thead>
+                                <tr style="background:#fee2e2;">
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">id_venta</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">cliente</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">productos</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">ciudad_cliente</th>
+                                    <th style="padding:0.5rem;border:1px solid #fca5a5;">pais_ciudad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">1</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Ana</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Mouse, Teclado</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Córdoba</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Argentina</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">2</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Luis</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Laptop</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Lima</td>
+                                    <td style="padding:0.5rem;border:1px solid #fca5a5;">Perú</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p><strong>Pistas:</strong> La columna "productos" tiene más de un valor. La columna "pais_ciudad"
+                    depende de "ciudad_cliente", no del id_venta.</p>
+            </div>
+
+            <!-- EJ 7 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 7</span>
+                <span class="tipo-ejercicio tipo-analisis">🔍 Identificar Entidades</span>
+                <h3>📖 Leé el problema y encontrá las entidades</h3>
+                <p>Leé el siguiente texto y respondé las preguntas:</p>
+                <div class="info-box" style="margin:0.75rem 0;">
+                    <h4>📋 Enunciado:</h4>
+                    <p>"Una empresa de transporte tiene vehículos asignados a choferes. Cada vehículo tiene una patente,
+                        marca y modelo. Los choferes tienen nombre, licencia y fecha de vencimiento de la licencia. Cada
+                        viaje tiene un origen, un destino y una fecha. Un chofer puede hacer varios viajes, pero un
+                        viaje solo tiene un chofer asignado."</p>
+                </div>
+                <p><strong>Tareas:</strong></p>
+                <ul style="margin:0.5rem 0 0.75rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>Subrayá o listá todos los <strong>sustantivos</strong> del texto. ¿Cuáles son entidades?</li>
+                    <li>Listá los <strong>atributos</strong> de cada entidad identificada.</li>
+                    <li>¿Cuál sería la clave primaria (PK) de cada entidad?</li>
+                    <li>Describí las relaciones con palabras: "X <em>verbo</em> Y". ¿Qué cardinalidad tiene cada una?
+                    </li>
+                    <li>Dibujá en papel o draw.io un esquema simple con las entidades y sus relaciones.</li>
+                </ul>
+            </div>
+
+            <!-- EJ 8 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 8</span>
+                <span class="tipo-ejercicio tipo-diagrama">🔗 Diagrama ER</span>
+                <h3>🏨 Sistema de Hotel</h3>
+                <p>Diseñad desde cero el Diagrama ER para un hotel con las siguientes necesidades:</p>
+                <ul style="margin:0.75rem 0 0.75rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>El hotel tiene <strong>habitaciones</strong> con número, tipo (simple/doble/suite) y precio por
+                        noche.</li>
+                    <li>Los <strong>huéspedes</strong> tienen nombre, documento y email.</li>
+                    <li>Se realizan <strong>reservas</strong> con fecha de entrada, fecha de salida y estado.</li>
+                </ul>
+                <p><strong>Tarea:</strong> Dibujad el diagrama en draw.io. Indicad todos los campos de cada entidad, las
+                    relaciones con su nombre (ej: "realiza"), y la cardinalidad. ¿Un huésped puede tener varias
+                    reservas? ¿Una habitación puede tener varias reservas a lo largo del tiempo?</p>
+            </div>
+
+            <!-- EJ 9 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 9</span>
+                <span class="tipo-ejercicio tipo-analisis">🔍 Análisis Grupal</span>
+                <h3>🤔 Debate: ¿Está bien diseñado?</h3>
+                <p>En grupos de 2-3 personas, analizad este diseño de base de datos para una veterinaria y debatid:</p>
+                <div class="info-box">
+                    <h4>📋 Tablas propuestas por el dueño de la veterinaria:</h4>
+                    <p>
+                        <strong>Tabla ATENCION:</strong> id_atencion, fecha, nombre_mascota, raza_mascota, nombre_dueno,
+                        tel_dueno, nombre_veterinario, especialidad_veterinario, diagnostico,
+                        medicamentos_recetados<br><br>
+                        (Todo en una sola tabla gigante)
+                    </p>
+                </div>
+                <p><strong>Preguntas a discutir:</strong></p>
+                <ul style="margin:0.5rem 0 0.5rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>¿Cuántas tablas deberían existir realmente?</li>
+                    <li>¿Qué datos se van a repetir innecesariamente?</li>
+                    <li>¿Qué pasa si un veterinario cambia de especialidad?</li>
+                    <li>Dibujad el Diagrama ER mejorado en draw.io.</li>
+                </ul>
+            </div>
+
+            <!-- EJ 10 -->
+            <div class="ejercicio-card">
+                <span class="ejercicio-numero">Ejercicio 10</span>
+                <span class="tipo-ejercicio tipo-practica">⚙️ Proyecto Integrador</span>
+                <h3>🎯 Tu propio sistema</h3>
+                <p>Elegí <strong>uno</strong> de los siguientes escenarios y diseñá la base de datos completa:</p>
+                <div
+                    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:1rem 0;">
+                    <div
+                        style="background:var(--azul-suave);border:1px solid var(--azul-claro);border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:2rem;">⚽</div>
+                        <strong style="display:block;margin-bottom:0.25rem;">Liga de Fútbol</strong>
+                        <small style="color:var(--gris-500);">Equipos, jugadores, partidos, goles</small>
+                    </div>
+                    <div
+                        style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:2rem;">🍕</div>
+                        <strong style="display:block;margin-bottom:0.25rem;">Pizzería</strong>
+                        <small style="color:var(--gris-500);">Pizzas, ingredientes, pedidos, clientes</small>
+                    </div>
+                    <div
+                        style="background:#ede9fe;border:1px solid #ddd6fe;border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:2rem;">🎬</div>
+                        <strong style="display:block;margin-bottom:0.25rem;">Videoclub</strong>
+                        <small style="color:var(--gris-500);">Películas, socios, alquileres, géneros</small>
+                    </div>
+                    <div
+                        style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:1rem;text-align:center;">
+                        <div style="font-size:2rem;">🚌</div>
+                        <strong style="display:block;margin-bottom:0.25rem;">Transporte</strong>
+                        <small style="color:var(--gris-500);">Choferes, vehículos, rutas, viajes</small>
+                    </div>
+                </div>
+                <p><strong>Entregables:</strong></p>
+                <ul style="margin:0.5rem 0 0.5rem 1.5rem;color:var(--gris-700);font-size:0.95rem;">
+                    <li>✅ Diagrama ER completo en draw.io (exportado como imagen)</li>
+                    <li>✅ Lista de tablas con sus campos, PK y FK claramente indicados</li>
+                    <li>✅ Explicación de las relaciones (¿qué cardinalidad tiene cada una y por qué?)</li>
+                    <li>✅ <em>Bonus:</em> Verificá con tus compañeros que el diseño cumple las 3 formas normales</li>
+                </ul>
+            </div>
+
+            <div class="botones-grupo">
+                <a href="#inicio" class="btn btn-primario">⬆️ Volver al inicio</a>
+                <a href="#normalizacion" class="btn btn-secundario">📐 Repasar Normalización</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-contenido">
+            <div class="footer-col">
+                <h4>🗄️ BD & Access — Clase 2</h4>
+                <p>Material educativo sobre entidades, relaciones y normalización. Diseñado para que los alumnos
+                    comprendan cómo organizar bien la información antes de construir cualquier base de datos.</p>
+            </div>
+            <div class="footer-col">
+                <h4>📑 Secciones</h4>
+                <ul>
+                    <li><a href="#repaso">🔁 Repaso Clase 1</a></li>
+                    <li><a href="#entidades">🧩 Entidades y Atributos</a></li>
+                    <li><a href="#normalizacion">📐 Normalización</a></li>
+                    <li><a href="#fn1">1FN — Primera Forma Normal</a></li>
+                    <li><a href="#fn2">2FN — Segunda Forma Normal</a></li>
+                    <li><a href="#fn3">3FN — Tercera Forma Normal</a></li>
+                    <li><a href="#diagramas">🔗 Diagramas ER</a></li>
+                    <li><a href="#herramientas">🛠️ Herramientas</a></li>
+                    <li><a href="#ejercicios">✏️ 10 Ejercicios</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>👤 Autor</h4>
+                <p>Erick Escobar Suárez</p>
+                <p>Clase 2 — Diseño Conceptual</p>
+                <p style="margin-top: 0.5rem;">📅 Febrero 2026</p>
+                <div style="margin-top:1rem;">
+                    <p style="font-size:0.82rem;color:var(--gris-500);">Herramientas recomendadas:</p>
+                    <p style="font-size:0.82rem;">🔷 Lucidchart · 📐 draw.io</p>
+                    <p style="font-size:0.82rem;">📊 dbdiagram.io · 🎨 Canva</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 — Introducción a Bases de Datos y Microsoft Access. Clase 2. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // QUIZ
+        const respuestas = {};
+        function responder(idPregunta, btn, tipo) {
+            if (respuestas[idPregunta]) return; // ya respondió
+            respuestas[idPregunta] = tipo;
+            btn.classList.add(tipo);
+        }
+
+        function verificarQuiz() {
+            const total = 5;
+            let correctas = 0;
+            ['p1', 'p2', 'p3', 'p4', 'p5'].forEach(id => {
+                if (respuestas[id] === 'correcta') correctas++;
+            });
+            const resultado = document.getElementById('quiz-resultado');
+            resultado.style.display = 'block';
+            const porcentaje = Math.round((correctas / total) * 100);
+            if (correctas === total) {
+                resultado.style.background = '#dcfce7';
+                resultado.style.color = '#065f46';
+                resultado.innerHTML = `🎉 ¡Perfecto! ${correctas}/${total} correctas (${porcentaje}%). ¡Excelente comprensión!`;
+            } else if (correctas >= 3) {
+                resultado.style.background = '#fef3c7';
+                resultado.style.color = '#92400e';
+                resultado.innerHTML = `👍 Bien! ${correctas}/${total} correctas (${porcentaje}%). Repasá los temas donde fallaste.`;
+            } else {
+                resultado.style.background = '#fee2e2';
+                resultado.style.color = '#991b1b';
+                resultado.innerHTML = `📖 ${correctas}/${total} correctas (${porcentaje}%). Te recomendamos releer las secciones de normalización.`;
+            }
+        }
+
+        // Highlight active nav on scroll
+        const secciones = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-enlaces a');
+        window.addEventListener('scroll', () => {
+            let actual = '';
+            secciones.forEach(s => {
+                if (window.scrollY >= s.offsetTop - 100) actual = s.id;
+            });
+            navLinks.forEach(a => {
+                a.style.color = '';
+                a.style.background = '';
+                if (a.getAttribute('href') === '#' + actual) {
+                    a.style.color = 'var(--azul-primario)';
+                    a.style.background = 'var(--azul-suave)';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

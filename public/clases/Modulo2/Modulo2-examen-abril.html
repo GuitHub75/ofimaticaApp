@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Práctico Abril 2026 — Módulo 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ───── RESET ───── */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:'Inter',sans-serif;background:#fff;color:#1a1a2e;line-height:1.65;font-size:11pt}
+
+/* ───── PAGE LAYOUT ───── */
+@page{size:A4;margin:0}
+.page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;position:relative}
+
+/* ───── COVER PAGE ───── */
+.cover{width:210mm;height:297mm;background:linear-gradient(160deg,#0b1120 0%,#1a2f55 55%,#0e1f3f 100%);display:flex;flex-direction:column;position:relative;overflow:hidden;page-break-after:always}
+
+/* decorative circles */
+.cover::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(43,124,211,.12);top:-80px;right:-80px}
+.cover::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(43,124,211,.1);top:20px;right:20px}
+.deco-circle{position:absolute;border-radius:50%;border:1px solid rgba(43,124,211,.08)}
+
+/* top bar */
+.cover-topbar{padding:28px 40px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.cover-logo{display:flex;align-items:center;gap:10px}
+.logo-box{width:38px;height:38px;background:#2b7cd3;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:1.1rem;letter-spacing:-1px}
+.logo-text{color:#e2e8f0;font-size:.8rem;font-weight:600;line-height:1.3}
+.logo-sub{color:#7a8ba0;font-size:.68rem;font-weight:400}
+.cover-badge{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);border-radius:20px;padding:5px 14px;color:#fca5a5;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+/* main content */
+.cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 40px 40px;position:relative;z-index:2}
+.cover-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.3);border-radius:20px;padding:6px 16px;margin-bottom:28px;width:fit-content}
+.cover-eyebrow span{color:#60a5fa;font-size:.75rem;font-weight:600;letter-spacing:.04em}
+.cover-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#2b7cd3}
+
+.cover-title{font-size:2.6rem;font-weight:900;color:#fff;line-height:1.1;margin-bottom:8px;letter-spacing:-.02em}
+.cover-title em{font-style:normal;color:#2b7cd3}
+.cover-title-sub{font-size:1.4rem;font-weight:300;color:#93c5fd;margin-bottom:32px;letter-spacing:.01em}
+
+.cover-line{width:60px;height:3px;background:linear-gradient(90deg,#2b7cd3,#f5c518);border-radius:2px;margin-bottom:32px}
+
+.cover-desc{color:#94a3b8;font-size:.9rem;max-width:380px;line-height:1.7;margin-bottom:40px}
+
+/* meta pills */
+.cover-pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:0}
+.pill{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-size:.75rem;font-weight:600}
+.pill-blue{background:rgba(43,124,211,.15);border:1px solid rgba(43,124,211,.3);color:#93c5fd}
+.pill-yellow{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.25);color:#fde68a}
+.pill-green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7}
+.pill-red{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);color:#fdba74}
+.pill-icon{font-size:.9rem}
+
+/* bottom bar */
+.cover-bottom{background:rgba(0,0,0,.3);border-top:1px solid rgba(43,124,211,.2);padding:18px 40px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.cover-bottom-left{color:#64748b;font-size:.72rem;line-height:1.5}
+.cover-bottom-left strong{color:#94a3b8;display:block;margin-bottom:2px}
+.cover-bottom-right{color:#2b7cd3;font-size:.72rem;font-weight:600;text-align:right}
+
+/* ───── CONTENT PAGES ───── */
+.content-page{width:210mm;min-height:297mm;background:#fff;padding:0;page-break-before:always;position:relative}
+
+/* page header stripe */
+.page-header{background:linear-gradient(135deg,#0d1b35,#1a2f55);padding:14px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #2b7cd3}
+.ph-left{display:flex;align-items:center;gap:10px}
+.ph-logo{width:26px;height:26px;background:#2b7cd3;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:.75rem}
+.ph-title{color:#e2e8f0;font-size:.75rem;font-weight:700}
+.ph-sub{color:#7a8ba0;font-size:.65rem}
+.ph-badge{background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.4);border-radius:12px;padding:3px 10px;color:#fdba74;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+/* page content body */
+.page-body{padding:24px 30px 30px}
+
+/* part header */
+.part-header{display:flex;align-items:center;gap:12px;margin-bottom:6px;margin-top:8px}
+.part-num{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0}
+.pn-blue{background:#dbeafe;color:#1d4ed8;border:1.5px solid #93c5fd}
+.pn-yellow{background:#fef9c3;color:#a16207;border:1.5px solid #fde047}
+.pn-green{background:#dcfce7;color:#15803d;border:1.5px solid #86efac}
+.pn-orange{background:#ffedd5;color:#c2410c;border:1.5px solid #fdba74}
+.pn-check{background:#f0fdf4;color:#16a34a;border:1.5px solid #86efac;font-size:1rem}
+.pn-star{background:#eff6ff;color:#2563eb;border:1.5px solid #93c5fd;font-size:1rem}
+.part-title{font-size:1.05rem;font-weight:800;color:#1a1a2e}
+.part-desc{font-size:.8rem;color:#64748b;margin-bottom:14px;padding-left:46px;margin-top:2px}
+
+/* card */
+.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:12px;border-left:3px solid #2b7cd3}
+.card.yellow{border-left-color:#f5c518}
+.card.green{border-left-color:#10b981}
+.card.orange{border-left-color:#f97316}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px}
+.card-title{font-size:.85rem;font-weight:700;color:#1a1a2e}
+.tag{padding:3px 9px;border-radius:20px;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.tag-blue{background:#dbeafe;color:#1d4ed8}
+.tag-yellow{background:#fef9c3;color:#854d0e}
+.tag-green{background:#dcfce7;color:#15803d}
+.tag-orange{background:#ffedd5;color:#c2410c}
+
+/* steps */
+.steps{list-style:none;display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:flex-start;gap:10px}
+.sn{width:22px;height:22px;border-radius:50%;background:#dbeafe;border:1.5px solid #93c5fd;color:#1d4ed8;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.st{font-size:.8rem;color:#334155;line-height:1.55}
+.st strong{color:#1d4ed8;font-weight:700}
+.st em{color:#64748b;font-style:italic}
+
+/* req list */
+.req-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.req-item{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;color:#334155}
+.ri-check{color:#16a34a;flex-shrink:0;margin-top:1px;font-size:.95rem}
+.ri-note{color:#d97706;flex-shrink:0;margin-top:1px;font-size:.95rem}
+
+/* alerts */
+.alert{border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;gap:9px;align-items:flex-start}
+.alert-info{background:#eff6ff;border:1px solid #bfdbfe}
+.alert-warn{background:#fffbeb;border:1px solid #fde68a}
+.alert-icon{font-size:.95rem;flex-shrink:0;margin-top:1px}
+.alert-text{font-size:.78rem;color:#334155}
+.alert-text strong{font-weight:700}
+
+/* borrador */
+.borrador{background:#f1f5f9;border:1.5px dashed #94a3b8;border-radius:10px;padding:16px 18px;margin-bottom:12px;position:relative}
+.borrador-label{position:absolute;top:-9px;left:14px;background:#f1f5f9;padding:0 6px;font-size:.6rem;font-weight:800;color:#94a3b8;letter-spacing:.12em;text-transform:uppercase}
+.bline{font-size:.78rem;color:#475569;line-height:1.9;margin-bottom:2px}
+.blabel{display:inline-block;background:#ffedd5;color:#c2410c;border-radius:3px;padding:1px 5px;font-size:.6rem;font-weight:700;margin-right:4px;font-family:monospace;letter-spacing:.02em}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:.78rem;margin:8px 0}
+th{background:#1e3a5f;color:#e2e8f0;font-weight:700;padding:8px 12px;text-align:left}
+td{padding:6px 12px;border-bottom:1px solid #e2e8f0;color:#334155}
+tr:nth-child(even) td{background:#f8fafc}
+tr:last-child td{border-bottom:none}
+.kbd{background:#1e293b;color:#fde68a;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:.72rem;font-weight:600}
+
+/* scoring */
+.scoring-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.score-card{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 8px;text-align:center}
+.score-card.bonus{border-color:#fde047;background:#fefce8}
+.score-num{font-size:1.6rem;font-weight:900;line-height:1}
+.sn-blue{color:#2b7cd3}
+.sn-yellow{color:#ca8a04}
+.sn-green{color:#16a34a}
+.sn-orange{color:#ea580c}
+.sn-bonus{color:#ca8a04}
+.score-label{font-size:.62rem;color:#64748b;margin-top:4px;line-height:1.3}
+
+/* entrega */
+.entrega-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:14px 16px;margin-top:14px}
+.entrega-title{font-size:.7rem;font-weight:800;color:#1d4ed8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+
+/* divider */
+.divider{height:1px;background:#e2e8f0;margin:16px 0}
+
+/* page footer */
+.page-footer{background:#f8fafc;border-top:1px solid #e2e8f0;padding:8px 30px;display:flex;justify-content:space-between;align-items:center;font-size:.65rem;color:#94a3b8;position:absolute;bottom:0;left:0;right:0}
+.pf-right{color:#2b7cd3;font-weight:600}
+
+/* code */
+code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:.75rem;color:#1d4ed8}
+
+/* ───── PRINT MEDIA ───── */
+@media print{
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover{page-break-after:always}
+  .content-page{page-break-before:always}
+  .no-break{page-break-inside:avoid}
+  html,body{width:210mm}
+}
+
+/* ───── SCREEN-ONLY HELPER ───── */
+@media screen{
+  body{background:#e5e7eb;padding:20px 0}
+  .page,.cover,.content-page{box-shadow:0 4px 20px rgba(0,0,0,.15);margin:0 auto 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     PORTADA
+══════════════════════════════════════════════ -->
+<div class="cover page">
+
+  <!-- deco circles -->
+  <div class="deco-circle" style="width:600px;height:600px;top:-150px;right:-150px"></div>
+  <div class="deco-circle" style="width:350px;height:350px;top:50px;right:50px"></div>
+  <div class="deco-circle" style="width:180px;height:180px;top:200px;right:250px"></div>
+  <div class="deco-circle" style="width:500px;height:500px;bottom:-200px;left:-200px;border-color:rgba(245,197,24,.06)"></div>
+
+  <div class="cover-topbar">
+    <div class="cover-logo">
+      <div class="logo-box">W</div>
+      <div>
+        <div class="logo-text">Módulo 2 — Microsoft Word</div>
+        <div class="logo-sub">Avanza Infinite Education</div>
+      </div>
+    </div>
+    <div class="cover-badge">Examen Práctico</div>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-eyebrow">
+      <span class="dot"></span>
+      <span>Trabajo Práctico · Abril 2026</span>
+    </div>
+
+    <div class="cover-title">Crea tu primer<br><em>documento<br>profesional</em></div>
+    <div class="cover-title-sub">en Microsoft Word</div>
+    <div class="cover-line"></div>
+
+    <p class="cover-desc">Aplicá todo lo aprendido en las Clases 1 y 2: interfaz de Word, atajos de teclado, estilos de párrafo, secciones y numeración de páginas.</p>
+
+    <div class="cover-pills">
+      <div class="pill pill-blue"><span class="pill-icon">📚</span> Clases 1 y 2</div>
+      <div class="pill pill-yellow"><span class="pill-icon">👤</span> Trabajo individual</div>
+      <div class="pill pill-green"><span class="pill-icon">📅</span> Entrega: 28/04/2026</div>
+      <div class="pill pill-red"><span class="pill-icon">⭐</span> 10 puntos</div>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-bottom-left">
+      <strong>Avanza Infinite Education</strong>
+      Módulo 2 · Microsoft Word · 2026
+    </div>
+    <div class="cover-bottom-right">
+      Fecha de entrega<br>
+      28 de Abril de 2026
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 1 — CONSIGNA + PARTE 1 + PARTE 2
+══════════════════════════════════════════════ -->
+<div class="content-page page">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-logo">W</div>
+      <div>
+        <div class="ph-title">Módulo 2 — Microsoft Word</div>
+        <div class="ph-sub">Avanza Infinite Education · Abril 2026</div>
+      </div>
+    </div>
+    <div class="ph-badge">Examen Práctico</div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- CONSIGNA -->
+    <div class="alert alert-info" style="margin-bottom:10px">
+      <span class="alert-icon">ℹ️</span>
+      <p class="alert-text"><strong>¿Qué es este trabajo?</strong> Vas a crear un documento Word desde cero, aplicando estructura profesional con estilos, secciones y numeración de páginas. El objetivo es demostrar que sabés usar Word como herramienta de trabajo real.</p>
+    </div>
+    <div class="alert alert-warn">
+      <span class="alert-icon">⚠️</span>
+      <p class="alert-text"><strong>Importante:</strong> El documento final debe verse prolijo y ordenado. No importa si el contenido es inventado — lo que se evalúa es la <em>estructura y el formato correcto</em>.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PARTE 1 -->
+    <div class="part-header">
+      <div class="part-num pn-blue">1</div>
+      <div class="part-title">Prepará el documento base</div>
+    </div>
+    <p class="part-desc">Creá un documento nuevo y configurá la portada correctamente.</p>
+
+    <div class="card no-break">
+      <div class="card-head">
+        <div class="card-title">Portada del documento</div>
+        <span class="tag tag-blue">Clase 1 · Clase 2</span>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:10px">Abrí Microsoft Word (<strong>sin template prediseñado</strong>, empezá desde "Documento en blanco") y creá una portada con:</p>
+      <ul class="req-list">
+        <li class="req-item"><span class="ri-check">✔</span> Título: <strong>"Reglamento del Aula"</strong> (o cualquier tema institucional que elijas)</li>
+        <li class="req-item"><span class="ri-check">✔</span> Tu nombre y apellido como autor</li>
+        <li class="req-item"><span class="ri-check">✔</span> Fecha: Abril 2026</li>
+        <li class="req-item"><span class="ri-check">✔</span> Institución: <strong>Avanza Infinite Education</strong></li>
+      </ul>
+      <div class="alert alert-warn" style="margin-top:10px;margin-bottom:0">
+        <span class="alert-icon">💡</span>
+        <p class="alert-text">La portada <strong>no debe tener número de página</strong>. Eso lo vas a configurar en la Parte 3.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PARTE 2 -->
+    <div class="part-header">
+      <div class="part-num pn-yellow">2</div>
+      <div class="part-title">Aplicá estilos y escribí el contenido</div>
+    </div>
+    <p class="part-desc">Tomá el siguiente texto "borrador" y formatealo correctamente usando los estilos de Word.</p>
+
+    <div class="borrador no-break">
+      <div class="borrador-label">Texto Borrador</div>
+      <div class="bline"><span class="blabel">TÍTULO 1</span>1. Normas de Conducta</div>
+      <div class="bline" style="padding-left:20px"><span class="blabel">TÍTULO 2</span>1.1. Respeto entre compañeros</div>
+      <div class="bline" style="padding-left:40px"><span class="blabel">NORMAL</span>Todos los alumnos deben tratarse con respeto. Está prohibido el uso de lenguaje ofensivo.</div>
+      <div class="bline" style="padding-left:20px"><span class="blabel">TÍTULO 2</span>1.2. Uso del celular</div>
+      <div class="bline" style="padding-left:40px"><span class="blabel">NORMAL</span>El celular debe estar en silencio. Solo se permite su uso con autorización del docente.</div>
+      <div class="bline" style="margin-top:4px"><span class="blabel">TÍTULO 1</span>2. Uso de los Equipos</div>
+      <div class="bline" style="padding-left:20px"><span class="blabel">TÍTULO 2</span>2.1. Cuidado del hardware</div>
+      <div class="bline" style="padding-left:40px"><span class="blabel">NORMAL</span>Cada alumno es responsable del equipo asignado. Cualquier daño debe informarse al docente.</div>
+      <div class="bline" style="padding-left:20px"><span class="blabel">TÍTULO 2</span>2.2. Software y archivos</div>
+      <div class="bline" style="padding-left:40px"><span class="blabel">NORMAL</span>No está permitido instalar programas sin autorización. Los archivos se guardan en la carpeta asignada.</div>
+      <div class="bline" style="margin-top:4px"><span class="blabel">TÍTULO 1</span>3. Asistencia y Puntualidad</div>
+      <div class="bline" style="padding-left:40px"><span class="blabel">NORMAL</span>La asistencia es obligatoria. Las llegadas tarde después de 10 minutos se registran como media falta.</div>
+    </div>
+
+    <div class="card yellow no-break">
+      <div class="card-head">
+        <div class="card-title">Instrucciones de formato</div>
+        <span class="tag tag-yellow">Clase 2 · Estilos</span>
+      </div>
+      <ul class="steps">
+        <li class="step"><span class="sn">1</span><p class="st">Copiá el texto del borrador en tu documento (después de la portada, en página nueva).</p></li>
+        <li class="step"><span class="sn">2</span><p class="st">Aplicá el estilo <strong>Título 1</strong> a las líneas [TÍTULO 1] desde <strong>Inicio → Estilos</strong>.</p></li>
+        <li class="step"><span class="sn">3</span><p class="st">Aplicá el estilo <strong>Título 2</strong> a las líneas [TÍTULO 2].</p></li>
+        <li class="step"><span class="sn">4</span><p class="st">Aplicá el estilo <strong>Normal</strong> a todos los párrafos [NORMAL].</p></li>
+        <li class="step"><span class="sn">5</span><p class="st"><strong>Bonus:</strong> Insertá una <strong>Tabla de contenido automática</strong> antes del capítulo 1 usando <strong>Referencias → Tabla de contenido</strong>.</p></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="page-footer">
+    <span>Módulo 2 · Microsoft Word · Avanza Infinite Education</span>
+    <span class="pf-right">Trabajo Práctico Abril 2026 — pág. 1</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 2 — PARTE 2 cont. + PARTE 3 + PARTE 4
+══════════════════════════════════════════════ -->
+<div class="content-page page">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-logo">W</div>
+      <div>
+        <div class="ph-title">Módulo 2 — Microsoft Word</div>
+        <div class="ph-sub">Avanza Infinite Education · Abril 2026</div>
+      </div>
+    </div>
+    <div class="ph-badge">Examen Práctico</div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- ATAJOS -->
+    <div class="card no-break" style="margin-top:0">
+      <div class="card-head">
+        <div class="card-title">Atajos útiles para este ejercicio</div>
+        <span class="tag tag-blue">Clase 1 · Atajos</span>
+      </div>
+      <p style="font-size:.75rem;color:#64748b;margin-bottom:8px">Usá al menos <strong>3 de estos atajos</strong> mientras trabajás. Guardá con frecuencia.</p>
+      <table>
+        <thead>
+          <tr><th>Atajo</th><th>Función</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="kbd">Ctrl + G</span></td><td>Guardar el documento</td></tr>
+          <tr><td><span class="kbd">Ctrl + Z</span></td><td>Deshacer última acción</td></tr>
+          <tr><td><span class="kbd">Ctrl + Y</span></td><td>Rehacer</td></tr>
+          <tr><td><span class="kbd">Ctrl + C</span> / <span class="kbd">Ctrl + V</span></td><td>Copiar y pegar</td></tr>
+          <tr><td><span class="kbd">Ctrl + Alt + 1</span></td><td>Aplicar estilo Título 1</td></tr>
+          <tr><td><span class="kbd">Ctrl + Alt + 2</span></td><td>Aplicar estilo Título 2</td></tr>
+          <tr><td><span class="kbd">Ctrl + *</span></td><td>Mostrar/ocultar marcas de formato</td></tr>
+          <tr><td><span class="kbd">Ctrl + Enter</span></td><td>Insertar salto de página manual</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PARTE 3 -->
+    <div class="part-header">
+      <div class="part-num pn-green">3</div>
+      <div class="part-title">Configurá secciones y numeración</div>
+    </div>
+    <p class="part-desc">Dividí el documento en secciones para controlar la numeración de páginas.</p>
+
+    <div class="card green no-break">
+      <div class="card-head">
+        <div class="card-title">Secciones del documento</div>
+        <span class="tag tag-green">Clase 2 · Secciones</span>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:10px">Tu documento final debe tener <strong>2 secciones diferenciadas</strong>:</p>
+      <ul class="steps">
+        <li class="step"><span class="sn" style="background:#dcfce7;border-color:#86efac;color:#15803d">1</span><p class="st"><strong>Sección 1 — Portada:</strong> Primera página. <em>Sin número de página visible.</em></p></li>
+        <li class="step"><span class="sn" style="background:#dcfce7;border-color:#86efac;color:#15803d">2</span><p class="st">Posicioná el cursor al final de la portada e insertá un <strong>Salto de sección "Página siguiente"</strong>: <em>Disposición → Saltos → Página siguiente</em></p></li>
+        <li class="step"><span class="sn" style="background:#dcfce7;border-color:#86efac;color:#15803d">3</span><p class="st"><strong>Sección 2 — Cuerpo:</strong> Todo el contenido. Las páginas se numeran desde <strong>1</strong> al pie.</p></li>
+        <li class="step"><span class="sn" style="background:#dcfce7;border-color:#86efac;color:#15803d">4</span><p class="st">Insertá número de página: <strong>Insertar → Número de página → Final de página → Número sin formato 2</strong> (centrado).</p></li>
+        <li class="step"><span class="sn" style="background:#dcfce7;border-color:#86efac;color:#15803d">5</span><p class="st">En el pie de Sección 2, <strong>desvinculá del anterior</strong> (botón "Vincular al anterior") y eliminá el número de la portada si aparece.</p></li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PARTE 4 -->
+    <div class="part-header">
+      <div class="part-num pn-orange">4</div>
+      <div class="part-title">Uso del Portapapeles</div>
+    </div>
+    <p class="part-desc">Demostrar manejo del Portapapeles de Office visto en Clase 1.</p>
+
+    <div class="card orange no-break">
+      <div class="card-head">
+        <div class="card-title">Ejercicio de copiar y pegar múltiple</div>
+        <span class="tag tag-orange">Clase 1 · Portapapeles</span>
+      </div>
+      <ul class="steps">
+        <li class="step"><span class="sn" style="background:#ffedd5;border-color:#fdba74;color:#c2410c">1</span><p class="st">Abrí el <strong>Panel del Portapapeles</strong>: Inicio → flechita del grupo Portapapeles.</p></li>
+        <li class="step"><span class="sn" style="background:#ffedd5;border-color:#fdba74;color:#c2410c">2</span><p class="st">Copiá por separado (<span class="kbd">Ctrl+C</span>) los tres títulos de capítulos del documento (capítulo 1, 2 y 3).</p></li>
+        <li class="step"><span class="sn" style="background:#ffedd5;border-color:#fdba74;color:#c2410c">3</span><p class="st">Al final del documento, en una página nueva con el título <strong>"Índice de capítulos (manual)"</strong>, pegá los tres títulos desde el panel usando <strong>Pegar todo</strong>.</p></li>
+      </ul>
+      <div class="alert alert-info" style="margin-top:10px;margin-bottom:0">
+        <span class="alert-icon">ℹ️</span>
+        <p class="alert-text">El Portapapeles de Office guarda hasta 24 elementos. Usarlo demuestra que conocés una función avanzada, diferente al <span class="kbd">Ctrl+V</span> normal.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-footer">
+    <span>Módulo 2 · Microsoft Word · Avanza Infinite Education</span>
+    <span class="pf-right">Trabajo Práctico Abril 2026 — pág. 2</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 3 — CHECKLIST + EVALUACIÓN + ENTREGA
+══════════════════════════════════════════════ -->
+<div class="content-page page">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-logo">W</div>
+      <div>
+        <div class="ph-title">Módulo 2 — Microsoft Word</div>
+        <div class="ph-sub">Avanza Infinite Education · Abril 2026</div>
+      </div>
+    </div>
+    <div class="ph-badge">Examen Práctico</div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- CHECKLIST -->
+    <div class="part-header">
+      <div class="part-num pn-check">✓</div>
+      <div class="part-title">Checklist antes de entregar</div>
+    </div>
+    <p class="part-desc">Revisá que tu documento cumpla con todos estos puntos antes de enviar.</p>
+
+    <div class="card no-break">
+      <ul class="req-list">
+        <li class="req-item"><span class="ri-check">✔</span> El documento abre en Word (no en Google Docs ni modo compatibilidad)</li>
+        <li class="req-item"><span class="ri-check">✔</span> La portada tiene título, autor, fecha e institución</li>
+        <li class="req-item"><span class="ri-check">✔</span> Los títulos de capítulos tienen aplicado el estilo <strong>Título 1</strong></li>
+        <li class="req-item"><span class="ri-check">✔</span> Los subtítulos tienen aplicado el estilo <strong>Título 2</strong></li>
+        <li class="req-item"><span class="ri-check">✔</span> Existe una Tabla de Contenido automática generada desde los estilos</li>
+        <li class="req-item"><span class="ri-check">✔</span> La portada <strong>no tiene número de página</strong></li>
+        <li class="req-item"><span class="ri-check">✔</span> El cuerpo está numerado desde la página 1 en el pie</li>
+        <li class="req-item"><span class="ri-check">✔</span> Se usó el Portapapeles de Office y se ve la página "Índice de capítulos (manual)"</li>
+        <li class="req-item"><span class="ri-note">★</span> <em>(Bonus) La Tabla de Contenido muestra los tres capítulos con sus números de página correctos</em></li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- EVALUACIÓN -->
+    <div class="part-header">
+      <div class="part-num pn-star">★</div>
+      <div class="part-title">Criterio de evaluación</div>
+    </div>
+
+    <div class="scoring-grid no-break">
+      <div class="score-card">
+        <div class="score-num sn-blue">2</div>
+        <div class="score-label">Portada completa y bien armada</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num sn-yellow">3</div>
+        <div class="score-label">Estilos aplicados correctamente (T1, T2, Normal)</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num sn-green">3</div>
+        <div class="score-label">Secciones y numeración de páginas</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num sn-orange">2</div>
+        <div class="score-label">Portapapeles e Índice manual</div>
+      </div>
+      <div class="score-card bonus">
+        <div class="score-num sn-bonus">+1</div>
+        <div class="score-label">Tabla de contenido automática (bonus)</div>
+      </div>
+    </div>
+
+    <!-- TOTAL BAR -->
+    <div style="background:#1e3a5f;border-radius:10px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="color:#93c5fd;font-size:.82rem;font-weight:700">TOTAL DEL TRABAJO</span>
+      <div style="text-align:right">
+        <span style="color:#fff;font-size:1.4rem;font-weight:900">10 puntos</span>
+        <span style="color:#60a5fa;font-size:.75rem;font-weight:500;margin-left:8px">+ 1 bonus</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ENTREGA -->
+    <div class="entrega-box no-break">
+      <div class="entrega-title">Formato de entrega</div>
+      <ul class="req-list">
+        <li class="req-item"><span class="ri-check">✔</span> Archivo en formato <strong>.docx</strong> (Word 2016 o superior)</li>
+        <li class="req-item"><span class="ri-check">✔</span> Nombre del archivo: <code>Apellido_Nombre_ExamenAbril.docx</code></li>
+        <li class="req-item"><span class="ri-check">✔</span> Entregarlo según las instrucciones del docente (carpeta compartida, correo, aula virtual)</li>
+        <li class="req-item"><span class="ri-note">⚠</span> <em>No entregar en PDF — el docente necesita ver los estilos y secciones activos en Word</em></li>
+      </ul>
+    </div>
+
+    <!-- FIRMA DOCENTE -->
+    <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end">
+      <div style="font-size:.72rem;color:#94a3b8">
+        <div style="border-top:1.5px solid #e2e8f0;padding-top:8px;width:160px;text-align:center;color:#64748b">Firma del docente</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.72rem;color:#94a3b8;line-height:1.6">
+          <strong style="color:#1a1a2e;display:block;font-size:.78rem">Avanza Infinite Education</strong>
+          Módulo 2 — Microsoft Word<br>
+          Examen Práctico · Abril 2026<br>
+          <strong style="color:#2b7cd3">Entrega: 28/04/2026</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-footer">
+    <span>Módulo 2 · Microsoft Word · Avanza Infinite Education</span>
+    <span class="pf-right">Trabajo Práctico Abril 2026 — pág. 3</span>
+  </div>
+</div>
+
+</body>
+</html>
